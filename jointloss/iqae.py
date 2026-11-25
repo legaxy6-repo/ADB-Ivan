@@ -73,3 +73,50 @@ def iqae(a_true, eps, rng, alpha=0.05, shots=100, min_ratio=2.0, max_iter=200):
         a_l, a_u = np.sin(2 * np.pi * th_l) ** 2, np.sin(2 * np.pi * th_u) ** 2
     return {"estimate": float((a_l + a_u) / 2), "ci": (float(a_l), float(a_u)),
             "calls": int(calls), "max_k": int(max(hist_k) if hist_k else 0), "rounds": it}
+
+
+def iqae_adaptive(p1, rel, abs_amp, rng, alpha=0.05, shots=100, min_ratio=2.0, max_iter=400):
+    """IQAE driven by a simulator, stopping on a relative-or-absolute precision target.
+
+    p1(k)   -> probability that the objective qubit reads 1 after Q^k A|0>, supplied by the
+               circuit simulator (the true amplitude is never passed in).
+    Stops when the half-width of the (1-alpha) amplitude interval is at most
+    max(rel * lower_bound, abs_amp), i.e. the evaluator's max(relative x |value|, floor) rule.
+    Returns dict(estimate, ci, shots, calls, max_k, rounds, ones).
+    """
+    abs_amp = max(float(abs_amp), 1e-15)
+    T = int(np.log(min_ratio * np.pi / 8 / abs_amp) / np.log(min_ratio)) + 1
+    th_l, th_u = 0.0, 0.25
+    k, upper = 0, True
+    hist_k, hist_ones = [], []
+    calls = total_shots = total_ones = it = 0
+    a_l, a_u = 0.0, 1.0
+    while (a_u - a_l) / 2 > max(rel * a_l, abs_amp) and it < max_iter:
+        it += 1
+        k, upper = _find_next_k(k, upper, th_l, th_u, min_ratio)
+        ones = int(rng.binomial(shots, min(max(p1(k), 0.0), 1.0)))
+        calls += shots * (2 * k + 1)
+        total_shots += shots
+        total_ones += ones
+        hist_k.append(k); hist_ones.append(ones)
+        n, o = 0, 0
+        for kk, oo in zip(reversed(hist_k), reversed(hist_ones)):
+            if kk != k:
+                break
+            n += shots; o += oo
+        p_lo, p_hi = _clopper_pearson(o, n, alpha / T)
+        if upper:
+            t_lo = np.arccos(1 - 2 * p_lo) / (2 * np.pi)
+            t_hi = np.arccos(1 - 2 * p_hi) / (2 * np.pi)
+        else:
+            t_lo = 1 - np.arccos(1 - 2 * p_hi) / (2 * np.pi)
+            t_hi = 1 - np.arccos(1 - 2 * p_lo) / (2 * np.pi)
+        K = 4 * k + 2
+        new_u = (int(K * th_u) + t_hi) / K
+        new_l = (int(K * th_l) + t_lo) / K
+        th_l, th_u = max(th_l, new_l), min(th_u, new_u)
+        a_l, a_u = np.sin(2 * np.pi * th_l) ** 2, np.sin(2 * np.pi * th_u) ** 2
+    estimate = 0.0 if total_ones == 0 else float((a_l + a_u) / 2)
+    return {"estimate": estimate, "ci": (float(a_l), float(a_u)), "shots": int(total_shots),
+            "calls": int(calls), "max_k": int(max(hist_k) if hist_k else 0), "rounds": it,
+            "ones": int(total_ones)}
