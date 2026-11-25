@@ -537,12 +537,15 @@ def plot(res, path):
     for (y, label, col), yl in zip(ends, ly):
         ax.plot([20.25, 20.75], [y, 10 ** yl], color=col, lw=0.8)
         ax.text(20.85, 10 ** yl, label, color=INK2, fontsize=8.2, va="center", ha="left")
-    fig.text(0.01, 0.034, "Classical lines: exact-variance budgets; open diamonds: empirical check from 200 replications "
-             "(95% bootstrap), shown where the replications resolve the variance. (c), (c′), (d) use the oracle's "
-             "information; here their designs evaluate the DP.", color=MUTED, fontsize=7.0, ha="left")
-    fig.text(0.01, 0.012, "IQAE: calls at 10% RMSE interpolated on a fine precision grid (95% bootstrap); ideal "
-             "noiseless emulation. Exact DP: 0.3–2 ms.", color=MUTED, fontsize=7.0, ha="left")
-    fig.tight_layout(rect=(0, 0.055, 1, 1))
+    notes = ["Classical lines: exact-variance budgets. Open diamonds: empirical check from 200 replications "
+             "(95% bootstrap), shown where the replications resolve the variance.",
+             "(c), (c′), (d) use the information the quantum oracle loads; for this target their designs evaluate "
+             "the exact conditional probabilities (the DP).",
+             "IQAE: calls at 10% RMSE interpolated on a fine precision grid (95% bootstrap); ideal noiseless "
+             "emulation. The exact DP takes at most about 2 ms."]
+    for i, s in enumerate(notes):
+        fig.text(0.01, 0.056 - 0.021 * i, s, color=MUTED, fontsize=7.0, ha="left")
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
     fig.savefig(path, facecolor=SURF)
     plt.close(fig)
 
@@ -552,9 +555,18 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--quick", action="store_true", help="small run to test the pipeline (not for reporting)")
     ap.add_argument("--outdir", default=str(OUTDIR), help="output folder (default results/classical_extension)")
+    ap.add_argument("--render-only", action="store_true",
+                    help="re-render scaling_is.md and scaling_is_budget.png from the existing scaling_is.json")
     args = ap.parse_args()
     outdir = Path(args.outdir)
     global NS
+    if args.render_only:
+        res = json.loads((outdir / "scaling_is.json").read_text())
+        NS = res["meta"]["ns"]
+        write_md(res, outdir / "scaling_is.md")
+        plot(res, outdir / "scaling_is_budget.png")
+        print("re-rendered scaling_is.md and scaling_is_budget.png from scaling_is.json")
+        return
     if args.quick:
         CFG.update(reps=20, iqae_reps=20, iqae_confirm_reps=40, n_boot=200, n_boot_interp=50)
         NS = [2, 5, 20]
