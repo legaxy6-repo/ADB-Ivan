@@ -5,44 +5,54 @@ Code: `jointloss/scaling_is.py` (estimators, exact-variance checks), `analysis/b
 `scaling_is_budget.png`. Reproduction of the existing study: `analysis/reproduce_scaling.py` →
 `results/classical_extension/reproduction.json`. Tests: `tests/test_scaling_is.py` (48 tests, about 2 s, no
 official package needed). Nothing in `docs/SCALING.md`, `jointloss/scaling.py`, `run_scaling.py` or
-`results/scaling.json` was changed. All numbers below come from commit `3f28c3d` (benchmark run of 25 Nov 2026).
+`results/scaling.json` was changed. Benchmark numbers come from `results/classical_extension/scaling_is.json` (run at
+commit `f4a6d73`; its estimates are identical to the earlier run of `3f28c3d`). Section 1 numbers come from
+`reproduction.json`. The v2 numbers and the committed IQAE numbers are cited from `results/v2_results.json` and
+`results/scaling.json`. Figures attributed to "a reviewer" come from review-agent checks whose scripts are not
+committed.
 
 ## Summary
 
 * **In this single-factor model the exact conditional DP answers every target in about 2 ms or less (n = 2 to
   20).** Sampling of any kind, classical or quantum, is not needed here. Everything below compares estimators on
   a problem whose answer is already known exactly, to see how they scale.
-* **Plain Monte Carlo is a weak baseline for a rare tail. The 37,000× MC/IQAE ratio in `docs/SCALING.md`
-  measures that weakness, not a quantum advantage.** For P(all n bonds exhausted) at 10% relative RMSE:
+* **Plain Monte Carlo is a weak baseline for a rare tail. The 37,000× MC/IQAE ratio in `docs/SCALING.md` is a
+  query advantage over plain Monte Carlo only: it measures that weakness, not an advantage over the best
+  classical method.** For P(all n bonds exhausted) at 10% relative RMSE:
 
-  | n | a | plain MC | IQAE α = 0.05 | IQAE α = 10⁻⁶ | IS on primitives (b) | latent-factor IS, parametric (c′) ‡ |
+  | n | a | plain MC | IQAE α = 0.05 | IQAE α = 10⁻⁶ | IS on primitives (b) | exact DP |
   |---|---|---|---|---|---|---|
-  | 2 | 3.2e-5 | 3.2e6 | 3.8e4 | 3.6e4 | 43 | 19 |
-  | 10 | 1.2e-8 | 8.6e9 | 1.7e6 | 1.9e6 | 604 | 169 |
-  | 20 | 3.2e-10 | 3.1e11 | 8.9e6 | 1.1e7 | 2,578 | 111 |
+  | 2 | 3.2e-5 | 3.2e6 | 3.8e4 | 3.6e4 | 43 | 0.3 ms |
+  | 10 | 1.2e-8 | 8.6e9 | 1.7e6 | 1.9e6 | 604 | 1 ms |
+  | 20 | 3.2e-10 | 3.1e11 | 8.9e6 | 1.1e7 | 2,578 | 2 ms |
 
-  The figures are queries: samples for the classical methods, applications of the oracle A for IQAE (ideal
-  noiseless emulation, calls interpolated at 10% RMSE). Classical figures are exact-variance budgets. ‡ marks a
-  design that evaluates exact conditional probabilities (Section 2.4).
+  The figures are queries: samples for the classical method, applications of the oracle A for IQAE (ideal
+  noiseless emulation, oracle-assisted calibration, calls interpolated at 10% RMSE). The classical figure is an
+  exact-variance budget.
 * **Every importance sampler needs fewer queries than IQAE at every n, on this target and on P(at least 2
-  exhausted).** On P(L > 40n), latent-factor IS beats IQAE at every n; the black-box sampler does so only for
-  n ≥ 8.
+  exhausted), at 10% relative RMSE.** On P(L > 40n), latent-factor IS beats IQAE at every n; the black-box
+  sampler does so only for n ≥ 8. The IQAE figures for these two targets assume oracles that have not been
+  built.
 * **Fair pairing.** The quantum oracle is structure-aware: it loads the latent law and each country's
   conditional law. With that same information the classical side simply computes the answer (the DP). For this
   target even the two-step importance sampler (c) reduces to the DP, because its design's normaliser *is* the
-  answer. If one insists on sampling with that information, a parametric latent tilt (c′) needs 19–200 samples,
-  against 3.6 × 10⁴–1.1 × 10⁷ IQAE calls.
-* **With less information than the oracle, IS still needs 840–4,100× fewer queries than IQAE** on the
-  headline target. The sampler in question, (b), works on the model's primitive variables and uses no
+  answer. A parametric latent tilt (c′) does not change this: its tilt is fitted to the DP's zero-variance law, so
+  its figures are not a sampling result either (‡). IQAE needs 3.6 × 10⁴–1.1 × 10⁷ calls.
+* **With a cruder design than the oracle's (no exact conditional laws), IS still needs 840–4,100× fewer queries
+  than IQAE** on the headline target (range over both α). The sampler in question, (b), works on the model's primitive variables and uses no
   conditional laws, but it is not structure-agnostic: it knows which variables are shared and how the cap works.
   The ratio is still 610–3,700× under the team's own calibration rule, which is favourable to IQAE.
 * **At n = 2 on adb-base, IS is about 7× more accurate than ideal IW-IQAE at the v2 equal budget.** The target
   is P(both bonds exhausted), the proposal's headline. At 58,439 queries the primitive-variable sampler (b)
   reaches 0.26% relative RMSE. Ideal IW-IQAE reaches 1.80%, as reported in `results/v2_results.json`. The other
   four scenarios are outside this study.
-* **What the results do not say.** They say nothing about other dependence models. In the multi-factor regime
-  the team argues for, the relevant classical baselines are importance sampling and conditional Monte Carlo, not
-  plain Monte Carlo. A quantum advantage there still has to be shown against them.
+* **What the results do not say.**
+  * Nothing about other dependence models. In the multi-factor regime the team argues for, the relevant classical
+    baseline is importance sampling, not plain Monte Carlo, and a quantum advantage there still has to be shown
+    against it.
+  * Nothing beyond 10% relative RMSE. IQAE's cost grows like 1/ε and IS's like 1/ε², so ideal IQAE overtakes at
+    high enough precision: below 0.002–0.012% on "all exhausted", 0.01–0.26% on "at least 2", and 0.25–3.4% on
+    the loss target.
 
 ## 1. Reproduction (task 1)
 
@@ -100,8 +110,9 @@ not mean structure-agnostic. The sampler uses:
 * the simulator's running state, i.e. each country's capped total so far.
 
 Its design combines crude per-country scores as if the countries were independent given (K, S), which is how
-the simulator is specified. It simulates every primitive draw. It never evaluates the conditional term laws
-P(aᵢ | K) of `scaling.setup` or any portfolio probability. A reviewer's call trace confirmed that it never calls
+the simulator is specified. It simulates every primitive draw. It never evaluates the exact conditional term laws
+P(aᵢ | K) of `scaling.setup` or any exact portfolio probability; its scores ĥ(ℓ) are crude approximations of the
+conditional portfolio probabilities. A reviewer's call trace confirmed that it never calls
 `setup`, `targets`, `capped_compound_poisson`, `capped_add`, `latent_conditionals` or `conditional_targets`. It
 uses no pilot sample.
 
@@ -123,8 +134,8 @@ and shared rain s. The crude per-country probabilities come from primitives only
 The mechanism score ĥ(ℓ) is their product for "all exhausted" and a Poisson-binomial tail for "at least 2". For
 the loss target it is a normal approximation of Σ Lᵢ, whose crude per-country quake law adds at most one own
 event to the k shared steps. That law is a one-event truncation of P(aᵢ | K), within 0.004 of it in total variation. A
-reviewer found that using shared steps only would change the sampler's exact relative variance by at most about 3%
-(3.1% at n = 3). The mixture weight is
+reviewer found that dropping the own event for k ≥ 1 (shared steps only, as for the count targets, keeping one own
+event at k = 0) would change the sampler's exact relative variance by at most about 3% (3.1% at n = 3). The mixture weight is
 π(ℓ) = 0.95 p(ℓ) ĥ(ℓ)/Σ p ĥ + 0.005. For the loss target, whose inner draws are nominal, it is
 π(ℓ) = 0.1 p(ℓ) + 0.9 p(ℓ)√ĥ(ℓ)/Σ p√ĥ.
 
@@ -206,8 +217,9 @@ information, the classical side computes the answer.
 **(c′) Parametric latent tilt (GLP)** is the form that scales to many factors. It replaces the categorical
 latent with independent Poisson(λ₁) and Bernoulli(π_S) tilts of K and S, fitted to the moments of q*. Here those
 moments come from enumerating the 10 latent states, which for "all exhausted" is again the DP (‡); in a
-many-factor model the tilt would come from GL's mode search instead. Its 19–200 samples for 10% on the headline
-target measure a genuine variance: that of sampling the latent from a parametric tilt.
+many-factor model the tilt would come from GL's mode search instead. Its 19–200 queries for 10% on the headline
+target measure only the variance of sampling the latent from a parametric tilt fitted to the DP's zero-variance
+law. Like GL's, they are not a sampling result for this target (‡).
 
 ### 2.5 (d) Conditional Monte Carlo — practical, structure-aware (§)
 
@@ -223,8 +235,8 @@ lives on latent states of probability 6 × 10⁻⁷ (two shared events plus shar
 ### 2.6 (e) Exact DP
 
 The DP is `scaling.targets(n)`, which computes all six targets, timed as the median of 30 runs on one core.
-Across runs on this shared machine it takes 0.26–0.43 ms at n = 2 and 2.0–2.1 ms at n = 20. Per-n timings are in
-`scaling_is.md`.
+In the committed run it takes 0.27 ms at n = 2 and 2.1 ms at n = 20; earlier, uncommitted runs on this shared machine
+gave up to 0.43 ms at n = 2. Per-n timings are in `scaling_is.md`.
 
 ### 2.7 IQAE at two confidence levels — quantum, ideal emulation, structure-aware oracle
 
@@ -244,13 +256,17 @@ entry's level). Each cell gets three budget numbers for 10% relative RMSE:
 
 Three caveats apply to all three numbers:
 * **The calibration is oracle-assisted**, as in `scaling.qae_calls`. Shots come from the exact amplitude, and the
-  stopping half-width is r·a. A reviewer re-calibrated with the repo's answer-free `iqae_adaptive` and found the
-  budgets changed by only 0.94–1.11×.
+  stopping half-width is r·a. A reviewer's uncommitted re-calibration with the repo's answer-free `iqae_adaptive`
+  found the budgets changed by only 0.94–1.11×.
 * **Both α are RMSE-calibrated.** α changes only the stopping schedule. A budget at α = 10⁻⁶ carries no
   1 − 10⁻⁶ guarantee of 10% accuracy; a reviewer measured that such a guarantee would cost about 4.8× more.
 * **The oracle exists for one target only.** A is built and verified only for P(all n exhausted)
   (`scaling.build_term_oracle`). The IQAE numbers for the other two targets assume an oracle with a counter or an
   adder in its payoff, which has not been built.
+
+**Tuning cost.** The calibration runs (16 grid points × 200 runs per cell, plus 8 × 200 for the team rule) are not
+counted in budgets (i)–(iii); counting them would only raise IQAE's cost. No classical method uses pilot or
+tuning samples.
 
 ### 2.8 Labels
 
@@ -294,7 +310,7 @@ disclosed and marked.
   worst error.
 * **Seeds.** `SeedSequence(20261125, spawn_key=(domain, fixed ids...))`. Separate domains cover classical
   evaluation, classical confirmation, IQAE team rule, IQAE calibration (tuning), IQAE confirmation (evaluation),
-  bootstrap and timing. Every cell's keys are in the JSON. No classical tuning stream exists, because no
+  bootstrap, timing and the n = 2 v2-budget runs. Every cell's keys are in the JSON. No classical tuning stream exists, because no
   classical design is tuned on samples.
 
 ## 4. Results
@@ -310,8 +326,9 @@ The tables give queries for 10% relative RMSE.
   2.4); for GL the value is set only by the defensive δ, and it is not a sampling result. § is a query of one
   latent draw plus an exact conditional probability.
 
-`results/classical_extension/scaling_is.md` holds the team-rule numbers, every grid point, the empirical checks,
-the confirmation runs and per-n DP times.
+`results/classical_extension/scaling_is.md` holds the team-rule numbers, the empirical checks for every cell, the
+confirmation runs at n = 2, 5, 10 and 20, and per-n DP times. Every IQAE grid point and all 111 confirmation runs
+are in `scaling_is.json`.
 
 **P(all n bonds exhausted)**
 
@@ -328,9 +345,9 @@ the confirmation runs and per-n DP times.
 | 15 | 1.71e-09 | 5.8e10 | 2.9e6 [2.6e6–3.9e6]; 2.9e6 @ 0.110 | 4.5e6 [4.2e6–4.9e6]; 4.9e6 @ 0.085 | 1,235 | 3.8 | 167 | 2.1e9 † |
 | 20 | 3.22e-10 | 3.1e11 | 8.9e6 [7.8e6–9.8e6]; 1.5e7 @ 0.063 | 1.1e7 [1e7–1.1e7]; 1.1e7 @ 0.102 | 2,578 | 3.8 | 111 | 1.8e10 † |
 
-IQAE (interpolated) needs 840–4,100× the queries of the primitive-variable sampler (b), and 660–95,000× those of
-the parametric latent-factor sampler (c′). The team's smoothed rule, which favours IQAE, gives 610–3,700× for
-(b). Plain MC needs 83–35,000× the IQAE calls, so the earlier MC/IQAE ratio is reproduced. With the oracle's
+IQAE (interpolated) needs 840–4,100× the queries of the primitive-variable sampler (b) (range over both α). The
+team's smoothed rule, which favours IQAE, gives 610–3,700×. Plain MC needs 83–35,000× the IQAE calls (α = 0.05),
+so the earlier MC/IQAE ratio (team rule, committed: 123–36,787×) is broadly reproduced. With the oracle's
 information the classical answer is simply exact: the DP takes about 2 ms or less, and GL's design is that DP.
 
 **P(at least 2 bonds exhausted)**
@@ -363,8 +380,9 @@ than IQAE.
 | 20 | 0.00507 | 2e4 | 2,064 [1,459–2,119]; 2,042 @ 0.100 | 3,219 [2,957–3,455]; 4,431 @ 0.067 | 94 | 81 | 370 | 1.1e4 |
 
 Here IQAE beats plain MC by 4–10× (α = 0.05) and conditional MC by 1.2–5.5×. The latent-factor samplers beat IQAE
-at every n: GL by 3–40× and GLP by 3–9×. The black-box sampler (b) loses to IQAE at n ≤ 6, and at n = 3 it is
-worse than plain MC (Section 5). From n = 8 on it wins by 3.6–34×.
+at every n (ranges over both α): GL by 3–40× and GLP by 3–9×. The black-box sampler (b) loses to IQAE at n ≤ 6, and
+at n = 3 it is worse than plain MC (Section 5). From n = 8 on it wins by 3.6–34× (range over both α). All of
+this holds at 10% relative RMSE. Ideal IQAE would overtake GL below 0.25–3.4% (Section 6).
 
 **n = 2, adb-base, P(both bonds exhausted), at the v2 equal budget of 58,439 queries** (200 replications):
 
@@ -380,10 +398,15 @@ Only BB is a sampling comparison in this table. The IW-IQAE oracle at n = 2 is t
 `resources/`. A term-level oracle with an importance-weighted proposal, the quantum counterpart of BB, was not
 evaluated.
 
-**Error distributions, from fresh evaluation streams on both sides** (full table in `scaling_is.md`):
+On P(L > 80m) at n = 2 (the v2 exceedance target), GL (c)'s exact relative variance 5.24 gives 3.1% relative RMSE
+at the v2 budget of 5,544 queries. That figure is exact-variance, not replicated at that budget. IW-IQAE reaches
+1.71% (cited), so it keeps a 1.8× lead there.
+
+**Error distributions, from fresh evaluation streams on both sides** (table for n = 2, 5, 10 and 20 in
+`scaling_is.md`; all runs in `scaling_is.json`):
 * **Classical** confirmation runs at the exact 10% budget have bias within ±2.2%. The primitive-variable sampler
   on "all exhausted" at n = 20 (2,578 queries) gives RMSE 9.4%, median 5.8%, p95 17% and worst 43%.
-* **IQAE at the tuned configurations** reaches fresh RMSE 5.0–11.1% with interval coverage ≥ 0.988.
+* **IQAE at the tuned configurations** reaches fresh RMSE 5.0–11.1% with interval coverage ≥ 0.987.
 * **α = 0.05:**
   * bias −1.9% to +2.6%;
   * alias failures remain, with a worst single error of 172% (at RMSE 11%) and 557% over the team sweep's points.
@@ -401,7 +424,7 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
 
 ## 5. Diagnostics and failures
 
-* **Unbiasedness.** For every estimator the exact first moment equals the DP, to 1e-14 apart from the latent-tail
+* **Unbiasedness.** For every estimator the exact first moment equals the DP, to 5e-14 apart from the latent-tail
   note in Section 1.
   * For the black-box sampler this comes from an own-count enumeration independent of `scaling.setup`'s
     convolutions.
@@ -409,21 +432,23 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
     independent exhaustive enumeration to six decimals.
   * In the replications, all 180 importance-sampling cell-budgets (3 methods × 3 targets × 10 n × 2 budgets)
     have |z_bias| ≤ 3.0. Every weight was finite.
-* **Validation of the exact budgets.** At N = 10⁴, 109 of 120 cells are resolved, and in all of them the implied
-  budget is 0.80–1.35× the exact one. The 11 unresolved cells (†) are:
-  * conditional MC on "all exhausted" for n ≥ 3 (U = 0.29 at n = 3, 1.00 from n = 10);
+* **Validation of the exact budgets.** At N = 10⁴, 109 of 120 cells are resolved (104 at N = 10³), and in all of
+  them the implied budget is 0.80–1.35× the exact one. The 11 unresolved cells (†) are:
+  * conditional MC on "all exhausted" for n ≥ 3 (U = 0.29 at n = 3, 1.00 from n = 8);
   * the black-box loss-target sampler at n = 8 and 10 (U = 0.70 and 0.24).
 
   In these cells the replications either never reach the latent states that carry the variance, or meet them a
-  handful of times. Their implied budgets are off by up to 300×, mostly too low. Only 3 of the 111 confirmation
-  runs are non-diagnostic (black-box loss target, n = 6, 8, 10).
+  handful of times. Their implied budgets are off by up to about 2,000×, mostly too low: conditional MC at n = 15
+  gives 9.9 × 10⁵ against an exact 2.1 × 10⁹. Only 3 of the 111 confirmation runs are non-diagnostic (black-box loss
+  target, n = 6, 8, 10); 9 conditional-MC confirmations were skipped because their budget exceeds 200,000.
 * **Efficiency and weights, black-box sampler on "all exhausted".**
   * The exact efficiency 1/(1 + relvar) falls from 0.70 at n = 2 to 0.037 at n = 20.
   * The variance reduction over plain MC rises from 7.3 × 10⁴ to 1.2 × 10⁸.
   * At N = 10⁴, the ESS on the contributions (Σfw)²/Σ(fw)² has median 7,004 at n = 2 and 547 at n = 20; the
     worst replication at n = 20 has 41.
   * The median largest-weight share rises from 0.001 to 0.021, with a worst replication of 0.15 at n = 20.
-  * Tmax ≤ 0.10 and U = 0 at every n, so the replications resolve the heavy tail.
+  * At N = 10⁴, Tmax ≤ 0.10 and U = 0 at every n, so those replications resolve the heavy tail. At N = 10³ the
+    n = 20 cell is not resolved (pooled/exact 0.61), and the n = 8 confirmation run has Tmax 0.26.
 
   For GL, the median ESS is about 9,600–9,700 and the largest share at most 1.1 × 10⁻⁴. Kong's ESS over all
   weights measures proposal-vs-nominal mismatch, not efficiency, for rare events: it falls to single digits for
@@ -446,10 +471,12 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
   rare latent factor; latent IS (c, c′) does.
 * **IQAE calibration rules.** Against the team rule (i):
   * the interpolated budget (ii) is 0.89–1.58× (median 1.11);
-  * the tuned-and-confirmed configuration (iii) uses 0.89–2.28× the calls (median 1.56). Its fresh RMSE lies
-    between 5% and 11%, because selecting on 200 tuning runs is noisy.
+  * the tuned-and-confirmed configuration (iii) uses 0.89–2.28× the calls (median 1.52). Its fresh RMSE lies
+    between 5% and 11%. IQAE's calls rise in steps with the Grover power, so the cheapest grid configuration with
+    RMSE ≤ 10% often already reaches 5–6% on the tuning stream, and selection on 200 tuning runs adds noise.
 
-  So the team rule is optimistic for IQAE by about 1.1–1.6× on typical cells. α = 10⁻⁶ needs 0.85–1.57× the
+  So the team rule is optimistic for IQAE: by about 1.1× against interpolated calls, and by about 1.5× (median)
+  against grid configurations IQAE can actually run. α = 10⁻⁶ needs 0.85–1.57× the
   calls of α = 0.05 (interpolated); the team rule with 100 runs gives 1.03–1.36×.
 
 ## 6. Fairness
@@ -461,22 +488,25 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
    keeps the quantum loader linear in n also makes the problem classically easy.
 2. **Black-box as a separate comparison.** The primitive-variable sampler (b) shows what a practitioner gets from
    a simulator of the primitive variables, a mechanism analysis and the cap rule, with no conditional laws. It is
-   still 840–4,100× cheaper than IQAE in queries on the headline target. It uses less information than the
-   quantum oracle, so the comparison is, if anything, unfavourable to the classical side.
+   still 840–4,100× cheaper than IQAE in queries on the headline target. It uses no exact conditional laws, only
+   crude approximations built from the same primitive model, so the comparison is, if anything, unfavourable to
+   the classical side.
 3. **Calibration is held to the same standard on both sides.**
    * Classical budgets are exact expectations.
    * IQAE budgets are interpolated on a fine grid, and the team's smoothed rule is reported beside them. That rule
-     favours IQAE by a median factor of 1.1–1.6.
+     favours IQAE by a median factor of 1.1 (against interpolated calls) to 1.5 (against runnable configurations).
    * Error distributions on both sides come from fresh evaluation streams, after selection on separate tuning
      streams for IQAE.
    * The IQAE calibration is oracle-assisted (shots from the exact amplitude; stopping at r·a), as in the
-     existing study. Answer-free stopping changes its budgets by 0.94–1.11×.
+     existing study. A reviewer's uncommitted re-calibration with answer-free stopping changed its budgets by
+     0.94–1.11×.
+   * IQAE's calibration runs are not counted in its budgets.
    * Both α levels are RMSE-calibrated.
 4. **The oracle exists for one target only.** The quantum columns for "at least 2" and the loss target assume
    oracles that have not been built.
 5. **Queries are not runtimes.**
    * One IQAE query is one application of a 70n-CX circuit for the oracle alone; a Grover iterate costs about
-     700n CX.
+     700n CX with ancilla-free synthesis, which SCALING.md expects ancilla-assisted synthesis to reduce.
    * One classical query is O(n) random draws.
 
    Query counts are the most favourable comparison for the quantum side, and it still loses here.
@@ -488,6 +518,15 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
    * The fair quantum comparison is IW-QAE, the quantum counterpart of importance sampling, with the same
      proposal. It was not evaluated for n > 2 here.
 7. **No extrapolation.** Nothing here extrapolates IQAE calls or gate counts to another dependence model.
+8. **Precision.** Every comparison is at 10% relative RMSE. IS costs grow like 1/ε² and IQAE's like 1/ε. The
+   crossover precision ε* = relvar / (0.1 × IQAE budget at 10%) is the precision below which ideal IQAE would need
+   fewer queries than the best genuine sampler:
+   * 0.002–0.012% on "all exhausted";
+   * 0.01–0.26% on "at least 2";
+   * 0.25–3.4% on the loss target (3.4% at n = 2, 0.4–0.7% for n ≥ 5).
+
+   The headline reversal is therefore robust, and the loss-target comparison depends on the precision a user
+   needs.
 
 **What this means for the multi-factor argument.** The IS results only inform the multi-factor regime the team
 argues for:
@@ -500,17 +539,20 @@ Whether QAE then beats importance sampling, rather than plain Monte Carlo, is op
 
 ## 7. Implications for existing claims (proposed text; the files are not edited)
 
-Quotes are verbatim, rendered text, with source line numbers.
+Quotes are verbatim, rendered text, with source line numbers. Four conventions apply.
 
 **One basis per ratio.** Replacements that edit the committed scaling table (SCALING.md and proposal Table 5) pair
 the committed IQAE calls (`results/scaling.json`: team rule, α = 0.05) with this study's exact-variance
 classical budgets.
 
-**No ‡ design is presented as a sampling result.** The classical side of the headline target is represented by
-the importance sampler on the primitive variables (b).
+**No ‡ design is presented as a sampling result.** The classical side of the headline target is the importance
+sampler on the primitive variables (b).
 
-**Overlap with Stage 1.** Proposal lines 75, 163, 176/180, 191 and 340 concern the n = 2 headline. They are also
-addressed by the parallel Stage 1 note (`docs/CLASSICAL_EXTENSION.md`), whose numbers are not used here. The
+**Precision.** Comparisons are at 10% relative RMSE. Where a sentence states a general ordering it says so,
+because ideal IQAE overtakes at much higher precision (Section 6, item 8).
+
+**Overlap with Stage 1.** Proposal lines 75, 163, 176–182, 191, 192 and 340 concern the n = 2 benchmark. They are
+also addressed by the parallel Stage 1 note (`docs/CLASSICAL_EXTENSION.md`), whose numbers are not used here. The
 wording of the two should be reconciled.
 
 ### docs/SCALING.md
@@ -518,8 +560,9 @@ wording of the two should be reconciled.
 1. **SCALING.md:51**
    * Current: "Grover iterations do not, so advantage remains a fault-tolerant proposition."
    * Proposed: "Grover iterations do not. Any advantage would therefore need fault-tolerant hardware, and in this
-     single-factor model there is none even in query count: on P(all n exhausted) an importance sampler on the
-     model's primitive variables needs about 600–3,300× fewer queries than IQAE (docs/SCALING_IS.md)."
+     single-factor model there is none in query count at 10% relative RMSE. On P(all n exhausted), an importance
+     sampler on the model's primitive variables needs about 600–3,300× fewer queries than IQAE (committed IQAE
+     calls; docs/SCALING_IS.md)."
 2. **SCALING.md:53**
    * Current: "## Results: rare joint tails get rarer, and that is where QAE's scaling matters"
    * Proposed: "## Results: rare joint tails get rarer; plain Monte Carlo suffers most, importance sampling least"
@@ -528,25 +571,29 @@ wording of the two should be reconciled.
      median constant)."
    * Proposed: "**IQAE:** calls calibrated by emulating IQAE on the exact a for each n (realised RMSE ∝ 1/calls;
      median constant), at confidence α = 0.05. At α = 10⁻⁶, the level of our official entry, calls are 1.03–1.36×
-     higher. The rule is about 1.1–1.6× optimistic against configurations IQAE can actually run
-     (results/classical_extension)."
+     higher. The rule is optimistic. On this target, calls interpolated at 10% RMSE are a median 1.16× the
+     committed calls (0.81–1.48×), and the cheapest grid configuration that reaches 10% needs a median 1.47×
+     (0.81–1.95×) (results/classical_extension)."
 4. **SCALING.md:60** (table header and the "MC / IQAE" column)
-   * Proposed: keep the MC and IQAE columns. Add three columns:
-     * "IQAE α = 10⁻⁶", from `results/classical_extension/reproduction.json` (same rule as the kept column);
-     * "IS on primitives", with exact-variance budgets;
-     * "exact DP (ms)".
+   * Proposed: keep the MC and IQAE columns. Add:
+     * an "IQAE α = 10⁻⁶" column from `results/classical_extension/reproduction.json` (same rule as the kept
+       column);
+     * an "IS on primitives" column (exact-variance budgets);
+     * an "exact DP (ms)" column.
 
      Replace "MC / IQAE" with "IQAE / IS". That ratio is about 600× at n = 2 and 3,300× at n = 20, both in IS's
      favour.
 5. **SCALING.md:74–75**
    * Current: "**P(at least 2 bonds exhausted)** *rises* with n (3.2e-5 → 2.7e-3), so its MC/IQAE ratio falls
      (129× → 12×)."
-   * Proposed: "**P(at least 2 bonds exhausted)** *rises* with n (3.2e-5 → 2.7e-3). IQAE needs 12–129× fewer
-     queries than plain MC, but 46–570× more than importance sampling on the primitive variables."
+   * Proposed: "**P(at least 2 bonds exhausted)** *rises* with n (3.2e-5 → 2.7e-3). At 10% relative RMSE, IQAE
+     needs 12–129× fewer queries than plain MC, but 46–570× more than importance sampling on the primitive
+     variables."
 6. **SCALING.md:76**
    * Current: "**P(portfolio loss > 40n)** plateaus near 0.5% (ratio about 10×)."
-   * Proposed: "**P(portfolio loss > 40n)** plateaus near 0.5%. IQAE needs 6–10× fewer queries than plain MC, and
-     2.5–27× more than latent-factor importance sampling."
+   * Proposed: "**P(portfolio loss > 40n)** plateaus near 0.5%. At 10% relative RMSE, IQAE needs 6–10× fewer
+     queries than plain MC, and 2.5–27× more than two-step latent-factor importance sampling. Below roughly
+     0.4–4% relative RMSE, depending on n, ideal IQAE would need fewer."
 7. **SCALING.md:82**
    * Current: "**For this single-factor model, a classical conditional DP is also exact and polynomial.**"
    * Proposed: "**For this single-factor model, a classical conditional DP is also exact and polynomial**: about
@@ -562,99 +609,120 @@ wording of the two should be reconciled.
      QAE's 1/√a versus Monte Carlo's 1/a matters most exactly where the brief says the bottleneck is, because the
      joint-tail amplitude a shrinks with n."
    * Proposed: "3. **Where a quantum route might matter.** With many factors, heterogeneous pairwise links or
-     data-driven copulas, the treewidth can grow and exact DP can become exponential. Sampling is then needed, and
-     the relevant classical baseline is importance sampling, not plain Monte Carlo. In this model importance
-     sampling removes most of the 1/a cost: about 2,600 samples at n = 20 for an importance sampler on the
-     primitive variables, against 8.5 × 10⁶ IQAE calls. Conditional Monte Carlo alone does not, because the
-     factor itself is rare (1.8 × 10¹⁰ latent draws at n = 20). A quantum advantage there has to be shown
-     against importance sampling; it does not follow from 1/√a versus 1/a."
+     data-driven copulas, the treewidth can grow and exact DP can become exponential. Sampling is then needed,
+     and the relevant classical baseline is importance sampling, not plain Monte Carlo. In this model importance
+     sampling removes most of the 1/a cost. On P(all n exhausted) at n = 20 and 10% relative RMSE, an importance
+     sampler on the primitive variables needs about 2,600 samples, against 8.5 × 10⁶ IQAE calls. Conditional
+     Monte Carlo alone does not remove that cost: it pays roughly the inverse probability of the rare factor
+     state (1.8 × 10¹⁰ latent draws at n = 20). A quantum advantage there has to be shown against importance
+     sampling; it does not follow from 1/√a versus 1/a."
+10. **SCALING.md:92**
+    * Current: "4. **IW-QAE** (docs/V2_NOTES.md) gains a further 2.6–4× on the rare tail at n = 2."
+    * Proposed: "4. **IW-QAE** (docs/V2_NOTES.md) gains 2.6–4× over plain QAE on the rare tail at n = 2, but an
+      importance sampler on the primitive variables is still about 7× more accurate than IW-IQAE at equal budget
+      (docs/SCALING_IS.md)."
 
 ### submission/proposal/proposal.html
 
-10. **proposal.html:75**, the abstract's third and fourth sentences
+After editing, re-render the PDF with `submission/proposal/render.py`.
+
+11. **proposal.html:75**, abstract, third and fourth sentences
     * Current: "At equal query budget, ideal importance-weighted IQAE estimates the rare joint tail with 1.3–1.8%
       relative RMSE in all five benchmark scenarios, against 7–15% for the best classical baseline. That is 4–9×
       more accurate per query."
     * Proposed: "At equal query budget, ideal importance-weighted IQAE estimates the rare joint tail with 1.3–1.8%
       relative RMSE in all five benchmark scenarios, against 7–15% for the best classical baseline in that
       benchmark (the brief's importance sampler). A stronger classical importance sampler that simulates the
-      three-year term directly reaches 0.26% at the same budget on adb-base (Section 2.8), so we do not claim a
-      per-query advantage over the best classical method."
+      three-year term directly reaches 0.26% at the same budget on adb-base (Section 2.8). We therefore do not
+      claim a per-query advantage over the best classical method."
     * Only adb-base is covered here; the other scenarios need the same check before final wording.
-11. **proposal.html:75**, the abstract's last sentence
+12. **proposal.html:75**, abstract, last sentence
     * Current: "We also report where strong classical methods still win (expected loss), and what fault-tolerant
       hardware the quantum method would need."
     * Proposed: "We also report where strong classical methods win (expected loss and, for a term-level
       importance sampler, the rare joint tail on adb-base), and what fault-tolerant hardware the quantum method
       would need."
-12. **proposal.html:102**
+13. **proposal.html:101** (heading)
+    * Current: "1.3 Where classical methods struggle"
+    * Proposed: "1.3 Where simple classical methods struggle"
+14. **proposal.html:102**
     * Current:
       * "The issue is accuracy on the rare joint tail at a fixed budget, and how that grows with portfolio
         size."
       * "With two perils on the ADB grid the annual state space is 10^n for n countries, so exact enumeration
         soon becomes impractical while the joint-tail probability shrinks."
     * Proposed:
-      * Append to the first: "A term-level importance sampler does not struggle here. On adb-base it reaches
-        0.26% relative RMSE at 58,439 samples, and its 10% budget grows only from about 40 to 2,600 samples
-        between n = 2 and n = 20 (Section 2.8)."
+      * Append to the first: "A term-level importance sampler struggles far less here. On adb-base it reaches
+        0.26% relative RMSE at 58,439 samples, and its 10% budget on P(all n exhausted) grows only from about 40
+        to 2,600 samples between n = 2 and n = 20 (Section 2.8)."
       * Replace the second with: "With two perils on the ADB grid the annual state space is 10^n for n
         countries, so naive enumeration soon becomes impractical while the joint-tail probability shrinks. For
         the single regional factor studied here, an exact conditional calculation stays polynomial: about 2 ms
         at n = 20."
-13. **proposal.html:112**
+15. **proposal.html:112**
     * Current: "Shared events make countries conditionally independent, so loader cost grows linearly with
       portfolio size while the joint-tail amplitude shrinks. That is the regime where the 1/√a versus 1/a cost
       difference matters (Section 2.8)."
     * Proposed: "Shared events make countries conditionally independent, so loader cost grows linearly with
-      portfolio size while the joint-tail amplitude shrinks. The same structure makes classical importance
-      sampling and an exact conditional calculation efficient. In this single-factor model they beat IQAE at
-      every portfolio size we tested, n = 2 to 20 (Section 2.8)."
-14. **proposal.html:125**
+      portfolio size while the joint-tail amplitude shrinks. In this single-factor model, importance sampling
+      needs fewer queries than IQAE for 10% relative RMSE at every portfolio size we tested, n = 2 to 20, and the
+      exact calculation takes about 2 ms (Section 2.8)."
+16. **proposal.html:125**
     * Current: "so the advantage is largest where a is tiny, which is exactly the rare joint tail."
     * Proposed: "so the advantage over plain Monte Carlo is largest where a is tiny. Importance sampling removes
       much of that 1/a factor classically, so for a rare tail the comparison that matters is against importance
       sampling (Section 2.8)."
-15. **proposal.html:163** (Table 3 caption)
+17. **proposal.html:163** (Table 3 caption)
     * Current: "Relative RMSE; best per row in green."
     * Proposed: "Relative RMSE; best of the methods shown in green. On adb-base, a term-level importance sampler
       reaches 0.0026 at the same budget (Section 2.8)."
-16. **proposal.html:176 and 180** (Table 4)
+18. **proposal.html:176–182** (Table 4)
     * Caption, current: "Relative RMSE; best per row in green."
     * Caption, proposed: "Relative RMSE; best of the methods shown in green."
-    * Last cell of the "Both bonds exhausted" row, current: "Importance, 6.5× worse".
+    * Header, current: "Best classical"
+    * Header, proposed: "Best classical shown"
+    * Last cell of the "Both bonds exhausted" row (line 180), current: "Importance, 6.5× worse".
     * Same cell, proposed: "Importance, 6.5× worse (a term-level importance sampler reaches 0.0026, about 7×
       better than IW-IQAE; Section 2.8)".
-17. **proposal.html:191**
+    * Last cell of the "Pr(L > US$80m)" row (line 182), current: "Stratified IS, 2.6× worse".
+    * Same cell, proposed: "Stratified IS, 2.6× worse (a latent-factor importance sampler reaches 0.031, exact
+      variance, 1.8× worse; Section 2.8)".
+19. **proposal.html:191**
     * Current: "Rare joint tail: ideal IW-IQAE is 4–9× more accurate per query than the best classical method in
       all five scenarios, including adb-independent where the target is 3.9 × 10^−6."
-    * Proposed: "Rare joint tail: ideal IW-IQAE is 4–9× more accurate per query than the best classical baseline
+    * Proposed: "Rare joint tail: ideal IW-IQAE is 5–9× more accurate per query than the best classical baseline
       in that benchmark (the brief's importance sampler) in all five scenarios. A term-level classical importance
-      sampler is about 7× more accurate than IW-IQAE on adb-base (0.26% vs 1.80% relative RMSE at 58,439
-      queries; Section 2.8)."
-18. **proposal.html:192**
+      sampler is about 7× more accurate than IW-IQAE on adb-base (0.26% vs 1.80% relative RMSE at 58,439 queries;
+      Section 2.8)."
+20. **proposal.html:192**
     * Current: "Tail expectations and exceedance: 2–3× more accurate than the best classical method at equal
       budget."
     * Proposed: "Tail expectations and exceedance: 2–3× more accurate than the v2 classical baselines at equal
-      budget. On exceedance, a latent-factor importance sampler narrows this to about 1.8× (3.1% vs 1.7% relative
-      RMSE at 5,544 queries, adb-base; Section 2.8). Stop-loss was not re-tested."
-19. **proposal.html:203** (Table 5 caption)
+      budget. On exceedance (adb-base), a latent-factor importance sampler has an exact-variance relative RMSE of
+      3.1% at the same 5,544 queries (not replicated at that budget), against 1.7% for IW-IQAE. That narrows the
+      margin to about 1.8× (Section 2.8). Stop-loss was not re-tested."
+21. **proposal.html:203** (Table 5 caption)
     * Current: "Budgets for 10% relative error: Monte Carlo (1−a)/(0.01a) samples; IQAE calls calibrated by
       emulation on the exact amplitude."
     * Proposed: "Budgets for 10% relative RMSE: plain Monte Carlo (1−a)/(0.01a) samples; IQAE calls (ideal
-      emulation, α = 0.05 and 10⁻⁶); an importance sampler on the model's primitive variables (exact-variance
-      budgets, checked by 200 replications). The exact conditional DP computes every value in about 2 ms or less.
-      A latent-factor importance sampler is not shown: for this target its design evaluates the exact
-      conditional probabilities, i.e. the DP."
+      noiseless emulation, calibrated on the exact amplitude with the team's smoothed rule, i.e. oracle-assisted;
+      α = 0.05 and 10⁻⁶); an importance sampler on the model's primitive variables (practical, black-box at the
+      primitive level; exact-variance budgets, checked by 200 replications). The exact conditional DP computes
+      every value in about 2 ms or less. A latent-factor importance sampler is not shown: for this target its
+      design evaluates the exact conditional probabilities, i.e. the DP."
     * Table 5 rows: add the IQAE α = 10⁻⁶, IS-on-primitives and DP columns, and replace "MC / IQAE" with
       "IQAE / IS" (about 600× at n = 2 to 3,300× at n = 20).
-20. **proposal.html:217** (Figure 2 caption)
+22. **proposal.html:217** (Figure 2 caption)
     * Current: "Top right: budget for 10% relative error on "all n exhausted", Monte Carlo versus emulated IQAE."
     * Proposed: use `results/classical_extension/scaling_is_budget.png` for that panel, captioned: "Budget for 10%
       relative RMSE on "all n exhausted": plain Monte Carlo, emulated IQAE at two confidence levels, and an
-      importance sampler on the primitive variables. Latent-factor importance sampling and conditional Monte
-      Carlo use the oracle's information. For this target their designs evaluate the exact conditional
-      probabilities (the DP), so their curves are not sampling results in the same sense."
-21. **proposal.html:219**
+      importance sampler on the primitive variables. IQAE is ideal noiseless emulation with oracle-assisted
+      calibration; its calls are interpolated at 10% RMSE on a fine grid, and Table 5 uses the team's smoothed
+      rule, which gives 0.7–1.2× these values. Latent-factor importance sampling and conditional Monte Carlo use
+      the oracle's information. For this target their designs evaluate the exact conditional probabilities (the
+      DP): the latent-factor curve (c) is set only by its defensive mixture and is not a sampling result, and
+      (c′) and conditional Monte Carlo measure only the variance of sampling the latent factor."
+23. **proposal.html:219**
     * Current:
       * "Rarer tails favour QAE."
       * "Monte Carlo then needs 3.1×10^11 samples for 10% error, against 8.5×10^6 IQAE oracle calls: about
@@ -662,22 +730,27 @@ wording of the two should be reconciled.
       * "P(at least two bonds exhausted) rises with n (3.2×10^−5 to 2.7×10^−3), so its ratio falls to about
         12×."
     * Proposed:
-      * "Rarer tails hurt plain Monte Carlo most. From n = 2 to 20 its 10% budget grows about 10⁵-fold, IQAE's
-        about 300-fold and that of an importance sampler on the primitive variables about 60-fold."
+      * "Rarer tails hurt plain Monte Carlo most. On P(all n bonds exhausted), from n = 2 to 20 its 10% budget
+        grows about 10⁵-fold, IQAE's about 300-fold and that of an importance sampler on the primitive variables
+        about 60-fold."
       * "Plain Monte Carlo then needs 3.1×10^11 samples for 10% error and emulated IQAE 8.5×10^6 oracle calls
         (about 10^7 at α = 10⁻⁶). The importance sampler needs about 2,600 samples, and the exact conditional
-        calculation takes about 2 ms. On this target IQAE needs more queries than the importance sampler at
-        every n we tested. At n = 2 on adb-base, at the 58,439-query budget of Table 3, the same sampler reaches
-        0.26% relative RMSE (exact-variance 0.27%), against 1.80% for ideal IW-IQAE."
-      * "P(at least two bonds exhausted) rises with n (3.2×10^−5 to 2.7×10^−3). Here the importance sampler
-        needs 46–570× fewer queries than IQAE, and latent-factor importance sampling 18–72× fewer for n = 5–20."
-22. **proposal.html:220**
+        calculation takes about 2 ms. On this target IQAE needs more queries than the importance sampler at every
+        n we tested. At n = 2 on adb-base, at the 58,439-query budget of Table 3, the same sampler reaches 0.26%
+        relative RMSE (exact-variance 0.27%), against 1.80% for ideal IW-IQAE. On P(L > 80m) at n = 2, a
+        latent-factor importance sampler reaches 3.1% relative RMSE (exact variance) at the 5,544-query budget of
+        Table 4, against 1.7% for IW-IQAE."
+      * "P(at least two bonds exhausted) rises with n (3.2×10^−5 to 2.7×10^−3). At 10% relative RMSE, the
+        importance sampler needs 46–570× fewer queries than IQAE, and two-step latent-factor importance sampling
+        18–72× fewer at n = 5, 10 and 20."
+24. **proposal.html:220**
     * Current:
       * "For one regional factor, an exact classical conditional calculation is also polynomial."
       * "With many factors, heterogeneous pairwise links or data-driven copulas, exact classical calculation
         becomes exponential in the number of coupled factors and sampling is the remaining option."
       * "That is where QAE's 1/√a versus Monte Carlo's 1/a matters, because joint-tail amplitudes shrink with
         portfolio size."
+      * "Importance weighting adds a further 2.6–4× on the rare tail at n = 2."
       * "One oracle circuit (k = 0) fits a near-term fidelity budget up to n ≈ 8, but Grover iterations do not,
         so the advantage remains a fault-tolerant proposition."
     * Proposed:
@@ -686,34 +759,39 @@ wording of the two should be reconciled.
       * "With many factors, heterogeneous pairwise links or data-driven copulas, exact classical calculation can
         become exponential in the number of coupled factors, and sampling is then needed."
       * "The classical baseline there is importance sampling, whose cost need not grow like 1/a. Conditional
-        Monte Carlo alone still pays about 1/a when the factor itself is rare. Whether QAE beats importance
-        sampling remains to be shown."
+        Monte Carlo alone still pays roughly the inverse probability of the rare factor state (1.8 × 10¹⁰ latent
+        draws at n = 20, against 3.1 × 10¹¹ plain Monte Carlo samples). Whether QAE beats importance sampling
+        remains to be shown."
+      * "Importance weighting improves plain QAE by 2.6–4× on the rare tail at n = 2. That is not enough to close
+        the gap to the term-level importance sampler (about 7×, Section 2.8)."
       * "One oracle circuit (k = 0) fits a near-term fidelity budget up to n ≈ 8, but Grover iterations do not.
-        Any advantage would need fault-tolerant hardware, and none is shown in this model."
-23. **proposal.html:293**
+        Any advantage would need fault-tolerant hardware; at 10% relative RMSE none is shown in this model against
+        importance sampling."
+25. **proposal.html:293**
     * Current: "The advantage reported here is a fault-tolerant proposition, consistent with resource studies for
       derivative pricing [Chakrabarti et al. 2021]."
     * Proposed: "Any advantage would be a fault-tolerant proposition, consistent with resource studies for
-      derivative pricing [Chakrabarti et al. 2021]. In query count, none is shown against the strongest classical
-      importance sampler we tested (Section 2.8)."
-24. **proposal.html:340**
+      derivative pricing [Chakrabarti et al. 2021]. On the rare joint tail, none is shown in query count against
+      the strongest classical importance sampler we tested (Section 2.8). On exceedance, the per-query lead at
+      equal budget narrows to about 1.8×."
+26. **proposal.html:340**
     * Current: "Fallback to plain IQAE, which already beats every classical baseline on the rare tail per query;
       report both."
     * Proposed: "Fallback to plain IQAE; report it against the strongest classical importance sampler that
       genuinely samples (the term-level sampler of Section 2.8), which beats plain IQAE per query on the rare
       tail in our scaling study."
-25. **proposal.html:342**
+27. **proposal.html:342**
     * Current: "Present calibrated noisy simulation and resource estimates; the claim remains fault-tolerant, as
       stated in Section 3.5."
     * Proposed: "Present calibrated noisy simulation and resource estimates; any advantage claim remains
       fault-tolerant, as stated in Section 3.5."
-26. **proposal.html:343**
+28. **proposal.html:343**
     * Current: "Stronger classical methods close the gap" / "Keep them in the benchmark (we added two); report
       crossover honestly; the library ships the classical engine regardless."
     * Proposed: "Stronger classical methods close or reverse the gap (they reverse it in the single-factor
       scaling study)" / "Keep them in the benchmark; report it honestly; the library ships the classical engine
       regardless."
-27. **proposal.html:363**
+29. **proposal.html:363**
     * Current: "The quantum engine is positioned as a validated, ready-to-run option whose commercial advantage
       depends on fault-tolerant hardware, which we state plainly."
     * Proposed: "The quantum engine is positioned as a validated, ready-to-run option. Any commercial advantage
@@ -725,6 +803,50 @@ Optional consistency edits, with no claim changed:
   latent-factor importance sampling and the exact DP as comparators.
 * So could line 330, the Phase 2 "Classical bottleneck analysis" deliverable.
 * Line 355 already lists "conditional dynamic programming" in the classical engine.
+
+### Other files that carry the same claims (outside the two files requested)
+
+These are listed so the claims are corrected consistently. After editing, rebuild the deck and re-render the
+proposal PDF.
+
+* **README.md:28–30**
+  * Current: "relative error is **1.3-1.8% versus 7.2-14.9% for the best classical method at equal budget, in all
+    five scenarios** (4-9× more accurate)."
+  * Proposed: "…for the best v2 classical baseline at equal budget, in all five scenarios** (5-9× more accurate).
+    A term-level importance sampler reaches 0.26% at the same budget on adb-base (docs/SCALING_IS.md)."
+* **submission/deck/build_deck.js:242** (speaker notes)
+  * Current: "…where Monte Carlo needs about 37,000 times more samples than QAE needs oracle calls. Honest
+    boundary: for one factor, classical conditional calculation is also exact; quantum matters for many-factor
+    or data-driven dependence."
+  * Proposed: "…where plain Monte Carlo needs about 37,000 times more samples than QAE needs oracle calls. An
+    importance sampler on the model's primitive variables needs about 2,600 samples, about 3,300 times fewer
+    queries than QAE, and the exact conditional calculation takes about 2 ms. Honest boundary: for one factor,
+    classical calculation is exact, and importance sampling beats QAE at every n we tested (2 to 20, at 10%
+    relative RMSE). Whether quantum helps for many-factor or data-driven dependence has to be shown against
+    importance sampling."
+* **build_deck.js:233**
+  * Current: "10% error: 3.1e11 MC samples vs 8.5e6 QAE calls"
+  * Proposed: "10% error: 3.1e11 MC samples, 8.5e6 QAE calls, about 2,600 importance-sampling samples; exact DP
+    about 2 ms"
+* **build_deck.js:228**
+  * Proposed: use `results/classical_extension/scaling_is_budget.png`.
+* **build_deck.js:164**
+  * Current: "Rare joint tail: 4–9× more accurate at equal budget"
+  * Proposed: "Rare joint tail: 5–9× more accurate than the v2 classical baselines at equal budget"
+* **build_deck.js:167 and 185**
+  * Current: series and column name "Best classical"
+  * Proposed: "Best v2 classical"
+* **build_deck.js:175**
+  * Current: "Relative RMSE on both-bonds-exhausted. Best classical is importance sampling in every scenario."
+  * Proposed: "Relative RMSE on both-bonds-exhausted. The best v2 baseline is the brief's importance sampler in
+    every scenario; on adb-base a term-level importance sampler reaches 0.26% at the same budget."
+* **build_deck.js:196**
+  * Current: "The quantum gain concentrates in the rare tail, where the brief locates the bottleneck"
+  * Proposed: "Rare tail, adb-base: a term-level importance sampler reaches 0.26% vs our 1.8% at the same budget"
+* **build_deck.js:121** (notes)
+  * Current: "…so the quantum method is compared against the strongest classical method per target."
+  * Proposed: "…so the quantum method is compared against the strongest of these classical methods per target. A
+    stronger term-level importance sampler is reported in docs/SCALING_IS.md."
 
 ## 8. Limitations
 
@@ -742,9 +864,13 @@ Optional consistency edits, with no claim changed:
   there are not sampling results (‡). CMC's design is the DP for every target (§).
 * **The black-box design** is one of many possible. Its constants were fixed in advance. It fails on the loss
   target at small n, and its heavy tail on "all exhausted" grows with n (efficiency 0.037 at n = 20).
-* **Validation.** The exact budgets are exact expectations, but the empirical checks have limits: 200
-  replications cannot resolve 11 of 120 cells, and percentile bootstrap intervals are reported only for resolved
-  cells.
+* **Validation.** The exact budgets are exact expectations, but the empirical checks have limits. 200
+  replications cannot resolve 11 of 120 cells at N = 10⁴, or 16 at N = 10³. Implied budgets and bootstrap
+  intervals enter the tables and plot only for resolved cells; the validation table in `scaling_is.md` lists every
+  cell, marked where unresolved.
+* **Precision.** All comparisons are at 10% relative RMSE (Section 6, item 8).
+* **Provenance.** Reviewer figures (answer-free stopping 0.94–1.11×, the 4.8× guarantee cost, bootstrap coverage
+  0–13%, the 3% truncation effect) come from review-agent checks whose scripts are not committed.
 * **Timing.** Wall-clock times are from one core of a machine that was running another benchmark at the same
   time.
 * **Not done.** The optional multi-factor experiment was not done in this stage.
