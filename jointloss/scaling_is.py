@@ -58,26 +58,26 @@ METHODS = {
     "BB":   {"name": "Mechanism-mixture IS on the primitive variables", "item": "(b)", "use": "practical",
              "info": "black-box", "level": "primitive level, mechanism-aware: no conditional term laws, no "
              "portfolio probabilities (not structure-agnostic)", "unit": "term outcome",
-             "budget": "empirical, replications"},
+             "budget": "exact-variance relvar / 0.01 (primary); 200 replications at N = 1,000 and 10,000 validate it where they resolve the variance"},
     "GL":   {"name": "Two-step latent-factor IS (Glasserman-Li)", "item": "(c)", "use": "practical",
              "info": "structure-aware", "level": "latent law + per-country conditional laws (as the oracle)",
              "unit": "term outcome; " + _DEGENERATE,
              "note": "for all_exhausted the categorical latent proposal q* is the zero-variance law and its "
                      "normaliser is the exact answer: the design is the DP and the residual variance comes only "
                      "from the defensive mixture delta. Not a sampling result for that target.",
-             "budget": "empirical, replications"},
+             "budget": "exact-variance relvar / 0.01 (primary); 200 replications at N = 1,000 and 10,000 validate it where they resolve the variance"},
     "GLP":  {"name": "Two-step IS, parametric latent tilt", "item": "(c')", "use": "practical",
              "info": "structure-aware", "level": "latent law + per-country conditional laws (as the oracle)",
              "unit": "term outcome; " + _DEGENERATE,
              "note": "the Poisson x Bernoulli tilt is fitted to the moments of q*, which the design obtains by "
                      "enumerating the 10 latent states; for all_exhausted that enumeration is the DP.",
-             "budget": "empirical, replications"},
+             "budget": "exact-variance relvar / 0.01 (primary); 200 replications at N = 1,000 and 10,000 validate it where they resolve the variance"},
     "CMC":  {"name": "Conditional Monte Carlo over the latent (exact-conditional reference)", "item": "(d)",
              "use": "practical", "info": "structure-aware",
              "level": "latent law + exact conditional probabilities for all 10 latent states (the DP)",
              "unit": "latent draw plus a lookup of the exact conditional probability (not a term outcome)",
              "note": "dominated by the DP in this model; shown only to measure latent-sampling variance.",
-             "budget": "empirical, replications; exact variance when replications cannot resolve it"},
+             "budget": "exact-variance relvar / 0.01 (primary); 200 replications at N = 1,000 and 10,000 validate it where they resolve the variance"},
     "DP":   {"name": "Exact conditional DP", "item": "(e)", "use": "exact", "info": "structure-aware",
              "level": "latent law + per-country conditional laws", "unit": "-", "budget": "wall-clock time"},
     "IQAE": {"name": "Iterative QAE (ideal emulation)", "item": "-",
@@ -88,7 +88,9 @@ METHODS = {
                      "scaling.qae_calls. The oracle A is built and verified only for all_exhausted "
                      "(scaling.build_term_oracle); IQAE numbers for the other two targets assume an oracle that "
                      "has not been built.",
-             "budget": "team's calibration rule, emulated runs"},
+             "budget": "(ii) calls at 10% RMSE interpolated on an alpha-specific 16-point grid (tables and plot); "
+                       "(i) the team's smoothed rule and (iii) tuned-then-confirmed calls reported beside it; "
+                       "calibration runs are not counted in the budgets"},
 }
 
 

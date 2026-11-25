@@ -542,7 +542,7 @@ def plot(res, path):
              "(c), (c′), (d) use the information the quantum oracle loads; for this target their designs evaluate "
              "the exact conditional probabilities (the DP).",
              "IQAE: calls at 10% RMSE interpolated on a fine precision grid (95% bootstrap); ideal noiseless "
-             "emulation. The exact DP takes at most about 2 ms."]
+             "emulation, oracle-assisted calibration. The exact DP takes at most about 2 ms."]
     for i, s in enumerate(notes):
         fig.text(0.01, 0.056 - 0.021 * i, s, color=MUTED, fontsize=7.0, ha="left")
     fig.tight_layout(rect=(0, 0.075, 1, 1))
