@@ -1,0 +1,214 @@
+"""Exponential-tilt importance sampling for the rare joint tail (classical extension, Stage 1).
+
+Purpose. The v2 benchmark compares importance-weighted IQAE with the brief's classical importance
+sampler, whose proposal is q = 0.5 p + 0.5 (p * loss, normalised). That proposal is not tuned to the
+event "both bonds exhausted". This module adds a one-parameter, sampling-free proposal that is, so that
+the comparison can be made against a stronger, still *practical* classical baseline, and so that the
+same proposal can be loaded by the importance-weighted oracle (jointloss/weighted.py).
+
+Notation. s is an annual state, p(s) its probability, loss(s) = model.annual_loss(sc)[s] the *uncapped*
+single-year principal loss, x = (s_1, ..., s_Y) a Y-year path with i.i.d. years, S(x) = sum_y loss(s_y)
+the uncapped path loss, and L_max = max term loss (160 USD m in every ADB scenario: 2 x (earthquake
+sub-limit + precipitation sub-limit)).
+
+The proposal. q_theta(s) = p(s) exp(theta * loss(s)) / Z_q, a product measure over the years.
+
+    Large-deviation rationale. Capping only lowers the term loss, so the event A = {both bonds
+    exhausted} = {term loss = L_max} is contained in {S >= L_max}: the three years together must add up
+    to at least L_max. For i.i.d. years the exponentially tilted law is the classical (Cramer/Esscher,
+    Siegmund 1976) change of measure for such a sum-exceedance event; it is logarithmically efficient as
+    the number of years grows when theta solves the saddle-point equation
+        Lambda'(theta) = L_max / Y,    Lambda(theta) = ln E_p[exp(theta * loss)],
+    i.e. when E_{q_theta}[loss] = L_max / Y: under q_theta a typical year already carries 1/Y of the
+    loss needed. With Y = 3 this is a heuristic, not an optimum; the exact variance is therefore always
+    computed by enumeration below. theta is found by bisection (E_q[loss] is increasing in theta, its
+    derivative is Var_q[loss]); no sampling, no pilot run and no knowledge of the answer are involved.
+
+Likelihood ratio and unbiasedness. For a path x ~ q^(x)Y, w(x) = prod_y p(s_y) / q(s_y). Then for any
+payoff f, E_q[f(x) w(x)] = sum_x q(x) f(x) p(x)/q(x) = E_p[f] whenever q > 0 wherever p f > 0, so the IS
+estimator mean_i f(x_i) w(x_i) is unbiased, and its exact variance is
+    Var = (E_p[f^2 w] - E_p[f]^2) / n.
+
+Why W has a closed form. For the tilt, w(x) = Z^Y exp(-theta * S(x)) with Z = E_p[exp(theta * loss)]: the
+weight depends on the path only through S(x). On A we have S(x) >= L_max, with equality attained (one
+year in the fully exhausted state, the others loss-free), so the largest weight on the event is
+    W = Z^Y exp(-theta * L_max)          (no enumeration of the paths)
+and, since f^2 = f <= 1 and w <= W on A,   relvar <= W / a - 1   (a = P(A)). The same W is the
+normaliser of the importance-weighted amplitude encoding, whose gain over plain QAE is sqrt(1/W).
+
+Labels used throughout this module.
+    PRACTICAL      uses only the model definition (and, for estimators, sampled paths).
+    VERIFICATION   enumerates all 10^6 paths of the two-country, 3-year model to give exact variances,
+                   W, etc.; it needs the exact answer and is not an estimator.
+    ORACLE         uses the exact answer or the exact conditional law of the event. Its numbers are
+                   ceilings for what a product proposal could do, never results of a practical method.
+
+Everything here is additive: no existing file is modified.
+"""
+import numpy as np
+
+from .baselines import _invert, _walk
+from .model import annual_distribution, annual_loss, target_functions, term_losses
+from .qae import path_payoffs, term_path_distribution
+
+YEARS = 3
+
+__all__ = [
+    "max_term_loss", "tilted_proposal", "mean_loss", "exp_tilt_proposal", "path_weights", "is_estimate",
+    "tilt_importance", "path_log_weights", "exact_is_stats", "exact_relvar", "max_path_weight",
+    "tilt_W_closed_form", "classical_rel_rmse", "oracle_ce_product_proposal",
+]
+
+
+# ------------------------------------------------------------------ PRACTICAL: the proposal
+def max_term_loss(sc):
+    """Maximum term loss L_max (USD m): the loss when both bonds are fully exhausted."""
+    return float(term_losses(sc)[2].max())
+
+
+def tilted_proposal(p, loss, theta):
+    """q(s) = p(s) exp(theta loss(s)) / Z_q, evaluated stably (the exponent is shifted to be <= 0)."""
+    q = np.asarray(p, dtype=float) * np.exp(theta * (loss - loss.max()))
+    return q / q.sum()
+
+
+def mean_loss(p, loss, theta):
+    """E_{q_theta}[annual loss]."""
+    return float(tilted_proposal(p, loss, theta) @ loss)
+
+
+def exp_tilt_proposal(sc, p, theta=None, years=YEARS):
+    """PRACTICAL. Exponentially tilted annual proposal q ~ p exp(theta * loss) -> (q, theta).
+
+    With theta=None, theta is set by the large-deviation rule (see the module docstring):
+    E_q[annual loss] = L_max / years, where L_max is the maximum term loss, solved by bisection.
+    Raises ValueError if the target is not strictly between E_p[loss] and max(loss) (then the event is
+    not a tail event of the annual loss and the rule does not apply). With theta given, q is simply the
+    tilt at that theta (used for sensitivity scans).
+    """
+    p = np.asarray(p, dtype=float)
+    loss = annual_loss(sc)
+    if theta is None:
+        target = max_term_loss(sc) / years
+        if not (mean_loss(p, loss, 0.0) < target < loss.max()):
+            raise ValueError(f"E_p[loss]={mean_loss(p, loss, 0.0):.4g} < L_max/years={target:.4g} < "
+                             f"max loss={loss.max():.4g} is required for the large-deviation rule")
+        lo, hi = 0.0, 1.0
+        while mean_loss(p, loss, hi) < target:           # bracket (E_q[loss] -> max(loss) as theta -> inf)
+            lo, hi = hi, 2.0 * hi
+            if hi > 1e6:
+                raise ValueError("could not bracket theta")
+        for _ in range(200):                              # bisection to machine precision
+            mid = 0.5 * (lo + hi)
+            if mid <= lo or mid >= hi:
+                break
+            lo, hi = (mid, hi) if mean_loss(p, loss, mid) < target else (lo, mid)
+        theta = 0.5 * (lo + hi)
+    return tilted_proposal(p, loss, theta), float(theta)
+
+
+# ------------------------------------------------------------------ PRACTICAL: the estimator
+def path_weights(p, q, states):
+    """Likelihood ratio w(x) = prod_y p(s_y)/q(s_y) for annual-state paths `states` of shape (n, years)."""
+    return np.prod((np.asarray(p, dtype=float) / q)[states], axis=1)
+
+
+def is_estimate(n, rng, p, F, q, rows=None, years=YEARS):
+    """PRACTICAL. Importance-sampling estimate from n i.i.d. paths drawn from q^(x)years.
+
+    Returns mean_i F[j, walk(x_i)] * w(x_i) for the rows j of F (all rows if `rows` is None). One query
+    is one sampled path. With q = the brief's proposal this is exactly jointloss.baselines.importance.
+    """
+    st = _invert(rng.random((n, years)), np.cumsum(q))
+    w = path_weights(p, q, st)
+    Fr = F if rows is None else F[list(rows)]
+    return (Fr[:, _walk(st)] * w).mean(axis=1)
+
+
+def tilt_importance(sc, n, rng, p=None, F=None, q=None):
+    """PRACTICAL. Exponential-tilt IS with the same call signature as jointloss.baselines.METHODS entries.
+
+    q may be passed to avoid re-running the (about 1 ms) bisection for every estimate.
+    """
+    p = annual_distribution(sc) if p is None else p
+    F = target_functions(sc) if F is None else F
+    if q is None:
+        q, _ = exp_tilt_proposal(sc, p)
+    return is_estimate(n, rng, p, F, q)
+
+
+def classical_rel_rmse(relvar, n):
+    """Exact relative RMSE of an unbiased i.i.d. estimator with one-sample relative variance `relvar`."""
+    return float(np.sqrt(relvar / n))
+
+
+# ------------------------------------------------------------------ VERIFICATION: exact enumeration
+def path_log_weights(p, q):
+    """ln w(x) for all len(p)^3 paths, flattened like qae.term_path_distribution (year 1 slowest)."""
+    ell = np.log(p) - np.log(q)
+    return (ell[:, None, None] + ell[None, :, None] + ell[None, None, :]).reshape(-1)
+
+
+def exact_is_stats(sc, q, j, p=None, F=None):
+    """VERIFICATION. Exact properties of the IS estimator of target j under annual proposal q.
+
+    Enumerates all 10^6 three-year paths. Returns a dict with
+      a          exact target value E_p[f]
+      relvar     exact one-sample relative variance E_p[f^2 w]/a^2 - 1 (relative RMSE at n paths = sqrt(relvar/n))
+      W          max over paths of f_scaled * w, f_scaled = f / max f (same definition as weighted.encode;
+                 for an indicator target this is the largest weight on the event)
+      gain       sqrt(1/W): amplitude gain of the importance-weighted encoding over plain QAE
+      relvar_bound   scale*W/a - 1, an upper bound on relvar (f w <= scale*W)
+      scale      max f
+    """
+    p = annual_distribution(sc) if p is None else np.asarray(p, dtype=float)
+    F = target_functions(sc) if F is None else F
+    f = path_payoffs(F)[j]
+    P = term_path_distribution(p)
+    ev = f > 0
+    a = float(P[ev] @ f[ev])
+    w = np.exp(path_log_weights(p, q)[ev])
+    scale = float(f.max())
+    m2 = float(np.sum(P[ev] * f[ev] ** 2 * w))                       # E_q[(f w)^2] = E_p[f^2 w]
+    W = float(np.max(f[ev] / scale * w))
+    return {"a": a, "relvar": m2 / a ** 2 - 1.0, "W": W, "gain": float(np.sqrt(1.0 / W)),
+            "relvar_bound": scale * W / a - 1.0, "scale": scale}
+
+
+def exact_relvar(sc, q, j, p=None, F=None):
+    """VERIFICATION. Exact one-sample relative variance of IS on target j with proposal q."""
+    return exact_is_stats(sc, q, j, p, F)["relvar"]
+
+
+def max_path_weight(sc, q, j, p=None, F=None):
+    """VERIFICATION. W = max over paths of f_scaled * w (largest weight on the event for an indicator)."""
+    return exact_is_stats(sc, q, j, p, F)["W"]
+
+
+def tilt_W_closed_form(sc, p, theta, years=YEARS):
+    """PRACTICAL. Closed form of W for the exponential tilt on the event "both bonds exhausted".
+
+    W = Z^years exp(-theta L_max), Z = E_p[exp(theta loss)]. Valid for the (unsnapped) tilt and for
+    events whose paths all satisfy S >= L_max with equality attained, as here. No path enumeration.
+    """
+    p = np.asarray(p, dtype=float)
+    loss = annual_loss(sc)
+    ln_z = theta * loss.max() + np.log(p @ np.exp(theta * (loss - loss.max())))
+    return float(np.exp(years * ln_z - theta * max_term_loss(sc)))
+
+
+# ------------------------------------------------------------------ ORACLE
+def oracle_ce_product_proposal(sc, j, p=None, F=None):
+    """ORACLE-ASSISTED (uses the exact conditional law; a ceiling, not a practical method).
+
+    Cross-entropy-optimal i.i.d.-years proposal for target j: the minimiser of KL(p_f || q^(x)Y) over
+    annual laws q, where p_f(x) ~ p(x) f(x) is the (f-weighted) conditional law of the path. It is the
+    average over the Y years of the per-year marginal of p_f; for an indicator f, the per-year marginal
+    of p conditioned on the event.
+    """
+    p = annual_distribution(sc) if p is None else np.asarray(p, dtype=float)
+    F = target_functions(sc) if F is None else F
+    n = len(p)
+    cube = (term_path_distribution(p) * path_payoffs(F)[j]).reshape(n, n, n)
+    marg = (cube.sum((1, 2)) + cube.sum((0, 2)) + cube.sum((0, 1))) / 3.0
+    return marg / marg.sum()
