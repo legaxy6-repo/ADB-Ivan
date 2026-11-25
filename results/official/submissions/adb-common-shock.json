@@ -1,0 +1,91 @@
+{
+  "problem_id": "17c6ca392bb7c5e8f47af39f8c6a0e41e95a99c121a7ccd3934f30bd87acf328",
+  "method": "qubit-happens-iqae-statevector",
+  "execution": "quantum_simulator",
+  "estimates": {
+    "term_expected_principal_loss_usd": 10059489.13094171,
+    "term_joint_attachment_probability": 0.050455918795734016,
+    "term_portfolio_loss_exceedance_probability": 0.016037795188731094,
+    "term_portfolio_stop_loss_usd": 387423.6358706017,
+    "term_both_bonds_exhausted_probability": 4.399753154402883e-05
+  },
+  "intervals": {
+    "term_expected_principal_loss_usd": [
+      10041054.324248984,
+      10077923.937634436
+    ],
+    "term_joint_attachment_probability": [
+      0.04988600467609335,
+      0.05102583291537468
+    ],
+    "term_portfolio_loss_exceedance_probability": [
+      0.01568672364236905,
+      0.016388866735093134
+    ],
+    "term_portfolio_stop_loss_usd": [
+      382234.8011559859,
+      392612.47058521735
+    ],
+    "term_both_bonds_exhausted_probability": [
+      4.2789837565952554e-05,
+      4.5205225522105105e-05
+    ]
+  },
+  "resources": {
+    "elapsed_seconds": 0.3545609269999659,
+    "preparation_seconds": 0.3483934969999609,
+    "shots": 4500,
+    "qubits": 9,
+    "model_evaluations": 805900
+  },
+  "run_id": "public-adb-common-shock",
+  "seed": 2026,
+  "evidence": {
+    "provider": "local",
+    "backend": "qiskit.quantum_info.Statevector (gate-level)",
+    "circuit_sha256": "aaf538f2c7b0c0908ceb0a5efee2e87c6df42f26acdd6eaf29e743115c774c85",
+    "circuit_sha256_per_target": {
+      "term_expected_principal_loss_usd": "a14c726fa2195023314f405fbefc601b2b80336b62baa56fbc0676373d3d22c0",
+      "term_joint_attachment_probability": "cd3276b316bb6363464923176098a6c3f028f930255eb289aacb9a89f9a8aac9",
+      "term_portfolio_loss_exceedance_probability": "77bb972d4a49c6f188fef0db256bbea32cbbad98aa4c00ce5e5f6e151ae73702",
+      "term_portfolio_stop_loss_usd": "bec2860868e843edfdfe437ecee4880cc96c301d1b579d9490e80e8bbf4f0be0",
+      "term_both_bonds_exhausted_probability": "a18505d8c70ba1d682f10eb3e259c2b545175194c37d5c98868e070f40c46fe3"
+    },
+    "circuit_hash_scheme": "SHA-256 of Qiskit QPY serialisation of each target's A circuit; combined = SHA-256 of the concatenated hex digests in target order",
+    "grover_statistics": "P(1 | Q^k A|0>) = sin^2((2k+1) theta), theta from the simulated A|0>; shots are binomial draws",
+    "amplitude_estimation": "iterative QAE (Grinko et al. 2021), alpha=1e-06, 100 shots per round, stop at 0.5 x evaluator tolerance",
+    "oracle_calls_note": "model_evaluations = applications of A; a shot at Grover power k costs 2k+1",
+    "per_target": {
+      "term_expected_principal_loss_usd": {
+        "oracle_calls": 178600,
+        "shots": 1000,
+        "max_grover_power": 562,
+        "iqae_rounds": 10
+      },
+      "term_joint_attachment_probability": {
+        "oracle_calls": 33500,
+        "shots": 900,
+        "max_grover_power": 102,
+        "iqae_rounds": 9
+      },
+      "term_portfolio_loss_exceedance_probability": {
+        "oracle_calls": 30800,
+        "shots": 800,
+        "max_grover_power": 95,
+        "iqae_rounds": 8
+      },
+      "term_portfolio_stop_loss_usd": {
+        "oracle_calls": 93900,
+        "shots": 900,
+        "max_grover_power": 287,
+        "iqae_rounds": 9
+      },
+      "term_both_bonds_exhausted_probability": {
+        "oracle_calls": 469100,
+        "shots": 900,
+        "max_grover_power": 1484,
+        "iqae_rounds": 9
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "track": "adb_drb",
+  "terms_file": "../data/adb_terms.json",
+  "countries": [
+    "KGZ",
+    "TJK"
+  ],
+  "term_years": 10,
+  "earthquake_sublimit_usd": [
+    88828140.54,
+    57647268.12
+  ],
+  "precipitation_sublimit_usd": [
+    13171859.459999993,
+    32352731.880000003
+  ],
+  "earthquake_common_rate_multiplier": 1.0499153763800881,
+  "precipitation_annual_trigger_probability": [
+    0.037418159204566634,
+    0.02177164880896531
+  ],
+  "precipitation_common_rate_share": 0.25899361746450195,
+  "precipitation_rate_multiplier": 0.5380642068630037,
+  "portfolio_threshold_usd": 79154387.4,
+  "assumptions": "Synthetic contract and sensitivity case using the public earthquake calibration. Independent perils and years; independent severity marks within shared earthquakes."
+}

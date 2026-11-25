@@ -1,0 +1,91 @@
+{
+  "problem_id": "1972f9a4f55d44e7556583147182d04268d77e96f73696724719b237bbcca21e",
+  "method": "qubit-happens-iqae-statevector",
+  "execution": "quantum_simulator",
+  "estimates": {
+    "annual_economic_loss_usd": 1802795288.3486583,
+    "annual_layer_payment_usd": 94285463.1468851,
+    "joint_layer_exceedance_rate_per_year": 0.12520008521555975,
+    "portfolio_layer_exceedance_rate_per_year": 0.12170030106638002,
+    "annual_layer_stop_loss_usd": 1232801.6013697698
+  },
+  "intervals": {
+    "annual_economic_loss_usd": [
+      1794493452.4519851,
+      1811097124.2453313
+    ],
+    "annual_layer_payment_usd": [
+      94098545.2064237,
+      94472381.0873465
+    ],
+    "joint_layer_exceedance_rate_per_year": [
+      0.12351616526584597,
+      0.12688400516527354
+    ],
+    "portfolio_layer_exceedance_rate_per_year": [
+      0.12040688832854422,
+      0.12299371380421585
+    ],
+    "annual_layer_stop_loss_usd": [
+      1220425.949048406,
+      1245177.2536911336
+    ]
+  },
+  "resources": {
+    "elapsed_seconds": 3.7898789019998276,
+    "preparation_seconds": 3.783269361999828,
+    "shots": 4600,
+    "qubits": 20,
+    "model_evaluations": 1642000
+  },
+  "run_id": "public-kaz-kgz-base",
+  "seed": 2026,
+  "evidence": {
+    "provider": "local",
+    "backend": "NumPy state vector applying exact StatePreparation and UCRY gate actions",
+    "circuit_sha256": "0fe85cc0694be2cd789f453f0df6f301379739e009f7267544a8574210fe06a9",
+    "circuit_sha256_per_target": {
+      "annual_economic_loss_usd": "750595c5001600e7ef4fb73b54608aaaa4391d444fe03e9f7ea88be8df881183",
+      "annual_layer_payment_usd": "40728f9a0d0cb113c6c88fcd1feea45544b334cff511bc21236a6e03be9d1008",
+      "joint_layer_exceedance_rate_per_year": "652c6d5dedcec4869f3f0db38c92e7408257c9840d5a9fc743f4e8cb9a12b854",
+      "portfolio_layer_exceedance_rate_per_year": "427b405abaa894a826c657e4fdd081a6deeb8fc03d6d12317ed1261f3efbd0a7",
+      "annual_layer_stop_loss_usd": "9536a16504454178a0970f614b978c8c8d3a1f43502f556e9c506575955767b4"
+    },
+    "circuit_hash_scheme": "SHA-256 of Qiskit QPY serialisation of each target's A circuit; combined = SHA-256 of the concatenated hex digests in target order",
+    "grover_statistics": "P(1 | Q^k A|0>) = sin^2((2k+1) theta), theta from the simulated A|0>; shots are binomial draws",
+    "amplitude_estimation": "iterative QAE (Grinko et al. 2021), alpha=1e-06, 100 shots per round, stop at 0.5 x evaluator tolerance",
+    "oracle_calls_note": "model_evaluations = applications of A; a shot at Grover power k costs 2k+1",
+    "per_target": {
+      "annual_economic_loss_usd": {
+        "oracle_calls": 557000,
+        "shots": 1000,
+        "max_grover_power": 1782,
+        "iqae_rounds": 10
+      },
+      "annual_layer_payment_usd": {
+        "oracle_calls": 363700,
+        "shots": 900,
+        "max_grover_power": 1161,
+        "iqae_rounds": 9
+      },
+      "joint_layer_exceedance_rate_per_year": {
+        "oracle_calls": 121300,
+        "shots": 900,
+        "max_grover_power": 372,
+        "iqae_rounds": 9
+      },
+      "portfolio_layer_exceedance_rate_per_year": {
+        "oracle_calls": 152500,
+        "shots": 900,
+        "max_grover_power": 478,
+        "iqae_rounds": 9
+      },
+      "annual_layer_stop_loss_usd": {
+        "oracle_calls": 447500,
+        "shots": 900,
+        "max_grover_power": 1431,
+        "iqae_rounds": 9
+      }
+    }
+  }
+}

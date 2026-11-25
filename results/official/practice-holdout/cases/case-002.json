@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "track": "worldbank_elt",
+  "dataset_directory": "../data",
+  "countries": [
+    "UZB",
+    "TKM"
+  ],
+  "peril_order": [
+    "seismic",
+    "flood"
+  ],
+  "attachment_usd": [
+    [
+      312859085.36,
+      255282296.27
+    ],
+    [
+      133976927.78,
+      264971498.24
+    ]
+  ],
+  "exhaustion_usd": [
+    [
+      1084592032.36,
+      770040679.07
+    ],
+    [
+      904310809.63,
+      944596145.46
+    ]
+  ],
+  "limit_usd": [
+    54000000.0,
+    76000000.0
+  ],
+  "portfolio_threshold_usd": 83160281.27,
+  "contract_note": "Synthetic payments per catalogue row without a term cap. Joint exceedance requires a positive payment in every selected country."
+}
