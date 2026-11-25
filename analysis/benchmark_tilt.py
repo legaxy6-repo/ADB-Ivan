@@ -1,8 +1,12 @@
 """Stage 1 classical benchmarking extension: exponential-tilt importance sampling versus IW-IQAE.
 
 Run from the repo root:
-    python analysis/benchmark_tilt.py              full run, about 10-15 min on 4 cores (--workers)
-    python analysis/benchmark_tilt.py --quick      smoke test, about 1-2 min
+    python analysis/benchmark_tilt.py --workers 7  full run, about 7 min with 7 worker processes (about 40 min single-process)
+    python analysis/benchmark_tilt.py --quick      smoke test, about 10-30 s
+    python analysis/benchmark_tilt.py --timing-only   re-measure the classical wall-clock only (do this on an idle machine)
+    python analysis/benchmark_tilt.py --render-only   rebuild the md from the json
+Every random stream is seeded from fixed entropy values (see SEC / *_ENTROPY), so a re-run reproduces the numbers exactly
+(only the wall-clock block and the meta timings change).
 Writes ONLY results/classical_extension/tilt_benchmark.json and tilt_benchmark.md. It reads, but never
 writes, results/v2_results.json (the published v2 numbers) and it never runs run_*.py.
 
@@ -18,7 +22,8 @@ Estimators and their labels
                  * the stopping threshold eps = rel * (encoded amplitude) uses the exact encoded amplitude, as in
                  run_benchmarks_v2.py; `rel` is calibrated on TUNING seeds so that the mean number of calls is
                  close to M, and everything is reported from separate EVALUATION seeds. A deployed run would need
-                 an a-priori amplitude scale (or iqae_adaptive's relative rule, not evaluated here).
+                 an a-priori amplitude scale; section 10 of the report repeats the adb-base cells with the
+                 answer-free relative rule of iqae_adaptive (stop on max(rel * lower bound, floor)).
   ORACLE         CE-optimal product proposal (exact conditional law of the event): exact formula only, a ceiling.
   ORACLE         theta scan (exact variance as a function of theta): diagnostic only.
 Metrics: relative RMSE (with 95% bootstrap CI), relative bias (+- SE), median / 95th percentile / worst absolute
@@ -48,7 +53,7 @@ from scipy.stats import beta
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 from jointloss import tilt as T                                           # noqa: E402
-from jointloss.iqae import iqae                                           # noqa: E402
+from jointloss.iqae import iqae, iqae_adaptive                            # noqa: E402
 from jointloss.model import (SCENARIOS, TARGETS, annual_distribution, annual_loss,  # noqa: E402
                              exact_targets, target_functions)
 from jointloss.weighted import brief_proposal, encode                    # noqa: E402
@@ -59,7 +64,9 @@ ALPHAS = (0.05, 1e-6)
 PROPOSALS = ("brief", "tilt")
 SWEEP_REL = (0.2, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01)
 TUNE_ENTROPY, EVAL_ENTROPY = 20261125, 20261128
-SEC = dict(calib=3, cl_brief=1, cl_tilt=2, iqae=4, sweep=5, failure=6, extra_cl=7, extra_calib=8, extra_iqae=9, boot=10)
+SEC = dict(calib=3, cl_brief=1, cl_tilt=2, iqae=4, sweep=5, failure=6, extra_cl=7, extra_calib=8, extra_iqae=9, boot=10,
+           adaptive_calib=11, adaptive_eval=12)
+ABS_TARGET = 1e-9      # absolute floor (probability units) of the answer-free stopping rule; ~3e-5 x the value, so it is effectively relative
 NAMES = list(SCENARIOS)
 V2_PATH = REPO / "results" / "v2_results.json"
 OUT_DIR = REPO / "results" / "classical_extension"
@@ -179,27 +186,28 @@ def mean_calls(a_enc, rel, alpha, runs, rng):
     return sum(iqae(a_enc, rel * a_enc, rng, alpha=alpha)["calls"] for _ in range(runs)) / runs
 
 
-def calibrate_rel(a_enc, M, alpha, rng, n_grid, runs_coarse, runs_fine, n_bisect):
+def calibrate_rel(mean_calls_fn, M, rng, n_grid, runs_coarse, runs_fine, n_bisect):
     """Choose rel so that the mean IQAE calls over tuning runs is close to M (TUNING seeds only).
 
+    mean_calls_fn(rel, runs, rng) -> mean number of oracle calls over `runs` emulated IQAE runs.
     1. coarse log-grid of rel (decreasing rel -> increasing calls) to bracket M;
     2. bisection in log(rel) inside the bracket with larger tuning samples;
     3. keep the probed rel whose fine estimate of the mean calls is closest to M, then re-estimate the mean at
        that rel with fresh tuning draws (the re-estimate is not biased by the selection).
     """
     grid = np.geomspace(0.5, 0.002, n_grid)
-    coarse = np.array([mean_calls(a_enc, r, alpha, runs_coarse, rng) for r in grid])
+    coarse = np.array([mean_calls_fn(r, runs_coarse, rng) for r in grid])
     above = np.nonzero(coarse >= M)[0]
     idx = max(int(above[0]) if len(above) else len(grid) - 1, 1)
     r_hi, r_lo = float(grid[idx - 1]), float(grid[idx])           # coarse: calls(r_hi) < M <= calls(r_lo)
     probes = []
     for _ in range(n_bisect):
         mid = float(np.sqrt(r_hi * r_lo))
-        c = mean_calls(a_enc, mid, alpha, runs_fine, rng)
+        c = mean_calls_fn(mid, runs_fine, rng)
         probes.append((abs(c - M), mid))
         r_hi, r_lo = (mid, r_lo) if c < M else (r_hi, mid)        # too few calls -> smaller rel
     rel = min(probes)[1] if probes else float(grid[idx])
-    c_fin = mean_calls(a_enc, rel, alpha, runs_fine, rng)
+    c_fin = mean_calls_fn(rel, runs_fine, rng)
     return {"rel": rel, "tuning_mean_calls": c_fin, "tuning_runs": runs_fine, "target_M": M,
             "tuning_ratio_to_M": c_fin / M, "coarse_grid_points": n_grid, "final_bracket": [r_hi, r_lo],
             "coarse_mean_calls_range": [float(coarse.min()), float(coarse.max())], "tuning_seed_entropy": TUNE_ENTROPY}
@@ -233,7 +241,8 @@ def iqae_section(si, name, j, M, cfg, sec_cal, sec_eval, relvars):
     for pi, prop in enumerate(PROPOSALS):
         enc, info = encode_info(sc, j, q[prop], p, F)
         for ai, alpha in enumerate(ALPHAS):
-            cal = calibrate_rel(enc["a_enc"], M, alpha, seeded(TUNE_ENTROPY, si, sec_cal, pi, ai),
+            cal = calibrate_rel(lambda r, n, g, a=enc["a_enc"], al=alpha: mean_calls(a, r, al, n, g), M,
+                                seeded(TUNE_ENTROPY, si, sec_cal, pi, ai),
                                 cfg["n_grid"], cfg["tune_coarse"], cfg["tune_fine"], cfg["n_bisect"])
             cell = iqae_cell(enc, cal["rel"], alpha, cfg["quantum_runs"], seeded(EVAL_ENTROPY, si, sec_eval, pi, ai),
                              truth, seeded(EVAL_ENTROPY, si, SEC["boot"], sec_eval, pi, ai))
@@ -243,6 +252,57 @@ def iqae_section(si, name, j, M, cfg, sec_cal, sec_eval, relvars):
                         label="practical* (ideal emulation; stopping threshold calibrated, see module docstring)",
                         eval_seed=f"SeedSequence([{EVAL_ENTROPY}, {si}, {sec_eval}, {pi}, {ai}])")
             out[f"{prop}|alpha={alpha:g}"] = cell
+    return out
+
+
+# ------------------------------------------------------------------ answer-free stopping rule (adb-base)
+def _adaptive_runner(enc, alpha):
+    """Return run(rel, rng) -> one iqae_adaptive result. The exact amplitude is used only to emulate the shots."""
+    mult = enc["scale"] * enc["W"]
+    phi = float(np.arcsin(np.sqrt(enc["a_enc"])))
+    abs_amp = ABS_TARGET / mult
+
+    def p1(k):
+        return float(np.sin((2 * k + 1) * phi) ** 2)
+
+    return lambda rel, rng: iqae_adaptive(p1, rel, abs_amp, rng, alpha=alpha), mult
+
+
+def run_adaptive(cfg):
+    """IQAE that stops on max(rel * lower_bound, floor) (jointloss.iqae.iqae_adaptive), so the stopping threshold
+    never uses the exact amplitude. rel is again calibrated on tuning seeds so that mean calls ~ M."""
+    name, si = "adb-base", NAMES.index("adb-base")
+    sc = SCENARIOS[name]
+    p, F = annual_distribution(sc), target_functions(sc)
+    truth = float(exact_targets(sc)[J])
+    M = published_v2(name)["budget"]
+    q_tilt, _ = T.exp_tilt_proposal(sc, p)
+    q = {"brief": brief_proposal(sc, p), "tilt": q_tilt}
+    out = {"note": "stopping rule max(rel * interval lower bound, absolute floor); no use of the exact amplitude in the stopping threshold",
+           "abs_target_probability_units": ABS_TARGET, "budget_M": M, "cells": {}}
+    for pi, prop in enumerate(PROPOSALS):
+        enc, _ = encode_info(sc, J, q[prop], p, F)
+        for ai, alpha in enumerate(ALPHAS):
+            run, mult = _adaptive_runner(enc, alpha)
+
+            def mean_fn(rel, runs, rng, run=run):
+                return sum(run(rel, rng)["calls"] for _ in range(runs)) / runs
+
+            cal = calibrate_rel(mean_fn, M, seeded(TUNE_ENTROPY, si, SEC["adaptive_calib"], pi, ai),
+                                cfg["n_grid"], cfg["tune_coarse"], cfg["tune_fine"], cfg["n_bisect"])
+            rng = seeded(EVAL_ENTROPY, si, SEC["adaptive_eval"], pi, ai)
+            runs = cfg["quantum_runs"]
+            est, calls, lo, hi = (np.empty(runs) for _ in range(4))
+            for i in range(runs):
+                r = run(cal["rel"], rng)
+                est[i], calls[i], lo[i], hi[i] = r["estimate"] * mult, r["calls"], r["ci"][0] * mult, r["ci"][1] * mult
+            m = error_metrics(est, truth, seeded(EVAL_ENTROPY, si, SEC["boot"], SEC["adaptive_eval"], pi, ai))
+            out["cells"][f"{prop}|alpha={alpha:g}"] = {
+                "rel_target": cal["rel"], "alpha": alpha, "runs": runs, "calls": dist_summary(calls), "metrics": m,
+                "ci_coverage": float(np.mean((lo <= truth) & (truth <= hi))), "calibration": cal, "proposal": prop,
+                "budget_M": M, "mean_calls_over_M": float(calls.mean()) / M,
+                "label": "practical (answer-free stopping rule; ideal emulation)",
+                "eval_seed": f"SeedSequence([{EVAL_ENTROPY}, {si}, {SEC['adaptive_eval']}, {pi}, {ai}])"}
     return out
 
 
@@ -399,6 +459,8 @@ def worker(args):
         return kind, payload, run_sweep(cfg)
     if kind == "extras":
         return kind, payload, run_extras(cfg)
+    if kind == "adaptive":
+        return kind, payload, run_adaptive(cfg)
     raise ValueError(kind)
 
 
@@ -447,10 +509,10 @@ def main():
         print("rewrote", out_dir / f"{stem}.md")
         return
 
-    tasks = [("scenario", n, cfg) for n in NAMES] + [("sweep", None, cfg)]
-    tasks.sort(key=lambda t: 0 if (t[0] == "sweep" or t[1] == "adb-base") else 1)      # heavy tasks first (stable sort)
+    tasks = [("scenario", n, cfg) for n in NAMES] + [("sweep", None, cfg), ("adaptive", None, cfg)]
+    tasks.sort(key=lambda t: 0 if (t[0] in ("sweep", "adaptive") or t[1] == "adb-base") else 1)   # heavy tasks first (stable sort)
     if cfg["extras"]:
-        tasks.insert(2, ("extras", None, cfg))
+        tasks.insert(3, ("extras", None, cfg))
     t0 = time.time()
     results = {}
     if args.workers > 1:
@@ -484,6 +546,7 @@ def main():
             "elapsed_seconds_wall": time.time() - t0},
         "scenarios": {n: results[("scenario", n)] for n in NAMES},
         "sweep_adb_base": results[("sweep", None)],
+        "answer_free_stopping_adb_base": results[("adaptive", None)],
         "classical_wall_clock": timing,
     }
     if cfg["extras"]:
@@ -605,6 +668,21 @@ def render_markdown(res):
                          "classical tilt vs IW-IQAE brief", "classical tilt vs IW-IQAE tilt"], rows))
         md.append("")
 
+    md.append("Same comparison on the **typical run** (median absolute relative error; classical medians are the sampled ones at M, "
+              "IW-IQAE medians are from the cells above). The median ignores the rare gross errors that dominate the RMSE at alpha = 0.05:\n")
+    rows = []
+    for n in NAMES:
+        cl = S[n]["classical_sampled"]
+        for al in ("0.05", "1e-06"):
+            ib, it = S[n]["iw_iqae"][f"brief|alpha={al}"], S[n]["iw_iqae"][f"tilt|alpha={al}"]
+            mb, mt = ib["metrics"]["median_abs_rel_err"], it["metrics"]["median_abs_rel_err"]
+            rows.append([n, al, f4(cl["brief"]["median_abs_rel_err"]), f4(cl["tilt"]["median_abs_rel_err"]), f4(mb), f4(mt),
+                         f"{cl['brief']['median_abs_rel_err'] / mb:.1f}x", f"{cl['tilt']['median_abs_rel_err'] / mb:.1f}x",
+                         f"{cl['tilt']['median_abs_rel_err'] / mt:.1f}x"])
+    md.append(table(["scenario", "alpha", "median brief IS", "median tilt IS", "median IW-IQAE brief", "median IW-IQAE tilt",
+                     "brief IS / IW-IQAE brief", "tilt IS / IW-IQAE brief", "tilt IS / IW-IQAE tilt"], rows))
+    md.append("")
+
     # --- calls distribution
     md.append("## 4. IW-IQAE calls distribution (mean, p5, p50, p95) and largest Grover power\n")
     rows = []
@@ -693,6 +771,24 @@ def render_markdown(res):
                              f4(c["classical_exact_rel_rmse_at_realized_calls"]["brief"]), f4(c["classical_exact_rel_rmse_at_realized_calls"]["tilt"])])
         md.append(table(["target", "IW-IQAE proposal", "alpha", "mean calls", "RMSE [95% CI]", "median", "worst", "n err>50%",
                          "classical brief IS", "classical tilt IS"], rows))
+        md.append("")
+    if "answer_free_stopping_adb_base" in res:
+        ad = res["answer_free_stopping_adb_base"]
+        md.append("## 10. adb-base: does an answer-free stopping rule change the IW-IQAE rows?\n")
+        md.append("`iqae_adaptive` stops when the amplitude interval half-width is at most max(rel x interval lower bound, floor); the exact "
+                  "amplitude is used only to emulate the measurements, never to set the stopping threshold (floor = "
+                  f"{ad['abs_target_probability_units']:g} in probability units). rel is calibrated on tuning seeds to mean calls ~ M, as before. "
+                  "The fixed-eps columns repeat section 2.\n")
+        rows = []
+        for key, c in ad["cells"].items():
+            prop, al = key.split("|alpha=")
+            f = S["adb-base"]["iw_iqae"][key]
+            m, mf = c["metrics"], f["metrics"]
+            rows.append([prop, al, f"{c['rel_target']:.4f}", f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m),
+                         f4(m["median_abs_rel_err"]), f4(m["p95_abs_rel_err"]), f4(m["worst_abs_rel_err"]), f"{m['n_err_gt_50pct']}/{m['replications']}",
+                         f"{f4(mf['rel_rmse'])} / {f4(mf['median_abs_rel_err'])} ({f['mean_calls_over_M']:.2f}x M)"])
+        md.append(table(["proposal", "alpha", "rel", "mean calls", "rel RMSE [95% CI]", "median", "p95", "worst", "n err>50%",
+                         "fixed-eps rule: RMSE / median (calls)"], rows))
         md.append("")
     return "\n".join(md) + "\n"
 
