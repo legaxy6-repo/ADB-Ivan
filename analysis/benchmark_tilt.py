@@ -1,11 +1,11 @@
 """Stage 1 classical benchmarking extension: exponential-tilt importance sampling versus IW-IQAE.
 
 Run from the repo root:
-    python analysis/benchmark_tilt.py --workers 12  full run, about 10 min with 12 worker processes
+    python analysis/benchmark_tilt.py --workers 14  full run, about 25 min with 14 worker processes
     python analysis/benchmark_tilt.py --quick       smoke test, about 30 s
     python analysis/benchmark_tilt.py --timing-only   re-measure the classical wall-clock only (do this on an idle machine)
     python analysis/benchmark_tilt.py --render-only   rebuild the md from the json
-Writes ONLY results/classical_extension/tilt_benchmark.json and tilt_benchmark.md. It reads, but never writes,
+Writes ONLY into --out-dir (default results/classical_extension): tilt_benchmark.json and .md (--quick: tilt_benchmark_quick.*). It reads, but never writes,
 results/v2_results.json (the published v2 numbers) and it never runs run_*.py. Every random stream is seeded from fixed
 entropy values (SEC / *_ENTROPY), so a re-run reproduces the numbers exactly on the same BLAS configuration (only the
 wall-clock block, task timings and git fields change).
@@ -14,10 +14,11 @@ Target: both bonds exhausted (target index 4), five ADB scenarios, budget M per 
 of the published v2 IW-IQAE run (results/v2_results.json -> equal_budget_all_scenarios). Secondary (adb-base only):
 expected loss, joint attachment, P(loss > T) and stop-loss, which the tilts were not designed for.
 
-Proposals (one annual law, i.i.d. over the 3 years; all three are PRACTICAL: model definition only, no sampling, no answer)
+Proposals (one annual law, i.i.d. over the 3 years; all four are PRACTICAL: model definition only, no sampling, no answer)
   brief   q = 0.5 p + 0.5 normalise(p * loss)           the proposal of the brief / baselines.importance / weighted.brief_proposal
   tilt    q ~ p exp(theta * loss), E_q[loss] = L_max/3   the specified single-theta exponential tilt (jointloss/tilt.py)
   peril   q ~ p exp(th_quake * quake + th_rain * rain)   the same rule per peril (extension, jointloss/tilt.py)
+  loss2   q = 0.5 p + 0.5 normalise(p * loss^2)          the v2 loss^2-tilt sampler: the one weighted oracle that has been built and costed
 
 Estimators and their labels
   PRACTICAL      classical IS with each proposal, i.i.d. uniforms ("iid") and one scrambled Sobol sequence of exactly M points
@@ -29,7 +30,7 @@ Estimators and their labels
                  run_benchmarks_v2.py; `rel` is calibrated on TUNING seeds (about 32,000 emulated runs per cell, outside M) so that
                  the mean number of calls is close to M, and everything is reported from separate EVALUATION seeds. Section 10 of
                  the report repeats ALL cells with the answer-free relative rule of iqae_adaptive (stop on max(rel * lower bound,
-                 floor)); the two rules agree within the reported tolerance.
+                 floor)); the two rules agree on the median error, while the RMSE differs by the amounts listed there.
   ORACLE         the cross-entropy (KL)-optimal and the variance-minimising i.i.d.-years product proposals (exact event law):
                  reference points for product proposals, not bounds on classical estimators; also the theta scans.
 Metrics: relative RMSE (with 95% bootstrap CI), relative bias (+- SE), median / 95th percentile / worst absolute relative
@@ -68,20 +69,25 @@ from jointloss.weighted import brief_proposal, encode                    # noqa:
 J = 4                                   # both_exhausted_prob
 DELTA = 0.25                            # log-weight grid used by the repo
 ALPHAS = (0.05, 1e-6)
-PROPOSALS = ("brief", "tilt", "peril")
-PROP_NAME = {"brief": "brief", "tilt": "tilt", "peril": "peril tilt"}
-SWEEP_REL = (0.2, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01)
-SETTINGS = ((1e-4, 25), (1e-3, 25))     # (alpha, shots per round) sensitivity configurations
+PROPOSALS = ("brief", "tilt", "peril", "loss2")          # loss2 was appended last so that every earlier seed is unchanged
+PROP_NAME = {"brief": "brief", "tilt": "tilt", "peril": "peril tilt", "loss2": "loss^2"}
+# the two coarse precision targets were appended later (seeds are keyed by position, so the earlier cells are unchanged); cells are sorted when shown
+SWEEP_REL = (0.2, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01, 0.5, 0.35)
+SETTINGS = ((1e-4, 25), (1e-3, 25))     # (alpha, shots per round) sensitivity configurations, adb-base only
+SETTINGS_ALL = ((1e-6, 10), (1e-6, 25)) # settings declared before the run (risk-free: alpha kept at 1e-6), all five scenarios
+SETTINGS_FLOOR = 3e-4                   # coarse-grid floor of rel for the settings cells (fewer shots need a smaller rel to reach M)
+ORDERINGS = ("lexicographic", "loss-sorted", "rain-major", "quake-major")   # state orders of the Sobol inverse CDF
 QMC_SWEEP_N = (1024, 4096, 16384, 65536, 262144, 1048576)
 TUNE_ENTROPY, EVAL_ENTROPY = 20261125, 20261128
-SEC = dict(calib=3, cl_brief=1, cl_tilt=2, cl_peril=13, iqae=4, sweep=5, failure=6, extra_cl=7, extra_calib=8, extra_iqae=9,
-           boot=10, adaptive_calib=11, adaptive_eval=12, qmc=14, qmc_sweep=17, settings_calib=18, settings_eval=19)
+SEC = dict(calib=3, cl_brief=1, cl_tilt=2, cl_peril=13, cl_loss2=20, iqae=4, sweep=5, failure=6, extra_calib=8, extra_iqae=9,
+           boot=10, adaptive_calib=11, adaptive_eval=12, qmc=14, qmc_loss2=21, qmc_sweep=17, settings_calib=18, settings_eval=19,
+           extra_qmc=22, ordering=23, settings_all_calib=24, settings_all_eval=25)
 ABS_TARGET = 1e-9      # absolute floor (probability units) of the answer-free stopping rule; ~3e-5 x the value, so it is effectively relative
 NAMES = list(SCENARIOS)
 V2_PATH = REPO / "results" / "v2_results.json"
 OUT_DIR = REPO / "results" / "classical_extension"
 IQAE_LABEL = ("practical* (ideal emulation; the stopping threshold eps = rel x exact encoded amplitude, rel calibrated on tuning seeds; "
-              "the answer-free rule of section 10 agrees)")
+              "section 10 repeats the cells with an answer-free stopping rule)")
 
 
 # ------------------------------------------------------------------ small utilities
@@ -90,10 +96,11 @@ def seeded(entropy, *key):
 
 
 def make_proposals(sc, p):
-    """The three practical annual proposals and the parameters of the tilts."""
+    """The four practical annual proposals and the parameters of the tilts."""
     q_tilt, th = T.exp_tilt_proposal(sc, p)
     q_peril, th2 = T.exp_tilt_peril_proposal(sc, p)
-    return {"brief": brief_proposal(sc, p), "tilt": q_tilt, "peril": q_peril}, {"tilt": th, "peril": list(th2)}
+    return ({"brief": brief_proposal(sc, p), "tilt": q_tilt, "peril": q_peril, "loss2": brief_proposal(sc, p, power=2)},
+            {"tilt": th, "peril": list(th2)})
 
 
 def clopper_pearson(k, n, conf=0.95):
@@ -229,7 +236,7 @@ def mean_calls(a_enc, rel, alpha, runs, rng, shots=100):
     return sum(iqae(a_enc, rel * a_enc, rng, alpha=alpha, shots=shots)["calls"] for _ in range(runs)) / runs
 
 
-def calibrate_rel(mean_calls_fn, M, rng, n_grid, runs_coarse, runs_fine, n_bisect):
+def calibrate_rel(mean_calls_fn, M, rng, n_grid, runs_coarse, runs_fine, n_bisect, floor=0.002):
     """Choose rel so that the mean IQAE calls over tuning runs is close to M (TUNING seeds only).
 
     mean_calls_fn(rel, runs, rng) -> mean number of oracle calls over `runs` emulated IQAE runs.
@@ -239,7 +246,7 @@ def calibrate_rel(mean_calls_fn, M, rng, n_grid, runs_coarse, runs_fine, n_bisec
        that rel with fresh tuning draws (the re-estimate is not biased by the selection).
     The tuning runs (n_grid * runs_coarse + (n_bisect + 1) * runs_fine) are NOT counted in M: they only equalise budgets.
     """
-    grid = np.geomspace(0.5, 0.002, n_grid)
+    grid = np.geomspace(0.5, floor, n_grid)
     coarse = np.array([mean_calls_fn(r, runs_coarse, rng) for r in grid])
     above = np.nonzero(coarse >= M)[0]
     idx = max(int(above[0]) if len(above) else len(grid) - 1, 1)
@@ -254,7 +261,8 @@ def calibrate_rel(mean_calls_fn, M, rng, n_grid, runs_coarse, runs_fine, n_bisec
     c_fin = mean_calls_fn(rel, runs_fine, rng)
     return {"rel": rel, "tuning_mean_calls": c_fin, "tuning_runs_per_cell": n_grid * runs_coarse + (n_bisect + 1) * runs_fine,
             "target_M": M, "tuning_ratio_to_M": c_fin / M, "coarse_grid_points": n_grid, "final_bracket": [r_hi, r_lo],
-            "coarse_mean_calls_range": [float(coarse.min()), float(coarse.max())], "tuning_seed_entropy": TUNE_ENTROPY}
+            "coarse_mean_calls_range": [float(coarse.min()), float(coarse.max())], "tuning_seed_entropy": TUNE_ENTROPY,
+            "grid_floor_rel": floor, "budget_not_reached_at_grid_floor": bool(len(above) == 0)}
 
 
 def iqae_cell(enc, rel, alpha, runs, rng, truth, boot_rng, shots=100):
@@ -356,7 +364,7 @@ def run_adaptive(cfg, name):
 
 # ------------------------------------------------------------------ IQAE settings sensitivity (adb-base)
 def run_settings(cfg):
-    """Sensitivity of the IW-IQAE rows to the IQAE settings the repo does not tune (confidence alpha, shots per round)."""
+    """Sensitivity of the IW-IQAE rows to the IQAE settings the repo does not tune (confidence alpha, shots per round); adb-base."""
     name, si = "adb-base", NAMES.index("adb-base")
     sc = SCENARIOS[name]
     p, F = annual_distribution(sc), target_functions(sc)
@@ -375,6 +383,59 @@ def run_settings(cfg):
             cell.update(calibration=cal, encode=info, proposal=prop, budget_M=M, mean_calls_over_M=cell["calls"]["mean"] / M,
                         label=IQAE_LABEL, eval_seed=f"SeedSequence([{EVAL_ENTROPY}, {si}, {SEC['settings_eval']}, {pi}, {ci}])")
             out["cells"][f"{prop}|alpha={alpha:g}|shots={shots}"] = cell
+    return out
+
+
+def run_settings_all(cfg, name):
+    """Risk-free alternative settings (alpha stays 1e-6; fewer shots per round), all four proposals, declared before the run.
+    The coarse grid of rel reaches down to SETTINGS_FLOOR because fewer shots per round need a smaller rel to spend M calls."""
+    si = NAMES.index(name)
+    sc = SCENARIOS[name]
+    p, F = annual_distribution(sc), target_functions(sc)
+    truth = float(exact_targets(sc)[J])
+    M = published_v2(name)["budget"]
+    q, _ = make_proposals(sc, p)
+    out = {"note": "alpha = 1e-6 with fewer shots per round than the repo default (100); settings declared before the run, not selected from its results",
+           "budget_M": M, "cells": {}}
+    for pi, prop in enumerate(PROPOSALS):
+        enc, info = encode_info(sc, J, q[prop], p, F)
+        for ci, (alpha, shots) in enumerate(SETTINGS_ALL):
+            cal = calibrate_rel(lambda r, n, g, a=enc["a_enc"], al=alpha, sh=shots: mean_calls(a, r, al, n, g, sh), M,
+                                seeded(TUNE_ENTROPY, si, SEC["settings_all_calib"], pi, ci),
+                                cfg["n_grid"], cfg["tune_coarse"], cfg["tune_fine"], cfg["n_bisect"], floor=SETTINGS_FLOOR)
+            cell = iqae_cell(enc, cal["rel"], alpha, cfg["quantum_runs"], seeded(EVAL_ENTROPY, si, SEC["settings_all_eval"], pi, ci), truth,
+                             seeded(EVAL_ENTROPY, si, SEC["boot"], SEC["settings_all_eval"], pi, ci), shots)
+            cell.update(calibration=cal, encode=info, proposal=prop, budget_M=M, mean_calls_over_M=cell["calls"]["mean"] / M,
+                        label=IQAE_LABEL, eval_seed=f"SeedSequence([{EVAL_ENTROPY}, {si}, {SEC['settings_all_eval']}, {pi}, {ci}])")
+            out["cells"][f"{prop}|alpha={alpha:g}|shots={shots}"] = cell
+    return out
+
+
+def ordering_orders(sc):
+    lq, lr, _, _ = T.peril_losses(sc)
+    return {"lexicographic": None, "loss-sorted": np.argsort(annual_loss(sc), kind="stable"),
+            "rain-major": np.lexsort((lq, lr)), "quake-major": np.lexsort((lr, lq))}
+
+
+def run_ordering(cfg, name):
+    """Sensitivity of the scrambled-Sobol baseline to the (arbitrary) state order of the inverse CDF: the same scramble seed is used for
+    every order (common random numbers), proposals brief and peril tilt, 'classical_reps' replications at the budget M."""
+    si = NAMES.index(name)
+    sc = SCENARIOS[name]
+    p, F = annual_distribution(sc), target_functions(sc)
+    truth = float(exact_targets(sc)[J])
+    M = published_v2(name)["budget"]
+    q, _ = make_proposals(sc, p)
+    out = {"budget_M": M, "orders": {}}
+    for prop in ("brief", "peril"):
+        for oname, order in ordering_orders(sc).items():
+            def sampler(n, rng, p_, F_, q_, rows=None, order=order):
+                return T.sobol_is_estimate(n, rng, p_, F_, q_, rows=rows, order=order)
+            pi = PROPOSALS.index(prop)
+            m = classical_cell(sc, p, F, q[prop], J, truth, M, cfg["classical_reps"], seeded(EVAL_ENTROPY, si, SEC["ordering"], pi),
+                               seeded(EVAL_ENTROPY, si, SEC["boot"], SEC["ordering"], pi), sampler=sampler)
+            m.update(n_paths=M, label="practical (Sobol importance sampling; the state order of the inverse CDF is the only change)")
+            out["orders"][f"{prop}|{oname}"] = m
     return out
 
 
@@ -398,7 +459,7 @@ def run_scenario(name, cfg):
         m.update(n_paths=M, exact_rel_rmse_at_M=res["exact"]["proposals"][key]["exact_rel_rmse_at_M"],
                  label="practical (i.i.d. importance sampling)", eval_seed=f"SeedSequence([{EVAL_ENTROPY}, {si}, {sec}])")
         cl[key] = m
-        sec = SEC["qmc"] + pi
+        sec = SEC["qmc_loss2"] if key == "loss2" else SEC["qmc"] + pi
         m = classical_cell(sc, p, F, q[key], J, truth, M, cfg["classical_reps"], seeded(EVAL_ENTROPY, si, sec),
                            seeded(EVAL_ENTROPY, si, SEC["boot"], sec), sampler=T.sobol_is_estimate)
         m.update(n_paths=M, label="practical (importance sampling with one scrambled Sobol sequence of exactly M points)",
@@ -501,9 +562,9 @@ def run_extras(cfg):
     sc = SCENARIOS[name]
     p, F = annual_distribution(sc), target_functions(sc)
     q, thetas = make_proposals(sc, p)
-    qx = {**q, "loss2": brief_proposal(sc, p, power=2)}
+    qx = dict(q)                                           # brief, tilt, peril, loss2 (the v2 loss^2 importance sampler)
     out = {"note": "Secondary. The tilts (theta from the cap/3 rules) were designed for the both-exhausted event only. "
-                   "Classical numbers are exact sqrt(relvar/M); loss2 = the v2 loss^2 importance sampler.", "targets": {}}
+                   "I.i.d. classical numbers are exact sqrt(relvar/M); Sobol numbers are sampled.", "targets": {}}
     for j in (0, 1, 2, 3):
         tname = TARGETS[j]
         M = published_v2(name, tname)["budget"]
@@ -511,6 +572,14 @@ def run_extras(cfg):
         sec["exact"] = {k: {**T.exact_is_stats(sc, qx[k], j, p, F), "label": "practical"} for k in qx}
         for k in qx:
             sec["exact"][k]["exact_rel_rmse_at_M"] = T.classical_rel_rmse(sec["exact"][k]["relvar"], M)
+        truth_j = float(exact_targets(sc)[j])
+        sec["sobol_sampled"] = {}
+        for pi, k in enumerate(PROPOSALS):                 # the strongest-classical principle applies to the secondary targets too
+            m = classical_cell(sc, p, F, q[k], j, truth_j, M, cfg["classical_reps"], seeded(EVAL_ENTROPY, si, SEC["extra_qmc"], j, pi),
+                               seeded(EVAL_ENTROPY, si, SEC["boot"], SEC["extra_qmc"], j, pi), sampler=T.sobol_is_estimate)
+            m.update(n_paths=M, label="practical (importance sampling with one scrambled Sobol sequence of exactly M points)",
+                     eval_seed=f"SeedSequence([{EVAL_ENTROPY}, {si}, {SEC['extra_qmc']}, {j}, {pi}])")
+            sec["sobol_sampled"][k] = m
         if j in (2, 3):
             sec["theta_scan"] = theta_scan(sc, p, F, j, thetas["tilt"])
             relvars = {k: sec["exact"][k]["relvar"] for k in PROPOSALS}
@@ -529,6 +598,13 @@ def timing_pass(cfg):
         p, F = annual_distribution(sc), target_functions(sc)
         M = published_v2(name)["budget"]
         row = {"budget_M": M}
+        ts = []
+        for _ in range(cfg["timing_reps"] + 1):
+            t0 = time.perf_counter()
+            exact_targets(sc)
+            ts.append((time.perf_counter() - t0) * 1e3)
+        ts = ts[1:]                                                  # the first call warms the caches
+        row["exact_solver_ms_all_five_targets"] = {"mean": float(np.mean(ts)), "median": float(np.median(ts)), "p95": float(np.percentile(ts, 95))}
         t0 = time.perf_counter()
         for _ in range(20):
             T.exp_tilt_proposal(sc, p)
@@ -554,26 +630,43 @@ def timing_pass(cfg):
 
 # ------------------------------------------------------------------ derived quantities (single source for md and doc)
 def derive(res):
-    """Ratios and 'strongest practical classical sampler' computed from the measured cells."""
+    """Ratios and the 'strongest practical classical sampler' computed from the measured cells (single source for md and doc).
+
+    Ratios are classical RMSE / IW-IQAE RMSE (> 1: IW-IQAE is more accurate). 'cross' holds the full matrix of
+    (IW-IQAE proposal) x (classical sampler): i.i.d. columns are the exact sqrt(relvar/n) of the delta-snapped proposal at the
+    cell's realized mean calls; Sobol columns are sampled RMSEs at exactly M paths (unsnapped proposal). '*_ci' intervals combine
+    the two 95% bootstrap intervals (lower/upper, a conservative interval for the ratio, not a probability statement).
+    """
     S = res["scenarios"]
-    d = {"strongest_classical": {}, "ratios": {}, "qmc_n_needed": {}}
+    d = {"strongest_classical": {}, "ratios": {}, "cross": {}, "qmc_n_needed": {}}
     for n in NAMES:
         cl, qm = S[n]["classical_sampled"], S[n]["classical_qmc"]
-        cands = {f"{PROP_NAME[k]} IS (i.i.d.)": cl[k]["rel_rmse"] for k in PROPOSALS}
-        cands.update({f"{PROP_NAME[k]} IS (scrambled Sobol)": qm[k]["rel_rmse"] for k in PROPOSALS})
-        best = min(cands, key=cands.get)
-        d["strongest_classical"][n] = {"name": best, "rel_rmse": cands[best]}
+        cands = {f"{PROP_NAME[k]} IS (i.i.d.)": cl[k] for k in PROPOSALS}
+        cands.update({f"{PROP_NAME[k]} IS (scrambled Sobol)": qm[k] for k in PROPOSALS})
+        best = min(cands, key=lambda c: cands[c]["rel_rmse"])
+        d["strongest_classical"][n] = {"name": best, "rel_rmse": cands[best]["rel_rmse"],
+                                       "rel_rmse_ci95_bootstrap": cands[best]["rel_rmse_ci95_bootstrap"],
+                                       "median_abs_rel_err": cands[best]["median_abs_rel_err"]}
         for al in ("0.05", "1e-06"):
             for k in PROPOSALS:
                 c = S[n]["iw_iqae"][f"{k}|alpha={al}"]
-                iw = c["metrics"]["rel_rmse"]
-                iwm = c["metrics"]["median_abs_rel_err"]
+                m = c["metrics"]
+                iw, iwm = m["rel_rmse"], m["median_abs_rel_err"]
+                iw_lo, iw_hi = m["rel_rmse_ci95_bootstrap"]
+                snapped = c["classical_exact_rel_rmse_at_realized_calls_snapped_proposal"]
                 d["ratios"][f"{n}|{al}|{k}"] = {
-                    "same_proposal_iid_exact_snapped": c["classical_exact_rel_rmse_at_realized_calls_snapped_proposal"][k] / iw,
+                    "same_proposal_iid_exact_snapped": snapped[k] / iw,
                     "same_proposal_qmc_at_M": qm[k]["rel_rmse"] / iw,
-                    "strongest_classical_at_M": cands[best] / iw,
+                    "same_proposal_qmc_at_M_ci": [qm[k]["rel_rmse_ci95_bootstrap"][0] / iw_hi, qm[k]["rel_rmse_ci95_bootstrap"][1] / iw_lo],
+                    "strongest_classical_at_M": cands[best]["rel_rmse"] / iw,
+                    "strongest_classical_at_M_ci": [cands[best]["rel_rmse_ci95_bootstrap"][0] / iw_hi, cands[best]["rel_rmse_ci95_bootstrap"][1] / iw_lo],
                     "same_proposal_qmc_median": qm[k]["median_abs_rel_err"] / iwm,
-                    "same_proposal_iid_median": cl[k]["median_abs_rel_err"] / iwm}
+                    "same_proposal_iid_median": cl[k]["median_abs_rel_err"] / iwm,
+                    "strongest_classical_median": cands[best]["median_abs_rel_err"] / iwm}
+                d["cross"][f"{n}|{al}|{k}"] = {
+                    "iid": {kc: snapped[kc] / iw for kc in PROPOSALS}, "qmc": {kc: qm[kc]["rel_rmse"] / iw for kc in PROPOSALS},
+                    "iid_median": {kc: cl[kc]["median_abs_rel_err"] / iwm for kc in PROPOSALS},
+                    "qmc_median": {kc: qm[kc]["median_abs_rel_err"] / iwm for kc in PROPOSALS}}
     qs = res["qmc_sweep_adb_base"]["proposals"]
     ns = np.array(res["qmc_sweep_adb_base"]["sizes"], dtype=float)
     for k in PROPOSALS:
@@ -603,6 +696,10 @@ def worker(args):
         return kind, payload, run_adaptive(cfg, payload)
     if kind == "settings":
         return kind, payload, run_settings(cfg)
+    if kind == "settings_all":
+        return kind, payload, run_settings_all(cfg, payload)
+    if kind == "ordering":
+        return kind, payload, run_ordering(cfg, payload)
     if kind == "qmc_sweep":
         return kind, payload, run_qmc_sweep(cfg)
     raise ValueError(kind)
@@ -611,9 +708,12 @@ def worker(args):
 def git_info():
     def run(*a):
         return subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True).stdout.rstrip("\n")
-    dirty = [l[3:] for l in run("status", "--porcelain").splitlines() if "classical_extension" not in l]
-    return {"commit": run("rev-parse", "HEAD").strip(), "branch": run("rev-parse", "--abbrev-ref", "HEAD").strip(),
-            "dirty_paths_outside_results": dirty}
+    try:
+        dirty = [l[3:] for l in run("status", "--porcelain").splitlines() if "classical_extension" not in l]
+        return {"commit": run("rev-parse", "HEAD").strip(), "branch": run("rev-parse", "--abbrev-ref", "HEAD").strip(),
+                "dirty_paths_outside_results": dirty}
+    except OSError as exc:                                          # git not on PATH: do not lose a 25-minute run over metadata
+        return {"commit": "unknown", "branch": "unknown", "dirty_paths_outside_results": [], "error": str(exc)}
 
 
 def build_cfg(args):
@@ -641,6 +741,7 @@ def main():
                     help="re-measure only the classical wall-clock (run on an idle machine) and rewrite the json/md")
     ap.add_argument("--render-only", action="store_true", help="re-render the md from the existing json")
     args = ap.parse_args()
+    git = git_info()                                                # at the start: a failure here must not cost the whole run
     cfg = build_cfg(args)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -658,7 +759,8 @@ def main():
         return
 
     tasks = [("scenario", n, cfg) for n in NAMES] + [("sweep", pi, cfg) for pi in range(len(PROPOSALS))] + \
-            [("adaptive", n, cfg) for n in NAMES] + [("settings", None, cfg), ("qmc_sweep", None, cfg)]
+            [("adaptive", n, cfg) for n in NAMES] + [("settings", None, cfg), ("qmc_sweep", None, cfg)] + \
+            [("settings_all", n, cfg) for n in NAMES] + [("ordering", n, cfg) for n in NAMES]
     if cfg["extras"]:
         tasks.append(("extras", None, cfg))
     heavy = {"adb-base": 0, "sweep": 1, "settings": 2}
@@ -684,11 +786,12 @@ def main():
         "meta": {
             "title": "Exponential-tilt importance sampling vs IW-IQAE: equal-query-budget benchmark (ideal emulation)",
             "generated_with": "Claude Code (Sonnet 5.5, Stage 1)", "script": "analysis/benchmark_tilt.py",
-            "quick_mode": bool(args.quick), "git": git_info(), "python": platform.python_version(), "numpy": np.__version__,
+            "quick_mode": bool(args.quick), "git": git, "python": platform.python_version(), "numpy": np.__version__,
             "scipy": scipy.__version__, "platform": platform.platform(), "cpu_count": os.cpu_count(), "workers": args.workers,
             "config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.items()},
             "target": TARGETS[J], "delta": DELTA, "iqae_shots_per_round_default": 100, "alphas": list(ALPHAS), "proposals": list(PROPOSALS),
-            "settings_sensitivity": [list(s) for s in SETTINGS],
+            "settings_sensitivity_adb_base": [list(s) for s in SETTINGS], "settings_all_scenarios": [list(s) for s in SETTINGS_ALL],
+            "settings_grid_floor_rel": SETTINGS_FLOOR, "sobol_state_orders": list(ORDERINGS),
             "seeds": {"tuning_entropy": TUNE_ENTROPY, "evaluation_entropy": EVAL_ENTROPY,
                       "scheme": "numpy.random.SeedSequence([ENTROPY, scenario_index, section, ...]); sections: " + json.dumps(SEC),
                       "scenario_index": {n: i for i, n in enumerate(NAMES)}},
@@ -703,6 +806,8 @@ def main():
         "qmc_sweep_adb_base": results[("qmc_sweep", None)],
         "answer_free_stopping": {n: results[("adaptive", n)] for n in NAMES},
         "iqae_settings_adb_base": results[("settings", None)],
+        "iqae_settings_all": {n: results[("settings_all", n)] for n in NAMES},
+        "sobol_state_order": {n: results[("ordering", n)] for n in NAMES},
         "classical_wall_clock": timing,
     }
     if cfg["extras"]:
@@ -730,12 +835,22 @@ def table(headers, rows):
     return "\n".join(out)
 
 
+def up(x, nd=0):
+    """percentage rounded UP, so that 'within X%' statements never understate"""
+    f = 10 ** nd
+    return f"{np.ceil(100 * x * f - 1e-9) / f:.{nd}f}%"
+
+
 def render_markdown(res):
     md, S, meta, D = [], res["scenarios"], res["meta"], res["derived"]
-    cfg = meta["config"]
-    g = meta["git"]
-    P3 = PROPOSALS
+    cfg, g = meta["config"], meta["git"]
+    PR = PROPOSALS
     ALS = ("0.05", "1e-06")
+    nm = PROP_NAME
+    n_run = cfg["quantum_runs"]
+    dev_calls = max(abs(c["mean_calls_over_M"] - 1) for n in NAMES for c in S[n]["iw_iqae"].values())
+    snap_dev = max(abs(np.sqrt(S[n]["exact"]["snapped"][f"{k}@delta=0.25"]["relvar_snapped_proposal"] / S[n]["exact"]["proposals"][k]["relvar"]) - 1)
+                   for n in NAMES for k in PR)
     md.append("# Exponential-tilt importance sampling vs IW-IQAE: equal-query-budget benchmark\n")
     md.append("Generated by `analysis/benchmark_tilt.py` (Claude Code, Sonnet 5.5, Stage 1). **Quantum numbers are ideal "
               "(noiseless) measurement-statistics emulation, not hardware.** Target: both bonds exhausted. One classical query = "
@@ -743,11 +858,12 @@ def render_markdown(res):
               "`jointloss/iqae.py`). Relative errors are `(estimate - exact)/exact`.\n")
     md.append("Proposals (all practical: model definition only, no sampling, no knowledge of the answer): **brief** = the brief's "
               "half-true/half-loss-tilted law; **tilt** = single-theta exponential tilt with E_q[loss] = L_max/3 (the specified baseline); "
-              "**peril tilt** = the same rule per peril (extension): E_q[quake loss] = L_quake/3 and E_q[rain loss] = L_rain/3. Classical "
-              "estimators: **i.i.d.** importance sampling and **scrambled Sobol** importance sampling (one scrambled sequence of exactly M points).\n")
+              "**peril tilt** = the same rule per peril (extension): E_q[quake loss] = L_quake/3 and E_q[rain loss] = L_rain/3; "
+              "**loss^2** = the v2 loss^2-tilted sampler (0.5 p + 0.5 normalised p*loss^2), the only weighted oracle that has been built and costed. "
+              "Classical estimators: **i.i.d.** importance sampling and **scrambled Sobol** importance sampling (one scrambled sequence of exactly M points).\n")
     md.append(f"* Commit `{g['commit'][:10]}` on `{g['branch']}`; python {meta['python']}, numpy {meta['numpy']}, scipy {meta['scipy']}"
               f"{' (quick/smoke-test mode)' if meta['quick_mode'] else ''}.")
-    md.append(f"* Replications: classical {cfg['classical_reps']} per cell; IW-IQAE {cfg['quantum_runs']} runs per cell "
+    md.append(f"* Replications: classical {cfg['classical_reps']} per cell; IW-IQAE {n_run} runs per cell "
               f"(tuning: {cfg['tune_coarse']}-run coarse grid of {cfg['n_grid']} points, then {cfg['n_bisect']} bisection steps of "
               f"{cfg['tune_fine']} runs, not counted in M); sweep {cfg['sweep_runs']} runs per cell; failure study {cfg['failure_runs']} runs per configuration.")
     md.append(f"* Seeds: tuning `SeedSequence([{meta['seeds']['tuning_entropy']}, scenario, ...])`, evaluation "
@@ -775,8 +891,8 @@ def render_markdown(res):
         e = S[n]["exact"]
         P = e["proposals"]
         rows.append([n, f"{e['theta']:.5f}", f"{e['peril_thetas'][0]:.5f} / {e['peril_thetas'][1]:.5f}"] +
-                    [f4(P[k]["exact_rel_rmse_at_M"]) for k in ("brief", "tilt", "peril", "oracle_ce", "oracle_minvar")])
-    md.append(table(["scenario", "theta (tilt)", "theta quake / rain (peril tilt)", "exact RMSE at M: brief IS", "tilt IS", "peril tilt IS",
+                    [f4(P[k]["exact_rel_rmse_at_M"]) for k in ("brief", "loss2", "tilt", "peril", "oracle_ce", "oracle_minvar")])
+    md.append(table(["scenario", "theta (tilt)", "theta quake / rain (peril tilt)", "exact RMSE at M: brief IS", "loss^2 IS", "tilt IS", "peril tilt IS",
                      "CE product (oracle)", "min-variance product (oracle)"], rows))
     md.append("")
     rows = []
@@ -784,33 +900,36 @@ def render_markdown(res):
         e = S[n]["exact"]
         sn = e["snapped"]
         row = [n]
-        for k in P3:
+        for k in PR:
             row += [f"{e['proposals'][k]['gain']:.2f}", f"{sn[k + '@delta=0.25']['gain']:.2f}", f"{sn[k + '@delta=0.25']['L_bits']}"]
         row += [f"{e['W_closed_over_enumerated']:.12f}", f"{e['W_peril_closed_over_enumerated']:.12f}"]
         rows.append(row)
-    md.append("Amplitude gain sqrt(1/W) of the importance-weighted encoding: ideal (unsnapped) weights, then the repo's grid delta = 0.25 with its log-weight register width:\n")
-    md.append(table(["scenario", "brief exact", "brief d=0.25", "bits", "tilt exact", "tilt d=0.25", "bits", "peril exact", "peril d=0.25", "bits",
-                     "W closed form / enumerated (tilt)", "(peril tilt)"], rows))
+    md.append("Amplitude gain sqrt(1/W) of the importance-weighted encoding over plain QAE: ideal (unsnapped) weights, then the repo's grid delta = 0.25 with its log-weight register width:\n")
+    hdr = ["scenario"]
+    for k in PR:
+        hdr += [f"{nm[k]} exact", f"{nm[k]} d=0.25", "bits"]
+    md.append(table(hdr + ["W closed form / enumerated (tilt)", "(peril tilt)"], rows))
     md.append("")
 
     # --- main equal-budget table
     md.append("## 2. Equal query budget M: relative RMSE (both bonds exhausted)\n")
     md.append("Published = `results/v2_results.json` (40 classical / 200 quantum replications, alpha = 0.05). "
-              "Recomputed classical rows: sampled RMSE [95% bootstrap CI] with i.i.d. uniforms and with one scrambled Sobol sequence (exactly M points).\n")
+              "Recomputed classical rows: sampled RMSE [95% bootstrap CI] with i.i.d. uniforms and with one scrambled Sobol sequence (exactly M points; "
+              "the Sobol rows sample the unsnapped proposal, the i.i.d. exact comparators of section 3 use the delta-snapped one).\n")
     rows = []
     for n in NAMES:
         pub, cl, qm = S[n]["published_v2"], S[n]["classical_sampled"], S[n]["classical_qmc"]
         rows.append([n, f"{pub['budget']:,}", f4(pub["iw_iqae_rel_rmse"]), f"{f4(pub['best_classical_rel_rmse'])} ({pub['best_classical_method']})"] +
-                    [pct_ci(cl[k]) for k in P3] + [pct_ci(qm[k]) for k in P3])
-    md.append(table(["scenario", "M", "published IW-IQAE", "published best classical", "brief IS (i.i.d.)", "tilt IS (i.i.d.)", "peril IS (i.i.d.)",
-                     "brief IS (Sobol)", "tilt IS (Sobol)", "peril IS (Sobol)"], rows))
+                    [pct_ci(cl[k]) for k in PR] + [pct_ci(qm[k]) for k in PR])
+    md.append(table(["scenario", "M", "published IW-IQAE", "published best classical"] + [f"{nm[k]} IS (i.i.d.)" for k in PR] +
+                    [f"{nm[k]} IS (Sobol)" for k in PR], rows))
     md.append("\nIW-IQAE at mean calls close to M (rel = calibrated precision target; RMSE [95% bootstrap CI]):\n")
     rows = []
     for n in NAMES:
         for key, c in S[n]["iw_iqae"].items():
             prop, al = key.split("|alpha=")
             m = c["metrics"]
-            rows.append([n, PROP_NAME[prop], al, f"{c['rel_target']:.4f}", f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m),
+            rows.append([n, nm[prop], al, f"{c['rel_target']:.4f}", f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m),
                          f"{m['rel_bias']:+.4f} +- {m['rel_bias_se']:.4f}", f4(m["median_abs_rel_err"]), f4(m["p95_abs_rel_err"]),
                          f4(m["worst_abs_rel_err"]), f"{m['n_err_gt_50pct']}/{m['replications']}", f"{c['ci_coverage']:.4f}"])
     md.append(table(["scenario", "proposal", "alpha", "rel", "mean calls", "rel RMSE [95% CI]", "rel bias", "median", "p95", "worst",
@@ -819,39 +938,57 @@ def render_markdown(res):
     rows = []
     for n in NAMES:
         for kind, blk in (("i.i.d.", "classical_sampled"), ("Sobol", "classical_qmc")):
-            for key in P3:
+            for key in PR:
                 m = S[n][blk][key]
-                rows.append([n, f"{PROP_NAME[key]} IS ({kind})", f"{m['n_paths']:,}", pct_ci(m), f"{m['rel_bias']:+.4f} +- {m['rel_bias_se']:.4f}",
+                rows.append([n, f"{nm[key]} IS ({kind})", f"{m['n_paths']:,}", pct_ci(m), f"{m['rel_bias']:+.4f} +- {m['rel_bias_se']:.4f}",
                              f4(m["median_abs_rel_err"]), f4(m["p95_abs_rel_err"]), f4(m["worst_abs_rel_err"]), m["replications"]])
     md.append(table(["scenario", "method", "n paths", "rel RMSE [95% CI]", "rel bias", "median", "p95", "worst", "reps"], rows))
     md.append("")
 
-    # --- ratios
+    # --- ratios: full matrix
     md.append("## 3. Classical RMSE / IW-IQAE RMSE at equal queries (> 1 means IW-IQAE is more accurate)\n")
-    md.append("IW-IQAE cells have mean calls within 2.5% of M, so the sampled classical RMSE at M is used (a 2.5% budget difference changes a Sobol "
-              "RMSE by about 2%); the i.i.d. comparator in the 'same proposal, i.i.d.' block is the exact sqrt(relvar/n) of the delta-snapped "
-              "proposal the weighted oracle actually loads, at the cell's realized mean calls. The strongest practical classical sampler per scenario is "
-              "the lowest sampled RMSE among the six classical cells: " + "; ".join(f"{n}: {D['strongest_classical'][n]['name']}" for n in NAMES) + ".\n")
+    md.append(f"IW-IQAE cells have mean calls within {up(dev_calls, 1)} of M, so the sampled classical RMSE at M is used (a budget difference of that size changes a Sobol "
+              f"RMSE by under {up(0.7 * dev_calls, 1)}). The i.i.d. columns are the exact sqrt(relvar/n) of the delta-snapped proposal the weighted oracle loads, at the "
+              f"cell's realized mean calls; the Sobol columns are sampled at exactly M with the unsnapped proposal (snapping changes the exact RMSE by up to {up(snap_dev, 1)}). "
+              "Rows: the IW-IQAE proposal; columns: the classical sampler (and its proposal). A star marks the same proposal on both sides. The strongest "
+              "practical classical sampler per scenario is the lowest sampled RMSE among the eight classical cells: "
+              + "; ".join(f"{n}: {D['strongest_classical'][n]['name']}" for n in NAMES) + ".\n")
     for al in ALS:
         md.append(f"alpha = {al}:\n")
         rows = []
         for n in NAMES:
-            r = [n]
-            for blk in ("same_proposal_iid_exact_snapped", "same_proposal_qmc_at_M", "strongest_classical_at_M"):
-                for k in P3:
-                    r.append(f"{D['ratios'][f'{n}|{al}|{k}'][blk]:.2f}x")
-            rows.append(r)
-        md.append(table(["scenario", "same proposal, i.i.d.: brief", "tilt", "peril tilt", "same proposal, Sobol: brief", "tilt", "peril tilt",
-                         "strongest classical vs IW-IQAE brief", "tilt", "peril tilt"], rows))
+            for kq in PR:
+                cr = D["cross"][f"{n}|{al}|{kq}"]
+                r = [n, f"IW-IQAE {nm[kq]}"]
+                r += [f"{cr['iid'][kc]:.2f}x" + ("*" if kc == kq else "") for kc in PR]
+                r += [f"{cr['qmc'][kc]:.2f}x" + ("*" if kc == kq else "") for kc in PR]
+                r.append(f"{D['ratios'][f'{n}|{al}|{kq}']['strongest_classical_at_M']:.2f}x")
+                rows.append(r)
+        md.append(table(["scenario", "quantum side"] + [f"i.i.d. {nm[k]}" for k in PR] + [f"Sobol {nm[k]}" for k in PR] + ["strongest classical"], rows))
         md.append("")
-    md.append("Same comparison on the **typical run** (median absolute relative error; sampled classical medians at M; the median ignores the rare gross "
-              "errors that dominate the RMSE at alpha = 0.05):\n")
+    md.append("Intervals for the ratios that matter most (lowest-to-highest combination of the two 95% bootstrap intervals; at alpha = 0.05 the IW-IQAE RMSE is "
+              "dominated by rare gross errors, so these intervals are wide):\n")
     rows = []
     for n in NAMES:
         for al in ALS:
-            rows.append([n, al] + [f"{D['ratios'][f'{n}|{al}|{k}']['same_proposal_iid_median']:.1f}x" for k in P3] +
-                        [f"{D['ratios'][f'{n}|{al}|{k}']['same_proposal_qmc_median']:.1f}x" for k in P3])
-    md.append(table(["scenario", "alpha", "median error, same proposal, i.i.d.: brief", "tilt", "peril tilt", "same proposal, Sobol: brief", "tilt", "peril tilt"], rows))
+            for kq in PR:
+                r_ = D["ratios"][f"{n}|{al}|{kq}"]
+                lo, hi = r_["same_proposal_qmc_at_M_ci"]
+                lo2, hi2 = r_["strongest_classical_at_M_ci"]
+                rows.append([n, al, f"IW-IQAE {nm[kq]}", f"{r_['same_proposal_qmc_at_M']:.2f}x [{lo:.2f}, {hi:.2f}]",
+                             f"{r_['strongest_classical_at_M']:.2f}x [{lo2:.2f}, {hi2:.2f}]"])
+    md.append(table(["scenario", "alpha", "quantum side", "same-proposal Sobol / IW-IQAE [interval]", "strongest classical / IW-IQAE [interval]"], rows))
+    md.append("")
+    md.append("Same comparison on the **typical run** (median absolute relative error; sampled classical medians at M; the median ignores the rare gross "
+              "errors that dominate the RMSE at alpha = 0.05). 'Strongest' = the classical cell with the lowest RMSE:\n")
+    rows = []
+    for n in NAMES:
+        for al in ALS:
+            for kq in PR:
+                r_ = D["ratios"][f"{n}|{al}|{kq}"]
+                rows.append([n, al, f"IW-IQAE {nm[kq]}", f"{r_['same_proposal_iid_median']:.1f}x", f"{r_['same_proposal_qmc_median']:.1f}x",
+                             f"{r_['strongest_classical_median']:.1f}x"])
+    md.append(table(["scenario", "alpha", "quantum side", "median error, same proposal, i.i.d.", "same proposal, Sobol", "strongest classical"], rows))
     md.append("")
 
     # --- calls distribution
@@ -861,9 +998,9 @@ def render_markdown(res):
         for key, c in S[n]["iw_iqae"].items():
             prop, al = key.split("|alpha=")
             k = c["calls"]
-            rows.append([n, PROP_NAME[prop], al, f"{S[n]['exact']['budget_M']:,}", f"{k['mean']:,.0f}", f"{k['p5']:,.0f}", f"{k['p50']:,.0f}", f"{k['p95']:,.0f}",
-                         f"{c['max_k']['p95']:,.0f}", f"{c['calibration']['tuning_ratio_to_M']:.3f}", c["runs"]])
-    md.append(table(["scenario", "proposal", "alpha", "M", "mean calls", "p5", "p50", "p95", "p95 of max k", "tuning mean / M", "runs"], rows))
+            rows.append([n, nm[prop], al, f"{S[n]['exact']['budget_M']:,}", f"{k['mean']:,.0f}", f"{k['p5']:,.0f}", f"{k['p50']:,.0f}", f"{k['p95']:,.0f}",
+                         f"{k['p95'] / S[n]['exact']['budget_M']:.2f}", f"{c['max_k']['p95']:,.0f}", f"{c['calibration']['tuning_ratio_to_M']:.3f}", c["runs"]])
+    md.append(table(["scenario", "proposal", "alpha", "M", "mean calls", "p5", "p50", "p95", "p95 / M", "p95 of max k", "tuning mean / M", "runs"], rows))
     md.append("")
 
     # --- failure study
@@ -874,7 +1011,7 @@ def render_markdown(res):
         prop, al = key.split("|alpha=")
         bq = v["block_rel_rmse_quantiles"]
         lo, hi = v["rate_err_gt_50pct_ci95"]
-        rows.append([PROP_NAME[prop], al, f"{v['runs']:,}", f"{v['calls_mean']:,.0f}", f4(v["rel_rmse_all_runs"]), f4(v["median_abs_rel_err"]),
+        rows.append([nm[prop], al, f"{v['runs']:,}", f"{v['calls_mean']:,.0f}", f4(v["rel_rmse_all_runs"]), f4(v["median_abs_rel_err"]),
                      f4(v["p99_abs_rel_err"]), f4(v["worst_abs_rel_err"]), f"{v['n_err_gt_10pct']}",
                      f"{v['n_err_gt_50pct']} ({v['rate_err_gt_50pct']:.2e}; 95% CI {lo:.1e}-{hi:.1e})",
                      f"{f4(bq['0.0'])} / {f4(bq['0.5'])} / {f4(bq['1.0'])}"])
@@ -887,39 +1024,51 @@ def render_markdown(res):
     md.append("## 6. adb-base: accuracy versus queries (sweep over the precision target; query complexity)\n")
     md.append(f"{sw['runs_per_cell']} runs per cell. The i.i.d. classical columns are the exact sqrt(relvar/n) at n = the cell's realized mean calls.\n")
     rows = []
-    for c in sw["cells"]:
+    for c in sorted(sw["cells"], key=lambda c: (PR.index(c["proposal"]), -c["alpha"], -c["rel_target"])):
         m = c["metrics"]
         cr = c["classical_exact_rel_rmse_at_realized_calls"]
-        rows.append([PROP_NAME[c["proposal"]], f"{c['alpha']:g}", f"{c['rel_target']:.3f}", f"{c['calls']['mean']:,.0f}",
+        rows.append([nm[c["proposal"]], f"{c['alpha']:g}", f"{c['rel_target']:.3f}", f"{c['calls']['mean']:,.0f}",
                      f"{c['calls']['p5']:,.0f}-{c['calls']['p95']:,.0f}", f4(m["rel_rmse"]), f4(m["median_abs_rel_err"]), f4(m["p95_abs_rel_err"]),
-                     f4(m["worst_abs_rel_err"]), m["n_err_gt_50pct"], f4(cr["brief"]), f4(cr["tilt"]), f4(cr["peril"])])
-    md.append(table(["IW-IQAE proposal", "alpha", "rel", "mean calls", "calls p5-p95", "RMSE", "median", "p95", "worst", "n err>50%",
-                     "classical brief IS", "classical tilt IS", "classical peril IS"], rows))
+                     f4(m["worst_abs_rel_err"]), m["n_err_gt_50pct"]] + [f4(cr[k]) for k in PR])
+    md.append(table(["IW-IQAE proposal", "alpha", "rel", "mean calls", "calls p5-p95", "RMSE", "median", "p95", "worst", "n err>50%"] +
+                    [f"classical {nm[k]} IS" for k in PR], rows))
     md.append("")
     qs = res["qmc_sweep_adb_base"]
     md.append("Scrambled-Sobol importance sampling: relative RMSE versus the number of paths n (adb-base; replications per size: "
               + ", ".join(str(r) for r in qs["replications"]) + "; log-log slope of RMSE vs n in the last column; i.i.d. slope is -0.5):\n")
     rows = []
-    for k in P3:
+    for k in PR:
         cells = qs["proposals"][k]["cells"]
-        rows.append([PROP_NAME[k]] + [f4(c["rel_rmse"]) for c in cells] + [f"{qs['proposals'][k]['loglog_slope']:.2f}"])
+        rows.append([nm[k]] + [f4(c["rel_rmse"]) for c in cells] + [f"{qs['proposals'][k]['loglog_slope']:.2f}"])
     md.append(table(["proposal"] + [f"n={n:,}" for n in qs["sizes"]] + ["slope"], rows))
     md.append("")
     md.append("Queries needed to reach a relative RMSE target (adb-base). i.i.d. = exact n = relvar / target^2; Sobol = log-log interpolation of the sweep "
-              "just above (blank: target outside the swept range); IW-IQAE = the smallest mean number of calls among the swept cells whose measured RMSE is at or below "
-              "the target (no interpolation, so a coarse upper bound); 'not reached' = no swept cell got there (at alpha = 0.05 the RMSE is held up "
-              "by rare gross errors, not by the typical error):\n")
+              "just above over a 4x-spaced grid of sizes (blank: target outside the swept range; the interpolation chord lies below the convex RMSE curve, so the "
+              "Sobol n is optimistic for the classical side by about 5-15%). IW-IQAE = the smallest mean number of calls among the swept cells whose measured RMSE is at or below "
+              "the target (no interpolation, so a coarse upper bound; '<=' marks a first, coarsest swept cell, whose crossing may lie lower); 'not reached' = no "
+              "swept cell got there (at alpha = 0.05 the RMSE is held up by rare gross errors, not by the typical error):\n")
     rv = sw["classical_relvar"]
+    targets = (0.05, 0.02, 0.01, 0.005, 0.002)
     rows = []
-    for eps in (0.05, 0.02, 0.01, 0.005, 0.002):
-        r = [f"{eps:g}"] + [f"{rv[k] / eps ** 2:,.0f}" for k in P3] + [f"{D['qmc_n_needed'][k][str(eps)]:,.0f}" if D["qmc_n_needed"][k][str(eps)] else "" for k in P3]
-        for prop in P3:
+    for eps in targets:
+        rows.append([f"{eps:g}"] + [f"{rv[k] / eps ** 2:,.0f}" for k in PR] +
+                    [f"{D['qmc_n_needed'][k][str(eps)]:,.0f}" if D["qmc_n_needed"][k][str(eps)] else "" for k in PR])
+    md.append(table(["target RMSE"] + [f"i.i.d. {nm[k]} n" for k in PR] + [f"Sobol {nm[k]} n" for k in PR], rows))
+    md.append("")
+    rows = []
+    for eps in targets:
+        r = [f"{eps:g}"]
+        for prop in PR:
             for al in (0.05, 1e-6):
-                ok = [c["calls"]["mean"] for c in sw["cells"] if c["proposal"] == prop and abs(c["alpha"] - al) < 1e-15 and c["metrics"]["rel_rmse"] <= eps]
-                r.append(f"{min(ok):,.0f}" if ok else "not reached")
+                cs = sorted([c for c in sw["cells"] if c["proposal"] == prop and abs(c["alpha"] - al) < 1e-15], key=lambda c: -c["rel_target"])
+                ok = [(c["calls"]["mean"], i) for i, c in enumerate(cs) if c["metrics"]["rel_rmse"] <= eps]
+                if ok:
+                    calls, i = min(ok)
+                    r.append(("<= " if i == 0 else "") + f"{calls:,.0f}")
+                else:
+                    r.append("not reached")
         rows.append(r)
-    md.append(table(["target RMSE", "i.i.d. brief n", "i.i.d. tilt n", "i.i.d. peril n", "Sobol brief n", "Sobol tilt n", "Sobol peril n"] +
-                    [f"IW-IQAE {PROP_NAME[k]} a={al}" for k in P3 for al in ("0.05", "1e-6")], rows))
+    md.append(table(["target RMSE"] + [f"IW-IQAE {nm[k]} a={al}" for k in PR for al in ("0.05", "1e-6")], rows))
     md.append("")
 
     # --- wall-clock
@@ -927,12 +1076,14 @@ def render_markdown(res):
     md.append("## 7. Classical wall-clock per estimate (single process; other processes on the machine were not controlled, so indicative)\n")
     rows = []
     for n, r in tw["per_scenario"].items():
-        rows.append([n, f"{r['budget_M']:,}"] + [f"{r[k + '_is_ms_per_estimate']['median']:.2f}" for k in P3] +
-                    [f"{r[k + '_qmc_ms_per_estimate']['median']:.2f}" for k in P3] +
-                    [f"{r['tilt_proposal_construction_ms']:.2f}", f"{r['peril_proposal_construction_ms']:.2f}"])
-    md.append(table(["scenario", "n paths (M)", "brief IS i.i.d. median ms", "tilt", "peril", "brief IS Sobol median ms", "tilt", "peril",
-                     "tilt proposal build ms", "peril proposal build ms"], rows))
-    md.append("\nThese are classical run times on this machine. Emulated-IQAE run time is deliberately not reported: it is not hardware performance.\n")
+        rows.append([n, f"{r['budget_M']:,}"] + [f"{r[k + '_is_ms_per_estimate']['median']:.2f}" for k in PR] +
+                    [f"{r[k + '_qmc_ms_per_estimate']['median']:.2f}" for k in PR] +
+                    [f"{r['tilt_proposal_construction_ms']:.2f}", f"{r['peril_proposal_construction_ms']:.2f}",
+                     f"{r['exact_solver_ms_all_five_targets']['median']:.2f}"])
+    md.append(table(["scenario", "n paths (M)"] + [f"{nm[k]} IS i.i.d. median ms" for k in PR] + [f"{nm[k]} IS Sobol median ms" for k in PR] +
+                    ["tilt proposal build ms", "peril proposal build ms", "exact solver, all five targets, median ms"], rows))
+    md.append("\nThese are classical run times on this machine. The exact solver (enumeration of the whole model) is timed for context: it returns all five targets "
+              "exactly. Emulated-IQAE run time is deliberately not reported: it is not hardware performance.\n")
 
     # --- theta scans
     md.append("## 8. Oracle diagnostics: how close are the rule thetas to the best thetas of their families?\n")
@@ -960,28 +1111,37 @@ def render_markdown(res):
     if "extra_targets_adb_base" in res:
         ex = res["extra_targets_adb_base"]
         md.append("## 9. Secondary targets, adb-base (the tilts were designed for the both-exhausted event only)\n")
-        md.append("Classical numbers are exact (enumeration): i.i.d. relative RMSE at the v2 budget M of the target. loss^2 = the v2 loss^2-tilt importance sampler.\n")
+        md.append("i.i.d. numbers are exact (enumeration): relative RMSE at the v2 budget M of the target. Sobol numbers are sampled "
+                  f"({cfg['classical_reps']} replications, scrambled Sobol, exactly M paths). loss^2 = the v2 loss^2-tilt importance sampler. "
+                  "'best classical' = the lowest RMSE among the eight classical cells (four proposals x {i.i.d., Sobol}).\n")
         rows = []
+        best_of = {}
         for tname, t in ex["targets"].items():
             pub = t["published_v2"]
+            cands = {f"{nm[k]} IS (i.i.d.)": t["exact"][k]["exact_rel_rmse_at_M"] for k in PR}
+            if "sobol_sampled" in t:
+                cands.update({f"{nm[k]} IS (Sobol)": t["sobol_sampled"][k]["rel_rmse"] for k in PR})
+            b = min(cands, key=cands.get)
+            best_of[tname] = (b, cands[b])
             rows.append([tname, f"{t['budget_M']:,}", f4(pub["iw_iqae_rel_rmse"]), f"{f4(pub['best_classical_rel_rmse'])} ({pub['best_classical_method']})"] +
-                        [f4(t["exact"][k]["exact_rel_rmse_at_M"]) for k in ("brief", "loss2", "tilt", "peril")] +
-                        [f"{t['exact'][k]['gain']:.2f}" for k in P3])
-        md.append(table(["target", "M (v2)", "published IW-IQAE", "published best classical", "exact RMSE at M: brief IS", "loss^2 IS", "tilt IS", "peril IS",
-                         "gain brief (ideal)", "tilt", "peril"], rows))
+                        [f4(t["exact"][k]["exact_rel_rmse_at_M"]) for k in PR] +
+                        ([f4(t["sobol_sampled"][k]["rel_rmse"]) for k in PR] if "sobol_sampled" in t else [""] * len(PR)) +
+                        [f"{b}: {f4(cands[b])}"] + [f"{t['exact'][k]['gain']:.2f}" for k in PR])
+        md.append(table(["target", "M (v2)", "published IW-IQAE", "published best classical"] + [f"IS i.i.d. {nm[k]}" for k in PR] +
+                        [f"IS Sobol {nm[k]}" for k in PR] + ["best classical here"] + [f"gain {nm[k]} (ideal)" for k in PR], rows))
         md.append("")
         rows = []
         for tname, t in ex["targets"].items():
             if "iw_iqae" not in t:
                 continue
-            best = min(t["exact"][k]["exact_rel_rmse_at_M"] for k in ("brief", "loss2", "tilt", "peril"))
+            best = best_of[tname][1]
             for key, c in t["iw_iqae"].items():
                 prop, al = key.split("|alpha=")
                 m = c["metrics"]
-                rows.append([tname, PROP_NAME[prop], al, f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m), f4(m["median_abs_rel_err"]),
-                             f4(m["worst_abs_rel_err"]), f"{m['n_err_gt_50pct']}/{m['replications']}", f4(best), f"{best / m['rel_rmse']:.2f}x"])
+                rows.append([tname, nm[prop], al, f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m), f4(m["median_abs_rel_err"]),
+                             f4(m["worst_abs_rel_err"]), f"{m['n_err_gt_50pct']}/{m['replications']}", f"{best_of[tname][0]}: {f4(best)}", f"{best / m['rel_rmse']:.2f}x"])
         md.append(table(["target", "IW-IQAE proposal", "alpha", "mean calls", "RMSE [95% CI]", "median", "worst", "n err>50%",
-                         "best i.i.d. classical (exact, of brief/loss^2/tilt/peril)", "ratio"], rows))
+                         "best classical (of the eight cells)", "ratio"], rows))
         md.append("")
 
     # --- answer-free stopping
@@ -989,9 +1149,10 @@ def render_markdown(res):
     md.append("## 10. Does an answer-free stopping rule change the IW-IQAE rows? (all scenarios)\n")
     md.append("`iqae_adaptive` stops when the amplitude interval half-width is at most max(rel x interval lower bound, floor); the exact "
               "amplitude is used only to emulate the measurements, never to set the stopping threshold (floor = "
-              f"{ABS_TARGET:g} in probability units). rel is calibrated on tuning seeds to mean calls ~ M, as before. Columns: answer-free RMSE, fixed-eps RMSE "
-              "(section 2), their ratio, and median errors.\n")
-    rows, dev = [], {}
+              f"{ABS_TARGET:g} in probability units). rel is calibrated on tuning seeds to mean calls ~ M, as before. The rule also spends alpha over more rounds "
+              "than the fixed-eps rule (its worst-case number of rounds is set by the absolute floor), so it is not a pure change of the stopping threshold. "
+              "Columns: answer-free RMSE, fixed-eps RMSE (section 2), their ratio, and median errors.\n")
+    rows, dev, devm = [], {}, {}
     for n in NAMES:
         for key, c in af[n]["cells"].items():
             prop, al = key.split("|alpha=")
@@ -999,32 +1160,65 @@ def render_markdown(res):
             m, mf = c["metrics"], f["metrics"]
             ratio = m["rel_rmse"] / mf["rel_rmse"]
             dev.setdefault(al, []).append(abs(ratio - 1))
-            rows.append([n, PROP_NAME[prop], al, f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m), f4(mf["rel_rmse"]), f"{ratio:.2f}",
+            devm.setdefault(al, []).append(abs(m["median_abs_rel_err"] / mf["median_abs_rel_err"] - 1))
+            rows.append([n, nm[prop], al, f"{c['calls']['mean']:,.0f} ({c['mean_calls_over_M']:.2f}x M)", pct_ci(m), f4(mf["rel_rmse"]), f"{ratio:.2f}",
                          f4(m["median_abs_rel_err"]), f4(mf["median_abs_rel_err"]), f"{m['n_err_gt_50pct']}/{m['replications']}"])
     md.append(table(["scenario", "proposal", "alpha", "mean calls", "RMSE answer-free [95% CI]", "RMSE fixed-eps", "ratio", "median answer-free",
                      "median fixed-eps", "n err>50% (answer-free)"], rows))
-    md.append("\nLargest |ratio - 1| over the 15 cells: " + "; ".join(f"alpha = {al}: {max(v):.0%}" for al, v in dev.items()) + ".\n")
+    md.append(f"\nLargest |ratio - 1| over the {sum(len(v) for v in dev.values())} cells: RMSE " +
+              "; ".join(f"alpha = {al}: {up(max(v))}" for al, v in dev.items()) + "; median error " +
+              "; ".join(f"alpha = {al}: {up(max(v))}" for al, v in devm.items()) + ".\n")
 
     # --- settings sensitivity
     st = res["iqae_settings_adb_base"]
-    md.append("## 11. Sensitivity to the IQAE settings the repo does not tune (adb-base)\n")
+    sa = res["iqae_settings_all"]
+    md.append("## 11. Sensitivity to the IQAE settings the repo does not tune\n")
     md.append("The main rows use the repo's defaults (100 shots per round) and the two confidence levels of the owner's brief. Here alpha and the shots per round "
-              "are changed, with rel recalibrated so that mean calls ~ M; 'ratio' = the strongest practical classical sampler of adb-base "
-              f"({D['strongest_classical']['adb-base']['name']}, sampled RMSE {f4(D['strongest_classical']['adb-base']['rel_rmse'])} at M) / IW-IQAE RMSE.\n")
-    rows = []
+              "are changed, with rel recalibrated so that mean calls ~ M; 'ratio' = the strongest practical classical sampler of the scenario / IW-IQAE RMSE. "
+              "The two settings with alpha = 1e-6 (10 and 25 shots per round, all scenarios) were declared before the run; the larger-alpha cells (adb-base only) "
+              "have RMSEs dominated by single gross errors, so read their median column. Per-cell numbers carry no selection: the grid is small and every cell is shown.\n")
     best = D["strongest_classical"]["adb-base"]["rel_rmse"]
-    for al in ("1e-06",):
-        for k in P3:
-            c = S["adb-base"]["iw_iqae"][f"{k}|alpha={al}"]
-            m = c["metrics"]
-            rows.append([PROP_NAME[k], "1e-06 (repo default)", 100, f"{c['calls']['mean']:,.0f}", pct_ci(m), f4(m["median_abs_rel_err"]), f4(m["worst_abs_rel_err"]),
-                         f"{m['n_err_gt_50pct']}/{m['replications']}", f"{best / m['rel_rmse']:.1f}x"])
-    for key, c in st["cells"].items():
-        prop, al, sh = key.split("|")
+    md.append(f"adb-base (strongest classical: {D['strongest_classical']['adb-base']['name']}, sampled RMSE {f4(best)} at M):\n")
+    rows = []
+    for k in PR:
+        c = S["adb-base"]["iw_iqae"][f"{k}|alpha=1e-06"]
         m = c["metrics"]
-        rows.append([PROP_NAME[prop], al.split("=")[1], sh.split("=")[1], f"{c['calls']['mean']:,.0f}", pct_ci(m), f4(m["median_abs_rel_err"]), f4(m["worst_abs_rel_err"]),
-                     f"{m['n_err_gt_50pct']}/{m['replications']}", f"{best / m['rel_rmse']:.1f}x"])
+        rows.append([nm[k], "1e-06 (repo default)", 100, f"{c['calls']['mean']:,.0f}", pct_ci(m), f4(m["median_abs_rel_err"]), f4(m["worst_abs_rel_err"]),
+                     f"{m['n_err_gt_50pct']}/{m['replications']}", f"{best / m['rel_rmse']:.2f}x"])
+    for blk in (sa["adb-base"]["cells"], st["cells"]):
+        for key, c in blk.items():
+            prop, al, sh = key.split("|")
+            m = c["metrics"]
+            rows.append([nm[prop], al.split("=")[1], sh.split("=")[1], f"{c['calls']['mean']:,.0f}", pct_ci(m), f4(m["median_abs_rel_err"]), f4(m["worst_abs_rel_err"]),
+                         f"{m['n_err_gt_50pct']}/{m['replications']}", f"{best / m['rel_rmse']:.2f}x"])
     md.append(table(["proposal", "alpha", "shots per round", "mean calls", "RMSE [95% CI]", "median", "worst", "n err>50%", "ratio"], rows))
+    md.append("\nAll scenarios, alpha = 1e-6 (repo default 100 shots vs 25 vs 10 shots per round):\n")
+    rows = []
+    for n in NAMES:
+        bn = D["strongest_classical"][n]["rel_rmse"]
+        for k in PR:
+            cells = [("100", S[n]["iw_iqae"][f"{k}|alpha=1e-06"])] + [(sh, sa[n]["cells"][f"{k}|alpha=1e-06|shots={sh}"]) for sh in ("25", "10")]
+            r = [n, nm[k]]
+            for sh, c in cells:
+                m = c["metrics"]
+                r += [f"{m['rel_rmse']:.4f} / {m['median_abs_rel_err']:.4f} / {m['worst_abs_rel_err']:.3f}", f"{c['mean_calls_over_M']:.2f}", f"{bn / m['rel_rmse']:.2f}x"]
+            rows.append(r)
+    md.append(table(["scenario", "proposal"] + [x for sh in ("100", "25", "10") for x in (f"{sh} shots: RMSE / median / worst", f"{sh} shots: mean calls / M", f"{sh} shots: ratio")], rows))
+    md.append("")
+
+    # --- Sobol state order
+    so = res["sobol_state_order"]
+    md.append("## 12. Does the state order of the Sobol inverse CDF matter? (free classical improvement)\n")
+    md.append("The state order in which the inverse CDF visits the 100 annual states is arbitrary (the repo's lexicographic order is used in the main rows). "
+              "The same scramble seeds are used for every order (common random numbers); RMSE [95% bootstrap CI] at the budget M, "
+              f"{cfg['classical_reps']} replications, and the ratio to the lexicographic order (< 1: lower error). Orders: loss-sorted = states sorted by annual loss; "
+              "rain-major / quake-major = sorted by rain (quake) loss, then by quake (rain) loss.\n")
+    rows = []
+    for n in NAMES:
+        for prop in ("brief", "peril"):
+            base = so[n]["orders"][f"{prop}|lexicographic"]["rel_rmse"]
+            rows.append([n, nm[prop]] + [f"{pct_ci(so[n]['orders'][f'{prop}|{o}'])} ({so[n]['orders'][f'{prop}|{o}']['rel_rmse'] / base:.2f}x)" for o in ORDERINGS])
+    md.append(table(["scenario", "proposal"] + list(ORDERINGS), rows))
     md.append("")
     return "\n".join(md) + "\n"
 

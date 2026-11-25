@@ -54,9 +54,12 @@ L_rain)), and in the five ADB scenarios its exact variance is within about 5% of
 product proposal and 20-36% above the (oracle-assisted) variance-minimising product proposal.
 
 Scrambled-Sobol importance sampling (extension). sobol_is_estimate keeps the proposal and the weights but
-draws the Y uniforms per path from one Owen-scrambled Sobol sequence instead of i.i.d. uniforms. It is
-unbiased, uses the same number of paths, and under the peril tilt (where the event is no longer rare under
-q) lowers the error by 2-3x at the v2 budgets.
+draws the Y uniforms per path from one scrambled Sobol sequence (scipy.stats.qmc.Sobol: linear matrix scramble
+plus digital shift, not Owen's nested scrambling) instead of i.i.d. uniforms. It is unbiased up to the 2^-30
+lattice of the scrambled points (relative bias at most 3e-9 for the peril tilt and 3e-5 for the brief's proposal in
+the five ADB scenarios), uses the same number of paths, and under the peril tilt (where the event is no longer rare
+under q) lowers the error by 2-3x at the v2 budgets. The inverse CDF follows the repo's state order unless `order`
+is given.
 
 Labels used throughout this module.
     PRACTICAL      uses only the model definition (and, for estimators, sampled paths).
@@ -246,20 +249,33 @@ def is_estimate(n, rng, p, F, q, rows=None, years=YEARS):
     return (Fr[:, _walk(st)] * w).mean(axis=1)
 
 
-def sobol_is_estimate(n, rng, p, F, q, rows=None, years=YEARS):
-    """PRACTICAL. Importance sampling with an Owen-scrambled Sobol sequence of exactly n points (quasi-Monte Carlo).
+def sobol_is_estimate(n, rng, p, F, q, rows=None, years=YEARS, order=None):
+    """PRACTICAL. Importance sampling with a scrambled Sobol sequence of exactly n points (quasi-Monte Carlo).
 
     Same proposal, weights and cost accounting as is_estimate (one query = one path), but the `years` uniforms of
-    path i are the i-th point of ONE scrambled Sobol sequence, mapped through the proposal's inverse CDF. Every
-    scrambled point is uniformly distributed, so the estimator is unbiased for any n; independent calls (the scramble
-    is drawn from `rng`) give independent replications. scipy warns that n is not a power of two (balance
-    properties of the net), which only affects the variance and is silenced here.
+    path i are the i-th point of ONE scrambled Sobol sequence (scipy.stats.qmc.Sobol: linear matrix scramble plus
+    digital shift), mapped through the proposal's inverse CDF. Every scrambled point is marginally uniform on a
+    2^-30 lattice, so the estimator is unbiased up to a relative lattice bias below 3e-5 (3e-9 for the peril tilt);
+    independent calls (the scramble is drawn from `rng`) give independent replications. scipy warns that n is not a
+    power of two (balance properties of the net), which only affects the variance and is silenced here.
+
+    `order` (optional permutation of the annual states) sets the order in which the inverse CDF visits the states;
+    the default is the repo's lexicographic state order. Any permutation leaves the estimator unbiased (up to the
+    same lattice bias) and changes only its variance.
+    The scramble is passed as seed=rng, the keyword accepted by every supported scipy (>= 1.13); scipy >= 1.15 prefers
+    rng= and warns about seed= (silenced here), so switch to rng= when the minimum scipy version is raised.
     """
     from scipy.stats import qmc
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         u = qmc.Sobol(d=years, scramble=True, seed=rng).random(n)
-    st = _invert(u, np.cumsum(q))
+    if order is None:
+        st = _invert(u, np.cumsum(q))
+    else:
+        o = np.asarray(order, dtype=int)
+        if sorted(o.tolist()) != list(range(len(q))):
+            raise ValueError("order must be a permutation of the annual states")
+        st = o[_invert(u, np.cumsum(np.asarray(q)[o]))]
     w = path_weights(p, q, st)
     Fr = F if rows is None else F[list(rows)]
     return (Fr[:, _walk(st)] * w).mean(axis=1)
@@ -389,5 +405,8 @@ def oracle_min_variance_product_proposal(sc, j, p=None, F=None):
 
     z0 = np.log(oracle_ce_product_proposal(sc, j, p, F))
     res = minimize(fun, z0, jac=True, method="L-BFGS-B", options={"maxiter": 5000, "maxfun": 10000, "ftol": 1e-15, "gtol": 1e-11})
+    gmax = float(np.abs(res.jac).max())
+    if not res.success or gmax > 1e-5:                                   # the five ADB scenarios end at |grad| <= 2e-7
+        raise RuntimeError(f"variance-minimising proposal did not converge (success={res.success}, max|grad|={gmax:.1e}): {res.message}")
     q = np.exp(res.x - res.x.max())
     return q / q.sum()

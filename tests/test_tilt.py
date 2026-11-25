@@ -311,8 +311,7 @@ def _dp_exact(sc, p, q, F, j):
         nd, nb = np.zeros(n), np.zeros(n)
         for i in np.nonzero(d)[0]:
             np.add.at(nd, CAPTAB[i], d[i] * k)
-            nb_i = best[i] * ratio
-            nb[CAPTAB[i]] = np.maximum(nb[CAPTAB[i]], nb_i)
+            np.maximum.at(nb, CAPTAB[i], best[i] * ratio)      # unbuffered: many annual states cap to the same term state
         d, best = nd, nb
     f = F[j]
     a = float(exact_targets(sc)[j])
@@ -320,16 +319,19 @@ def _dp_exact(sc, p, q, F, j):
     return float((f ** 2 * d).sum() / a ** 2 - 1.0), float(np.max(np.where(f > 0, f / scale * best, 0.0)))
 
 
-@pytest.mark.parametrize("j", range(5))
-@pytest.mark.parametrize("kind", ["brief", "tilt", "peril"])
-def test_exact_is_stats_matches_an_independent_term_state_dp_for_every_target(world, peril, kind, j):
-    w = world["adb-base"]
-    q = {"brief": brief_proposal(w["sc"], w["p"]), "tilt": w["q"], "peril": peril["adb-base"]["q"]}[kind]
-    rv_dp, W_dp = _dp_exact(w["sc"], w["p"], q, w["F"], j)
-    st = T.exact_is_stats(w["sc"], q, j, w["p"], w["F"])
-    assert st["relvar"] == pytest.approx(rv_dp, rel=1e-9) and st["W"] == pytest.approx(W_dp, rel=1e-9)
-    e = encode(w["sc"], j, q, None, w["p"], w["F"])      # ideal (unsnapped) weights
-    assert e["W"] == pytest.approx(st["W"], rel=1e-9) and e["gain"] == pytest.approx(st["gain"], rel=1e-9)
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("kind", ["brief", "loss2", "tilt", "peril"])
+def test_exact_is_stats_matches_an_independent_term_state_dp_for_every_target(world, peril, name, kind):
+    """Five scenarios x four proposals (brief, the v2 loss^2 sampler, tilt, peril tilt) x five targets."""
+    w = world[name]
+    q = {"brief": brief_proposal(w["sc"], w["p"]), "loss2": brief_proposal(w["sc"], w["p"], power=2), "tilt": w["q"],
+         "peril": peril[name]["q"]}[kind]
+    for j in range(5):
+        rv_dp, W_dp = _dp_exact(w["sc"], w["p"], q, w["F"], j)
+        st = T.exact_is_stats(w["sc"], q, j, w["p"], w["F"])
+        assert st["relvar"] == pytest.approx(rv_dp, rel=1e-9) and st["W"] == pytest.approx(W_dp, rel=1e-9)
+        e = encode(w["sc"], j, q, None, w["p"], w["F"])  # ideal (unsnapped) weights
+        assert e["W"] == pytest.approx(st["W"], rel=1e-9) and e["gain"] == pytest.approx(st["gain"], rel=1e-9)
 
 
 def test_classical_rel_rmse_and_negative_theta_handling():
@@ -348,9 +350,15 @@ def test_classical_rel_rmse_and_negative_theta_handling():
 def test_peril_solver_converges_across_horizons_and_fails_only_with_value_errors(world, name):
     w = world[name]
     lq, lr, Lq, Lr = T.peril_losses(w["sc"])
-    for years in (2, 2.5, 4, 6, 8, 12, 20):
+    # the rule is defined while E_p[peril loss] < cap / years; adb-rain-stress has E_p[rain loss] = 0.79 and cap 20, so horizons <= 25
+    for years in (*range(2, 26), 2.5, 30.0 if name != "adb-rain-stress" else 25.0):
         q, _ = T.exp_tilt_peril_proposal(w["sc"], w["p"], years=years)
         assert abs(q @ lq - Lq / years) < 1e-8 and abs(q @ lr - Lr / years) < 1e-8
+    if name == "adb-rain-stress":
+        for years in (26, 30, 40):                        # beyond the existence limit: ValueError by design, not a solver failure
+            with pytest.raises(ValueError) as info:
+                T.exp_tilt_peril_proposal(w["sc"], w["p"], years=years)
+            assert not isinstance(info.value, np.linalg.LinAlgError) and "strictly between" in str(info.value)
     for years in (1.001, 1.01):                           # target next to the boundary: converge or raise ValueError, never LinAlgError
         try:
             q, _ = T.exp_tilt_peril_proposal(w["sc"], w["p"], years=years)
@@ -392,8 +400,89 @@ def test_sobol_is_estimate_is_unbiased_cheap_and_better_than_iid_with_the_peril_
     assert rmse < 0.85 * T.classical_rel_rmse(st["relvar"], n)  # lower error than iid sampling with the same proposal and n
 
 
+@pytest.mark.parametrize("n", [1, 7, 1000, 58_439])
+def test_sobol_is_estimate_uses_exactly_n_points_in_one_call(world, peril, monkeypatch, n):
+    """The equal-budget accounting rests on 'one query = one path = one Sobol point': spy on scipy's generator."""
+    from scipy.stats import qmc
+    w = world["adb-base"]
+    calls = []
+    real = qmc.Sobol.random
+
+    def spy(self, n=1, **kw):
+        out = real(self, n, **kw)
+        calls.append((n, out.shape))
+        return out
+
+    monkeypatch.setattr(qmc.Sobol, "random", spy)
+    est = T.sobol_is_estimate(n, np.random.default_rng(3), w["p"], w["F"], peril["adb-base"]["q"], rows=[J])
+    assert calls == [(n, (n, 3))] and est.shape == (1,)
+
+
+def test_sobol_state_order_option_is_a_permutation_that_keeps_the_estimator_unbiased(world, peril):
+    w = world["adb-base"]
+    q, n = peril["adb-base"]["q"], 2048
+    same = T.sobol_is_estimate(n, np.random.default_rng(5), w["p"], w["F"], q, rows=[J])
+    ident = T.sobol_is_estimate(n, np.random.default_rng(5), w["p"], w["F"], q, rows=[J], order=np.arange(len(q)))
+    assert same[0] == ident[0]                                # the default is the identity order
+    with pytest.raises(ValueError):
+        T.sobol_is_estimate(n, np.random.default_rng(5), w["p"], w["F"], q, rows=[J], order=np.zeros(len(q), dtype=int))
+    order = np.argsort(w["loss"], kind="stable")              # states sorted by annual loss
+    rng = np.random.default_rng(11)
+    est = np.array([T.sobol_is_estimate(n, rng, w["p"], w["F"], q, rows=[J], order=order)[0] for _ in range(200)])
+    a = T.exact_is_stats(w["sc"], q, J, w["p"], w["F"])["a"]
+    assert abs(est.mean() - a) < 4 * est.std(ddof=1) / np.sqrt(len(est))
+
+
+def test_min_variance_oracle_refuses_an_unconverged_optimiser(world, monkeypatch):
+    import scipy.optimize as so
+
+    class Fake:
+        success, message, x, jac = False, "forced failure", np.zeros(100), np.zeros(100)
+
+    monkeypatch.setattr(so, "minimize", lambda *a, **k: Fake())
+    w = world["adb-base"]
+    with pytest.raises(RuntimeError, match="did not converge"):
+        T.oracle_min_variance_product_proposal(w["sc"], J, w["p"], w["F"])
+
+
 def test_moment_solver_reports_a_singular_covariance_as_value_error():
     X = np.ones((3, 2))                                      # constant features: the covariance is exactly zero, np.linalg.solve raises LinAlgError
     with pytest.raises(ValueError) as info:                  # numpy's LinAlgError is itself a ValueError subclass: check the type
         T._solve_moment_tilt(np.array([0.5, 0.3, 0.2]), X, np.array([2.0, 2.0]))
     assert not isinstance(info.value, np.linalg.LinAlgError) and "singular covariance" in str(info.value)
+
+
+# ---------------------------------------------------------------- the benchmark script's own helpers (analysis/benchmark_tilt.py)
+def _benchmark_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("benchmark_tilt_under_test", REPO / "analysis" / "benchmark_tilt.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_benchmark_error_metrics_on_a_known_error_vector():
+    B = _benchmark_module()
+    truth = 2.0
+    rel = np.array([0.0, 0.09, -0.09, 0.6, -0.02, 0.0, 0.02, 0.0, 0.0, 1.0])       # relative errors of ten replications
+    m = B.error_metrics(truth * (1 + rel), truth, np.random.default_rng(0), n_boot=200)
+    assert m["replications"] == 10
+    assert m["rel_rmse"] == pytest.approx(np.sqrt(np.mean(rel ** 2)), rel=1e-12)
+    assert m["rel_bias"] == pytest.approx(rel.mean(), abs=1e-12)
+    assert m["median_abs_rel_err"] == pytest.approx(np.median(np.abs(rel)), abs=1e-12)
+    assert m["worst_abs_rel_err"] == pytest.approx(1.0) and m["n_err_gt_50pct"] == 2 and m["n_err_gt_10pct"] == 2
+    lo, hi = m["rel_rmse_ci95_bootstrap"]
+    assert lo <= m["rel_rmse"] <= hi
+    assert B.clopper_pearson(0, 100)[0] == 0.0 and 0.0 < B.clopper_pearson(0, 100)[1] < 0.05
+
+
+def test_benchmark_calibrate_rel_hits_the_budget_for_a_noise_free_call_model():
+    B = _benchmark_module()
+    M = 40_000.0
+    cal = B.calibrate_rel(lambda rel, runs, rng: 200.0 / rel, M, np.random.default_rng(0), n_grid=41, runs_coarse=1, runs_fine=1, n_bisect=12)
+    assert cal["rel"] == pytest.approx(200.0 / M, rel=1e-3) and abs(cal["tuning_ratio_to_M"] - 1) < 1e-3
+    assert cal["budget_not_reached_at_grid_floor"] is False and cal["grid_floor_rel"] == 0.002
+    low = B.calibrate_rel(lambda rel, runs, rng: 200.0 / rel, 1e6, np.random.default_rng(0), n_grid=41, runs_coarse=1, runs_fine=1,
+                          n_bisect=12, floor=3e-4)                            # needs rel = 2e-4 < floor: reported, not hidden
+    assert low["budget_not_reached_at_grid_floor"] is True and low["rel"] >= 3e-4 * 0.99
+    assert B.PROPOSALS[:3] == ("brief", "tilt", "peril") and B.PROPOSALS[3] == "loss2"   # appended last: earlier seeds unchanged
