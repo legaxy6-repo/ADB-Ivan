@@ -165,6 +165,73 @@ def test_tilt_beats_the_brief_proposal_and_is_above_the_oracle_ceiling(world, na
     assert ce < tilt < loss2 < brief
 
 
+# ---------------------------------------------------------------- the peril-split tilt (extension beyond the spec)
+@pytest.fixture(scope="module")
+def peril(world):
+    return {n: dict(zip(("q", "th"), T.exp_tilt_peril_proposal(w["sc"], w["p"]))) for n, w in world.items()}
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_peril_tilt_is_valid_and_satisfies_both_large_deviation_rules(world, peril, name):
+    w, pe = world[name], peril[name]
+    lq, lr, Lq, Lr = T.peril_losses(w["sc"])
+    assert np.allclose(lq + lr, w["loss"], rtol=0, atol=1e-12)                    # the split adds up
+    assert (Lq, Lr) == (2 * w["sc"].eq_limit, 2 * w["sc"].rain_limit) and Lq + Lr == LMAX
+    assert abs(pe["q"].sum() - 1) < 1e-12 and np.all(pe["q"][w["p"] > 0] > 0)
+    assert abs(pe["q"] @ lq - Lq / 3) < 1e-8 and abs(pe["q"] @ lr - Lr / 3) < 1e-8
+    assert min(pe["th"]) > 0
+    q2, th2 = T.exp_tilt_peril_proposal(w["sc"], w["p"], years=2)                 # same rules with another horizon
+    assert abs(q2 @ lq - Lq / 2) < 1e-8 and abs(q2 @ lr - Lr / 2) < 1e-8 and th2[0] > pe["th"][0]
+
+
+def test_peril_tilt_rejects_unreachable_caps():
+    sc = SCENARIOS["adb-base"]
+    p = annual_distribution(sc)
+    for years in (1, 1000):                    # cap/1 is the maximum loss; cap/1000 is below E_p[loss]
+        with pytest.raises(ValueError):
+            T.exp_tilt_peril_proposal(sc, p, years=years)
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("j", range(5))
+def test_peril_tilt_is_unbiased_by_enumeration_for_every_target(world, peril, name, j):
+    w, q = world[name], peril[name]["q"]
+    est = float((term_path_distribution(q) * np.exp(T.path_log_weights(w["p"], q))) @ w["Fp"][j])
+    assert est == pytest.approx(exact_targets(w["sc"])[j], rel=1e-12, abs=0)
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_peril_tilt_closed_form_W_equals_the_enumerated_maximum_weight(world, peril, name):
+    w, pe = world[name], peril[name]
+    enumerated = T.max_path_weight(w["sc"], pe["q"], J, w["p"], w["F"])
+    assert T.tilt_W_closed_form_peril(w["sc"], w["p"], pe["th"]) == pytest.approx(enumerated, rel=1e-9)
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_peril_tilt_improves_on_the_single_theta_tilt_and_sits_near_the_oracle_ceiling(world, peril, name):
+    """Regression of a RESULT: exact variances in all five scenarios (the ceiling is oracle-assisted)."""
+    w = world[name]
+    rv = lambda q: T.exact_relvar(w["sc"], q, J, w["p"], w["F"])
+    r_single, r_peril = rv(w["q"]), rv(peril[name]["q"])
+    r_ce = rv(T.oracle_ce_product_proposal(w["sc"], J, w["p"], w["F"]))
+    assert r_peril < 0.5 * r_single and r_peril < 1.1 * r_ce
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_encode_with_the_peril_tilt_is_unbiased_on_the_repo_grid(world, peril, name):
+    w = world[name]
+    e = encode(w["sc"], J, peril[name]["q"], DELTA, w["p"], w["F"])
+    assert abs(e["bias_rel"]) < 1e-9 and e["gain"] > encode(w["sc"], J, w["q"], DELTA, w["p"], w["F"])["gain"]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_brief_proposal_W_also_has_a_closed_form_8E_over_E_plus_Lmax(world, name):
+    """q = (p + p loss/E)/2 gives p/q = 2E/(E+loss), convex-log in loss: the largest event weight is at (L_max, 0, 0)."""
+    w = world[name]
+    E = float(w["p"] @ w["loss"])
+    assert T.max_path_weight(w["sc"], brief_proposal(w["sc"], w["p"]), J, w["p"], w["F"]) == pytest.approx(8 * E / (E + LMAX), rel=1e-9)
+
+
 # ---------------------------------------------------------------- the ORACLE product proposal
 @pytest.mark.parametrize("name", ["adb-base", "adb-rain-stress"])
 def test_oracle_ce_product_proposal_is_valid_and_cross_entropy_optimal(world, name):

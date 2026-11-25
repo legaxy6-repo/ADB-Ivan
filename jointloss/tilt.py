@@ -36,6 +36,16 @@ year in the fully exhausted state, the others loss-free), so the largest weight 
 and, since f^2 = f <= 1 and w <= W on A,   relvar <= W / a - 1   (a = P(A)). The same W is the
 normaliser of the importance-weighted amplitude encoding, whose gain over plain QAE is sqrt(1/W).
 
+Peril-split tilt (extension beyond the single-theta tilt above). The event needs the earthquake loss to reach
+its cap AND the precipitation loss to reach its cap, but the two perils sit on very different scales: a
+rain trigger is rare per USD m of loss, an earthquake step is not. One theta on the total loss therefore
+under-tilts the rain triggers (the exact best theta per USD m is about 0.22 for rain against 0.046 for
+earthquake in adb-base). exp_tilt_peril_proposal applies the same saddle-point rule to each peril, giving
+q ~ p exp(theta_quake * quake_loss + theta_rain * rain_loss) with E_q[peril loss] = (peril cap)/Y. It has no
+tuning parameter, uses no sampling, still has a closed-form W (Z^Y exp(-theta_quake L_quake - theta_rain
+L_rain)), and in all five scenarios its exact variance equals that of the oracle-assisted CE-optimal product
+proposal to within a few percent.
+
 Labels used throughout this module.
     PRACTICAL      uses only the model definition (and, for estimators, sampled paths).
     VERIFICATION   enumerates all 10^6 paths of the two-country, 3-year model to give exact variances,
@@ -48,7 +58,7 @@ Everything here is additive: no existing file is modified.
 import numpy as np
 
 from .baselines import _invert, _walk
-from .model import annual_distribution, annual_loss, target_functions, term_losses
+from .model import STATES, annual_distribution, annual_loss, target_functions, term_losses
 from .qae import path_payoffs, term_path_distribution
 
 YEARS = 3
@@ -57,6 +67,7 @@ __all__ = [
     "max_term_loss", "tilted_proposal", "mean_loss", "exp_tilt_proposal", "path_weights", "is_estimate",
     "tilt_importance", "path_log_weights", "exact_is_stats", "exact_relvar", "max_path_weight",
     "tilt_W_closed_form", "classical_rel_rmse", "oracle_ce_product_proposal",
+    "peril_losses", "exp_tilt_peril_proposal", "tilt_W_closed_form_peril",
 ]
 
 
@@ -105,6 +116,87 @@ def exp_tilt_proposal(sc, p, theta=None, years=YEARS):
             lo, hi = (mid, hi) if mean_loss(p, loss, mid) < target else (lo, mid)
         theta = 0.5 * (lo + hi)
     return tilted_proposal(p, loss, theta), float(theta)
+
+
+# ------------------------------------------------------------------ PRACTICAL: peril-split tilt (extension)
+def peril_losses(sc):
+    """Annual loss split by peril: (earthquake loss, precipitation loss, L_quake_max, L_rain_max).
+
+    The two (100,) vectors add up to annual_loss(sc); the maxima are the term-loss caps of each peril, 2 x its
+    per-country sub-limit (both countries exhausted).
+    """
+    a, b, r1, r2 = STATES.T
+    return (sc.eq_limit * (a + b) / 4.0, sc.rain_limit * (r1 + r2) * 1.0, 2.0 * sc.eq_limit, 2.0 * sc.rain_limit)
+
+
+def _solve_moment_tilt(p, X, m, tol=1e-10, max_iter=200):
+    """theta with E_q[X] = m for q ~ p exp(X theta): damped Newton on the convex dual g(theta) = ln E_p[exp(X theta)] - m.theta.
+
+    grad g = E_q[X] - m and the Hessian is Cov_q(X) (positive definite), so the solution is unique when m lies in
+    the interior of the convex hull of the support of X.
+    """
+    logp = np.log(p)
+
+    def dual(th):
+        z = logp + X @ th
+        zm = z.max()
+        return zm + np.log(np.exp(z - zm).sum()) - th @ m
+
+    th = np.zeros(X.shape[1])
+    for _ in range(max_iter):
+        z = X @ th
+        q = p * np.exp(z - z.max())
+        q /= q.sum()
+        mean = q @ X
+        grad = mean - m
+        if np.max(np.abs(grad)) < tol:
+            return th
+        cov = (X * q[:, None]).T @ X - np.outer(mean, mean)
+        step = np.linalg.solve(cov, -grad)
+        t, g0 = 1.0, dual(th)
+        while t > 1e-12 and dual(th + t * step) > g0 + 1e-4 * t * (grad @ step):
+            t *= 0.5                                       # backtrack (Armijo)
+        th = th + t * step
+    raise ValueError("moment-matching tilt did not converge")
+
+
+def exp_tilt_peril_proposal(sc, p, years=YEARS):
+    """PRACTICAL (extension beyond the single-theta tilt). Peril-split exponential tilt -> (q, (theta_quake, theta_rain)).
+
+    q(s) ~ p(s) exp(theta_quake * quake_loss(s) + theta_rain * rain_loss(s)), the two thetas solving the
+    vector large-deviation (saddle-point) rule, one equation per peril:
+        E_q[annual quake loss] = L_quake_max / years,      E_q[annual rain loss] = L_rain_max / years.
+    The event {both bonds exhausted} needs the three-year quake loss to reach L_quake_max AND the three-year
+    rain loss to reach L_rain_max, so the multivariate exponential change of measure tilts each peril to its own
+    cap. A single theta on the total loss cannot do that: the rain triggers are rare per USD m of loss and need
+    a much larger theta per USD m than the earthquake steps. No sampling, no pilot, no tuning and no knowledge of
+    the answer. (The peril split was suggested by an oracle diagnostic; the rule itself has no free parameter.)
+    """
+    p = np.asarray(p, dtype=float)
+    lq, lr, Lq, Lr = peril_losses(sc)
+    X = np.stack([lq, lr], axis=1)
+    m = np.array([Lq, Lr]) / years
+    ex = (p / p.sum()) @ X
+    if not (np.all(ex < m) and np.all(m < X.max(axis=0))):
+        raise ValueError("peril caps / years must lie strictly between E_p[loss] and the maximum loss of each peril")
+    theta = _solve_moment_tilt(p / p.sum(), X, m)
+    z = X @ theta
+    q = p * np.exp(z - z.max())
+    return q / q.sum(), (float(theta[0]), float(theta[1]))
+
+
+def tilt_W_closed_form_peril(sc, p, thetas, years=YEARS):
+    """PRACTICAL. W = Z^years exp(-theta_quake L_quake_max - theta_rain L_rain_max) for the peril-split tilt.
+
+    The path weight is w(x) = Z^years exp(-theta_quake S_quake(x) - theta_rain S_rain(x)); on the event both
+    S_quake >= L_quake_max and S_rain >= L_rain_max, with equality attained together by (state 99, 0, 0), so
+    (thetas >= 0) the largest weight on the event is the displayed closed form. Valid for the unsnapped tilt.
+    """
+    p = np.asarray(p, dtype=float)
+    lq, lr, Lq, Lr = peril_losses(sc)
+    z = thetas[0] * lq + thetas[1] * lr
+    ln_z = z.max() + np.log(p @ np.exp(z - z.max()))
+    return float(np.exp(years * ln_z - thetas[0] * Lq - thetas[1] * Lr))
 
 
 # ------------------------------------------------------------------ PRACTICAL: the estimator
