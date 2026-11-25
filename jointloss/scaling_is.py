@@ -6,25 +6,31 @@ Targets (3-year term):
   at_least_2_exhausted    P(at least two bonds exhausted)
   loss_exceed_T           P(portfolio principal loss > T = 40 n USD m)
 
-Estimators. One classical query = one sampled 3-year portfolio term outcome (for CMC: one sampled
-latent state, whose conditional probability is then computed exactly). Labels:
-  MC   (a) plain Monte Carlo; budget (1 - a) / (0.01 a), analytic        practical, black-box
-  BB   (b) mechanism-mixture IS on the primitive variables               practical, black-box
-  GL   (c) two-step latent-factor IS (Glasserman & Li 2005)              practical, structure-aware
-  GLP  (c') as GL, but with a parametric (Poisson x Bernoulli) latent tilt practical, structure-aware
-  CMC  (d) conditional Monte Carlo over the latent (Rao-Blackwellised)   practical, structure-aware
-  DP   (e) the exact conditional DP `jointloss.scaling.targets`         exact, structure-aware
-Every IS weight is computed as a log-weight. No estimator, and no design step, uses the exact answer
-or any pilot sample. Exact values enter only the error metrics and the verification helpers
-(`*_exact_moments`, `conditional_targets`), which are labelled as such.
+Estimators. One classical query = one sampled 3-year portfolio term outcome, except where METHODS
+gives another unit (CMC; GL and GLP on the targets where their conditional step is degenerate).
+  MC   (a) plain Monte Carlo; budget (1 - a) / (0.01 a), analytic       practical, black-box (simulator only)
+  BB   (b) mechanism-mixture IS on the primitive variables              practical, black-box (primitive level)
+  GL   (c) two-step latent-factor IS (Glasserman & Li 2005)             practical, structure-aware
+  GLP  (c') as GL, with a parametric (Poisson x Bernoulli) latent tilt  practical, structure-aware
+  CMC  (d) conditional Monte Carlo over the latent (Rao-Blackwellised)  structure-aware; design = the DP
+  DP   (e) the exact conditional DP `jointloss.scaling.targets`        exact, structure-aware
+Every IS weight is computed as a log-weight. No classical estimator or design uses the exact answer
+or any pilot sample. Exact values enter the error metrics and the verification helpers
+(`*_exact_moments`). Two designs evaluate exact conditional probabilities by construction, which
+METHODS discloses: CMC's design (`conditional_targets`, all 10 latent states, i.e. the DP), and GL's
+design for all_exhausted (and at_least_2_exhausted at n = 2), whose latent normaliser equals the answer.
 
-What each method knows (see docs/SCALING_IS.md for derivations):
-  BB uses the primitive parameters (shared-event rate, own-event rates, step laws, rain
-     probabilities), the event definition and the simulator's running state. It simulates every
-     primitive draw. It never evaluates the conditional laws P(a_i | K) or any portfolio probability.
-  GL, GLP, CMC use the latent-factor structure: given (K, S) the countries are independent with
-     known conditional laws of (a_i, r_i). This is the information the quantum term oracle loads
-     (`scaling.build_term_oracle`).
+What each method knows (three levels; see docs/SCALING_IS.md for derivations):
+  MC  only the simulator.
+  BB  the primitive level: which primitive variables exist and which are shared (K, S), their laws,
+      the cap rule, the event definition and the simulator's running state. Its design scores
+      mechanisms with crude per-country probabilities combined as if independent given (K, S): shared
+      steps only for the count targets, at most one own event for the loss target. It simulates every
+      primitive draw and never evaluates the conditional term laws P(a_i | K) of scaling.setup or any
+      portfolio probability. "Black-box" here means "on the primitive variables", not "structure-agnostic".
+  GL, GLP, CMC, DP  the latent-factor structure: given (K, S) the countries are independent with known
+      conditional laws of (a_i, r_i). This is the information the quantum term oracle loads
+      (`scaling.build_term_oracle`).
 """
 import math
 import time
@@ -44,21 +50,45 @@ LATENT = [(k, s) for k in range(CAP + 1) for s in (0, 1)]        # index 2k + s;
 NLAT = len(LATENT)
 EX = 2 * CAP + 1                                                  # outcome index o = 2a + r of (a=4, r=1)
 
+_DEGENERATE = ("for all_exhausted (and at_least_2_exhausted at n = 2) theta = infinity: every country is drawn "
+               "exhausted, so a query is one latent draw plus an exact conditional probability (the CMC unit)")
 METHODS = {
     "MC":   {"name": "Plain Monte Carlo", "item": "(a)", "use": "practical", "info": "black-box",
-             "budget": "analytic (1 - a) / (0.01 a)"},
-    "BB":   {"name": "Black-box mechanism-mixture IS", "item": "(b)", "use": "practical", "info": "black-box",
+             "level": "simulator only", "unit": "term outcome", "budget": "analytic (1 - a) / (0.01 a)"},
+    "BB":   {"name": "Mechanism-mixture IS on the primitive variables", "item": "(b)", "use": "practical",
+             "info": "black-box", "level": "primitive level, mechanism-aware: no conditional term laws, no "
+             "portfolio probabilities (not structure-agnostic)", "unit": "term outcome",
              "budget": "empirical, replications"},
     "GL":   {"name": "Two-step latent-factor IS (Glasserman-Li)", "item": "(c)", "use": "practical",
-             "info": "structure-aware", "budget": "empirical, replications"},
+             "info": "structure-aware", "level": "latent law + per-country conditional laws (as the oracle)",
+             "unit": "term outcome; " + _DEGENERATE,
+             "note": "for all_exhausted the categorical latent proposal q* is the zero-variance law and its "
+                     "normaliser is the exact answer: the design is the DP and the residual variance comes only "
+                     "from the defensive mixture delta. Not a sampling result for that target.",
+             "budget": "empirical, replications"},
     "GLP":  {"name": "Two-step IS, parametric latent tilt", "item": "(c')", "use": "practical",
-             "info": "structure-aware", "budget": "empirical, replications"},
-    "CMC":  {"name": "Conditional Monte Carlo (Rao-Blackwellised)", "item": "(d)", "use": "practical",
-             "info": "structure-aware", "budget": "empirical, replications"},
+             "info": "structure-aware", "level": "latent law + per-country conditional laws (as the oracle)",
+             "unit": "term outcome; " + _DEGENERATE,
+             "note": "the Poisson x Bernoulli tilt is fitted to the moments of q*, which the design obtains by "
+                     "enumerating the 10 latent states; for all_exhausted that enumeration is the DP.",
+             "budget": "empirical, replications"},
+    "CMC":  {"name": "Conditional Monte Carlo over the latent (exact-conditional reference)", "item": "(d)",
+             "use": "practical", "info": "structure-aware",
+             "level": "latent law + exact conditional probabilities for all 10 latent states (the DP)",
+             "unit": "latent draw plus a lookup of the exact conditional probability (not a term outcome)",
+             "note": "dominated by the DP in this model; shown only to measure latent-sampling variance.",
+             "budget": "empirical, replications; exact variance when replications cannot resolve it"},
     "DP":   {"name": "Exact conditional DP", "item": "(e)", "use": "exact", "info": "structure-aware",
-             "budget": "wall-clock time"},
-    "IQAE": {"name": "Iterative QAE (ideal emulation)", "item": "-", "use": "quantum, ideal noiseless emulation",
-             "info": "structure-aware oracle", "budget": "calibrated on the exact amplitude"},
+             "level": "latent law + per-country conditional laws", "unit": "-", "budget": "wall-clock time"},
+    "IQAE": {"name": "Iterative QAE (ideal emulation)", "item": "-",
+             "use": "quantum, ideal noiseless emulation; oracle-assisted calibration",
+             "info": "structure-aware oracle", "level": "latent law + per-country conditional laws (term oracle)",
+             "unit": "application of the oracle A (a shot at Grover power k costs 2k + 1)",
+             "note": "shots are drawn from the exact amplitude and the precision targets are r * a, as in "
+                     "scaling.qae_calls. The oracle A is built and verified only for all_exhausted "
+                     "(scaling.build_term_oracle); IQAE numbers for the other two targets assume an oracle that "
+                     "has not been built.",
+             "budget": "team's calibration rule, emulated runs"},
 }
 
 
@@ -235,9 +265,13 @@ def bb_design(n, target, sc=BASE, delta=0.05, beta=0.1):
       quake cap with k >= 4:     1
       rain trigger:              1 if s = 1, else p_own
     Mechanism score h(l): product (all exhausted), Poisson-binomial tail >= 2 (at least two), or a normal
-    approximation of the loss sum (loss target). Mixture weights: p(l) h(l) (targets whose inner proposal
-    completes the required countries) or p(l) sqrt(h(l)) (loss target, nominal inner draws), with a
-    defensive floor delta / 10 per mechanism, or beta p(l) for the loss target.
+    approximation of the loss sum (loss target). For the loss target the crude per-country quake law adds at
+    most one own event to the k shared steps, i.e. a one-event truncation of P(a_i | K = k); the count targets
+    use shared steps only. Combining per-country scores by product / Poisson-binomial / summed moments assumes
+    the countries independent given (K, S), as the simulator specifies. Mixture weights: p(l) h(l) (targets
+    whose inner proposal completes the required countries) or p(l) sqrt(h(l)) (loss target, nominal inner
+    draws), with a defensive floor delta / 10 per mechanism, or beta p(l) for the loss target. delta = 0.05 and
+    beta = 0.1 were fixed before any result was computed.
     """
     P = primitives(n, sc)
     lp = latent_logp(P)
@@ -329,11 +363,73 @@ def _bb_country_moments(P, i, k, s):
     return q1 * r1, q2 * r2
 
 
+def _bb_country_atoms(P, i, k, s):
+    """Nominal law of one country's (exhausted, rho) under mechanism (k, s), as atoms (verification only).
+
+    Returns (lr, prob) for the exhausted outcomes, lr = 1 / rho = q_complete / p inverted, merged by value, plus
+    P(not exhausted) (rho = 0). Same enumeration as _bb_country_moments, kept separate per value of rho.
+    """
+    lr_r, p_r = (1.0, 1.0) if s == 1 else (P["p_own"], P["p_own"])
+    if k >= CAP:
+        atoms = {lr_r: p_r}
+    else:
+        lam = P["lam_own"][i]
+        wi = np.concatenate([[0.0], P["w"][i]])
+        tail = P["tail"][i]
+        f0 = -math.expm1(-lam) if k == 0 else 1.0                       # zero-truncation factor of the LR
+        pmf = np.diff(np.concatenate([[0.0], _pois_cdf_table(lam)]))
+        atoms = {}
+        for Nown, pN in enumerate(pmf):
+            Dn = Nown + k
+            if Dn == 0:
+                continue
+            sb = capped_sum_of_draws(Dn - 1, wi)
+            for v in range(CAP + 1):
+                lr_q, pq = (1.0, sb[v]) if v == CAP else (tail[CAP - v], sb[v] * tail[CAP - v])
+                key = round(f0 * lr_q * lr_r, 15)
+                atoms[key] = atoms.get(key, 0.0) + pN * pq * p_r
+    ex = [(lr, pr) for lr, pr in atoms.items() if pr > 0]
+    return ex, max(0.0, 1.0 - sum(pr for _, pr in ex))
+
+
+def _bb_pairs_moment(P, n, k, s):
+    """E_p[1{#exhausted >= 2} / e_2(rho) | k, s] and P(#exhausted >= 2 | k, s), exactly (verification only).
+
+    Countries come in two types (alternating KGZ / TJK); within a type the atoms are identical, so the
+    expectation is a sum over multisets of atom counts per type (stars and bars), combined across types.
+    """
+    import itertools
+    sides = []
+    for t in range(min(n, 2)):
+        nt = len(range(t, n, 2))
+        ex, p0 = _bb_country_atoms(P, t, k, s)
+        rho = np.array([0.0] + [1.0 / lr for lr, _ in ex])
+        lpr = np.log(np.array([p0] + [pr for _, pr in ex]) + 1e-300)
+        A = len(rho)
+        S1, S2, E, LP = [], [], [], []
+        for combo in itertools.combinations_with_replacement(range(A), nt):
+            c = np.bincount(combo, minlength=A)
+            S1.append(c @ rho); S2.append(c @ rho ** 2); E.append(nt - c[0])
+            LP.append(math.lgamma(nt + 1) - sum(math.lgamma(x + 1) for x in c) + c @ lpr)
+        sides.append(tuple(np.array(v) for v in (S1, S2, E, LP)))
+    if len(sides) == 1:
+        sides.append((np.zeros(1), np.zeros(1), np.zeros(1, dtype=int), np.zeros(1)))
+    (a1, a2, ae, al), (b1, b2, be, bl) = sides
+    S1 = a1[:, None] + b1[None, :]
+    S2 = a2[:, None] + b2[None, :]
+    E = ae[:, None] + be[None, :]
+    prob = np.exp(al[:, None] + bl[None, :])
+    ok = E >= 2
+    e2 = 0.5 * (S1 ** 2 - S2)
+    return float(np.sum(prob[ok] / e2[ok])), float(prob[ok].sum())
+
+
 def bb_exact_moments(D):
     """Exact first and second moments of the BB estimator (verification only; structure-aware).
 
-    Available for all_exhausted (product over countries) and loss_exceed_T (nominal inner draws).
-    Returns None for at_least_2_exhausted (balance-heuristic weights do not factorise).
+    all_exhausted: product over countries. loss_exceed_T: nominal inner draws, so E[f^2 | l] = P(T | l).
+    at_least_2_exhausted: M2 = sum_l p(l)^2 / pi(l) * C(n, 2) * E_p[1{#ex >= 2} / e_2(rho) | l], by enumerating
+    multisets of per-country (rho) atoms within each of the two country types.
     """
     P, n, t = D["P"], D["n"], D["target"]
     plat = np.exp(D["lp"])
@@ -347,7 +443,12 @@ def bb_exact_moments(D):
     if t == "loss_exceed_T":
         g = conditional_targets(n, P["sc"])[1][t]
         return float(plat @ g), float(np.sum(plat ** 2 / D["pi"] * g))
-    return None
+    M1 = M2 = 0.0
+    for l, (k, s) in enumerate(LATENT):
+        inv_e2, p2 = _bb_pairs_moment(P, n, k, s)
+        M1 += plat[l] * p2
+        M2 += plat[l] ** 2 / D["pi"][l] * comb(n, 2) * inv_e2
+    return M1, M2
 
 
 # =============================================================================== structure-aware pieces
@@ -387,7 +488,10 @@ def _loss_law(laws, sc):
 
 
 def conditional_targets(n, sc=BASE):
-    """Exact P(target | latent state) for all three targets (structure-aware; the per-latent DP)."""
+    """Exact P(target | latent state) for all three targets (structure-aware; the per-latent DP).
+
+    Used as CMC's design and by the verification helpers; never by BB.
+    """
     C = latent_conditionals(n, sc)
     T = 40.0 * n
     g = {t: np.zeros(NLAT) for t in TARGETS}
@@ -413,6 +517,10 @@ def gl_design(n, target, sc=BASE, latent="categorical", delta=0.05):
     bound (GL's mean-shift objective). latent='categorical' samples l from (1 - delta) q* + delta / 10;
     latent='poisson' fits an independent Poisson(lam1) x Bernoulli(piS) tilt of (K, S) by matching q*'s
     moments (the form that scales to many factors).
+    Disclosure: when theta = infinity (all_exhausted; at_least_2_exhausted at n = 2), F(l) = log P(target | l)
+    exactly, so q* is the zero-variance latent law and its normaliser sum_l p(l) exp(F(l)) is the exact answer.
+    The design is then the DP, and a query is a latent draw plus an exact conditional probability. Both
+    latent forms obtain q* by enumerating the 10 latent states.
     """
     P = primitives(n, sc)
     lp = latent_logp(P)
@@ -546,7 +654,12 @@ def gl_exact_moments(D):
 
 # =============================================================================== (d) conditional Monte Carlo
 def cmc_design(n, target, sc=BASE):
-    """Sample the latent (K, S) from its law; return P(target | K, S) computed exactly (structure-aware)."""
+    """Sample the latent (K, S) from its law; return P(target | K, S) computed exactly (structure-aware).
+
+    The design evaluates P(target | l) for all 10 latent states (conditional_targets), which is the DP itself:
+    the exact answer is the dot product p @ g. A query here is one latent draw plus a lookup, not a term
+    outcome. The estimator is shown only to measure how much variance the latent factor alone carries.
+    """
     P = primitives(n, sc)
     return {"method": "CMC", "target": target, "n": n, "P": P, "lp": latent_logp(P),
             "g": conditional_targets(n, sc)[1][target]}

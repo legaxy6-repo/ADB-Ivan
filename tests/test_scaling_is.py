@@ -1,7 +1,7 @@
 """Checks for jointloss/scaling_is.py (classical comparators for the n-country scaling study).
 
 These tests use only this repository, not the official package, so they run with or without QJLB_ROOT.
-Run:  python -m pytest tests/test_scaling_is.py -q      (about 15 s)
+Run:  python -m pytest tests/test_scaling_is.py -q      (about 3 s)
 """
 import itertools
 import math
@@ -51,6 +51,16 @@ def test_bb_first_moment_by_own_count_enumeration(n):
     assert M2 >= M1 ** 2
 
 
+@pytest.mark.parametrize("n", [2, 3, 8, 20])
+def test_bb_pair_balance_heuristic_exact_moments(n):
+    """'At least 2': the balance-heuristic weights C(n,2)/e_2(rho) have E_q[f w] = a (multiset enumeration)."""
+    D = SI.bb_design(n, "at_least_2_exhausted")
+    M1, M2 = SI.bb_exact_moments(D)
+    a = targets(n)["at_least_2_exhausted"]
+    assert M1 == pytest.approx(a, rel=1e-12)
+    assert 0.3 < M2 / a ** 2 - 1 < 1.0                      # relative variance 0.43-0.68 for n = 2..20
+
+
 def test_log_esp_matches_brute_force():
     rng = np.random.default_rng(SEED)
     rho = rng.random((5, 6)) * 3
@@ -68,7 +78,8 @@ def test_estimators_are_unbiased_and_match_exact_variance(method, target):
     n, N = 3, 200_000
     D = SI.DESIGNS[method](n, target, SI.BASE)
     a = targets(n)[target]
-    r = SI.run_estimator(D, N, np.random.default_rng([SEED, n, SI.TARGETS.index(target), len(method)]))
+    salt = ["BB", "GL", "GLP", "CMC"].index(method)                    # one independent stream per method
+    r = SI.run_estimator(D, N, np.random.default_rng([SEED, n, SI.TARGETS.index(target), salt]))
     assert r["finite"]
     mom = SI.exact_moments(D)
     relvar = mom[1] / a ** 2 - 1 if mom is not None else r["sample_var"] / a ** 2
@@ -87,12 +98,23 @@ def test_nominal_simulator_reproduces_exact_targets():
         assert abs(f.mean() - a) < 4.5 * math.sqrt(a * (1 - a) / len(f))
 
 
-def test_methods_are_labelled():
+def test_methods_are_labelled_with_their_information_and_query_unit():
     for key, m in SI.METHODS.items():
-        assert m["use"] and m["info"] and m["name"]
-    assert SI.METHODS["BB"]["info"] == "black-box"
+        assert m["use"] and m["info"] and m["name"] and m["level"] and m["unit"]
+    assert SI.METHODS["BB"]["info"] == "black-box" and "not structure-agnostic" in SI.METHODS["BB"]["level"]
     for key in ("GL", "GLP", "CMC", "DP"):
         assert SI.METHODS[key]["info"] == "structure-aware"
+    assert "not a term outcome" in SI.METHODS["CMC"]["unit"]
+    assert "oracle-assisted" in SI.METHODS["IQAE"]["use"]
+
+
+@pytest.mark.parametrize("n", [2, 5, 20])
+def test_gl_design_for_all_exhausted_is_the_dp(n):
+    """Disclosed in METHODS: with theta = infinity the GL latent normaliser equals the exact answer."""
+    D = SI.gl_design(n, "all_exhausted")
+    assert np.all(np.isinf(D["theta"]))
+    norm = float(np.exp(D["lp"] + D["F"]).sum())
+    assert norm == pytest.approx(targets(n)["all_exhausted"], rel=1e-8)
 
 
 def test_iqae_budget_accepts_both_confidence_levels():
