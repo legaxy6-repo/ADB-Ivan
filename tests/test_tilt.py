@@ -413,9 +413,12 @@ def test_sobol_is_estimate_uses_exactly_n_points_in_one_call(world, peril, monke
         calls.append((n, out.shape))
         return out
 
+    walked = []
+    real_walk = T._walk
     monkeypatch.setattr(qmc.Sobol, "random", spy)
+    monkeypatch.setattr(T, "_walk", lambda st: (walked.append(st.shape), real_walk(st))[1])      # the sampled paths that enter the estimate
     est = T.sobol_is_estimate(n, np.random.default_rng(3), w["p"], w["F"], peril["adb-base"]["q"], rows=[J])
-    assert calls == [(n, (n, 3))] and est.shape == (1,)
+    assert calls == [(n, (n, 3))] and walked == [(n, 3)] and est.shape == (1,)
 
 
 def test_sobol_state_order_option_is_a_permutation_that_keeps_the_estimator_unbiased(world, peril):
@@ -486,3 +489,24 @@ def test_benchmark_calibrate_rel_hits_the_budget_for_a_noise_free_call_model():
                           n_bisect=12, floor=3e-4)                            # needs rel = 2e-4 < floor: reported, not hidden
     assert low["budget_not_reached_at_grid_floor"] is True and low["rel"] >= 3e-4 * 0.99
     assert B.PROPOSALS[:3] == ("brief", "tilt", "peril") and B.PROPOSALS[3] == "loss2"   # appended last: earlier seeds unchanged
+
+
+def test_estimators_return_exactly_one_for_a_unit_payoff_when_the_proposal_is_the_target_law(world):
+    """q = p makes every weight 1 and the payoff 1, so any miscount of paths (n+1 in the denominator, a dropped point) shows at 1e-12."""
+    w = world["adb-base"]
+    ones = np.ones_like(w["F"])
+    for fn in (T.is_estimate, T.sobol_is_estimate):
+        est = fn(1000, np.random.default_rng(1), w["p"], ones, w["p"], rows=[0, J])
+        assert np.allclose(est, 1.0, atol=1e-12, rtol=0)
+
+
+def test_benchmark_derived_block_and_markdown_are_reproduced_from_the_stored_cells():
+    """The committed json holds raw cells plus a 'derived' block; the md is a pure function of the json (analysis/benchmark_tilt.py --render-only)."""
+    import json
+    path = REPO / "results" / "classical_extension" / "tilt_benchmark.json"
+    if not path.exists():
+        pytest.skip("results/classical_extension/tilt_benchmark.json is not present")
+    B = _benchmark_module()
+    res = json.load(open(path, encoding="utf-8"))
+    assert json.loads(json.dumps(B.derive(res))) == res["derived"]
+    assert path.with_suffix(".md").read_text(encoding="utf-8") == B.render_markdown(res)

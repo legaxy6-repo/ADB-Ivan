@@ -1175,8 +1175,9 @@ def render_markdown(res):
     md.append("## 11. Sensitivity to the IQAE settings the repo does not tune\n")
     md.append("The main rows use the repo's defaults (100 shots per round) and the two confidence levels of the owner's brief. Here alpha and the shots per round "
               "are changed, with rel recalibrated so that mean calls ~ M; 'ratio' = the strongest practical classical sampler of the scenario / IW-IQAE RMSE. "
-              "The two settings with alpha = 1e-6 (10 and 25 shots per round, all scenarios) were declared before the run; the larger-alpha cells (adb-base only) "
-              "have RMSEs dominated by single gross errors, so read their median column. Per-cell numbers carry no selection: the grid is small and every cell is shown.\n")
+              "The two settings with alpha = 1e-6 (10 and 25 shots per round, all scenarios) were declared before this run, but they were suggested by an "
+              "exploratory grid of the review round (other seeds), so they are not independent of earlier exploration; the larger-alpha cells (adb-base only) "
+              "have RMSEs dominated by single gross errors, so read their median column. Every cell that was run is shown (no selection among them), and the grid is small.\n")
     best = D["strongest_classical"]["adb-base"]["rel_rmse"]
     md.append(f"adb-base (strongest classical: {D['strongest_classical']['adb-base']['name']}, sampled RMSE {f4(best)} at M):\n")
     rows = []
