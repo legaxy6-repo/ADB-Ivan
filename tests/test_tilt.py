@@ -1,6 +1,6 @@
 """Checks for the exponential-tilt importance sampler (jointloss/tilt.py).
 
-Run from the repo root:   python -m pytest tests/test_tilt.py -q        (about 30 s)
+Run from the repo root:   python -m pytest tests/test_tilt.py -q        (about 15 s)
 
 These tests need only the in-repo exact model. They do NOT need the official package, so they run (and
 must pass) whether or not QJLB_ROOT is set; tests/test_official.py is the file that skips when it is
@@ -11,6 +11,7 @@ one explicit statistical test (fixed seed, tolerance in exact standard errors).
 """
 import csv
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -156,8 +157,8 @@ def test_exact_relvar_matches_a_direct_second_moment_and_obeys_the_bound(world, 
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_tilt_beats_the_brief_proposal_and_is_above_the_oracle_ceiling(world, name):
-    """Regression of a RESULT (not a theorem): ordering of exact variances in all five scenarios."""
+def test_tilt_beats_the_brief_proposal_and_sits_above_the_ce_reference(world, name):
+    """Regression of a RESULT (not a theorem): ordering of exact variances in all five scenarios (CE = KL-optimal reference)."""
     w = world[name]
     rv = lambda q: T.exact_relvar(w["sc"], q, J, w["p"], w["F"])
     brief, loss2 = rv(brief_proposal(w["sc"], w["p"])), rv(brief_proposal(w["sc"], w["p"], power=2))
@@ -208,8 +209,8 @@ def test_peril_tilt_closed_form_W_equals_the_enumerated_maximum_weight(world, pe
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_peril_tilt_improves_on_the_single_theta_tilt_and_sits_near_the_oracle_ceiling(world, peril, name):
-    """Regression of a RESULT: exact variances in all five scenarios (the ceiling is oracle-assisted)."""
+def test_peril_tilt_improves_on_the_single_theta_tilt_and_sits_near_the_ce_reference(world, peril, name):
+    """Regression of a RESULT: exact variances in all five scenarios (the CE proposal is an oracle-assisted reference, not a bound)."""
     w = world[name]
     rv = lambda q: T.exact_relvar(w["sc"], q, J, w["p"], w["F"])
     r_single, r_peril = rv(w["q"]), rv(peril[name]["q"])
@@ -281,7 +282,8 @@ def _official_reference(name):
     path = REPO / "results" / "official" / "validation" / f"{name}.csv"
     if not path.is_file():
         pytest.skip("results/official/validation/*.csv not present")
-    return {r["target"]: float(r["reference"]) for r in csv.DictReader(open(path))}
+    with open(path) as fh:
+        return {r["target"]: float(r["reference"]) for r in csv.DictReader(fh)}
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -295,3 +297,103 @@ def test_exact_targets_reproduce_the_official_exact_solver_references(name):
     mine = exact_targets(SCENARIOS[name])
     for j, k in enumerate(keys):
         assert mine[j] * usd[j] == pytest.approx(ref[k], rel=1e-12, abs=0)
+
+
+# ---------------------------------------------------------------- robustness, new estimators and oracle references (second round)
+def _dp_exact(sc, p, q, F, j):
+    """Independent exact relvar and W by a 100-state term-state DP (the weight is multiplicative over years, so no path enumeration)."""
+    from jointloss.model import CAPTAB
+    n = len(p)
+    k, ratio = p * p / q, p / q                        # per-year kernels: E_p[f^2 w] sums p(s) * (p(s)/q(s)) over the years
+    d = np.zeros(n); d[0] = 1.0                        # d[T] = sum over paths ending in T of P(x) w(x)
+    best = np.zeros(n); best[0] = 1.0                  # best[T] = max over paths ending in T of w(x)
+    for _ in range(3):
+        nd, nb = np.zeros(n), np.zeros(n)
+        for i in np.nonzero(d)[0]:
+            np.add.at(nd, CAPTAB[i], d[i] * k)
+            nb_i = best[i] * ratio
+            nb[CAPTAB[i]] = np.maximum(nb[CAPTAB[i]], nb_i)
+        d, best = nd, nb
+    f = F[j]
+    a = float(exact_targets(sc)[j])
+    scale = f.max()
+    return float((f ** 2 * d).sum() / a ** 2 - 1.0), float(np.max(np.where(f > 0, f / scale * best, 0.0)))
+
+
+@pytest.mark.parametrize("j", range(5))
+@pytest.mark.parametrize("kind", ["brief", "tilt", "peril"])
+def test_exact_is_stats_matches_an_independent_term_state_dp_for_every_target(world, peril, kind, j):
+    w = world["adb-base"]
+    q = {"brief": brief_proposal(w["sc"], w["p"]), "tilt": w["q"], "peril": peril["adb-base"]["q"]}[kind]
+    rv_dp, W_dp = _dp_exact(w["sc"], w["p"], q, w["F"], j)
+    st = T.exact_is_stats(w["sc"], q, j, w["p"], w["F"])
+    assert st["relvar"] == pytest.approx(rv_dp, rel=1e-9) and st["W"] == pytest.approx(W_dp, rel=1e-9)
+    e = encode(w["sc"], j, q, None, w["p"], w["F"])      # ideal (unsnapped) weights
+    assert e["W"] == pytest.approx(st["W"], rel=1e-9) and e["gain"] == pytest.approx(st["gain"], rel=1e-9)
+
+
+def test_classical_rel_rmse_and_negative_theta_handling():
+    assert T.classical_rel_rmse(100.0, 10_000) == pytest.approx(0.1, rel=1e-15)
+    sc = SCENARIOS["adb-base"]
+    p = annual_distribution(sc)
+    q, th = T.exp_tilt_proposal(sc, p, theta=-9.0)          # a negative theta must not overflow
+    assert th == -9.0 and np.all(np.isfinite(q)) and abs(q.sum() - 1) < 1e-12
+    with pytest.raises(ValueError):                         # the closed forms need theta >= 0
+        T.tilt_W_closed_form(sc, p, -0.01)
+    with pytest.raises(ValueError):
+        T.tilt_W_closed_form_peril(sc, p, (0.04, -0.01))
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_peril_solver_converges_across_horizons_and_fails_only_with_value_errors(world, name):
+    w = world[name]
+    lq, lr, Lq, Lr = T.peril_losses(w["sc"])
+    for years in (2, 2.5, 4, 6, 8, 12, 20):
+        q, _ = T.exp_tilt_peril_proposal(w["sc"], w["p"], years=years)
+        assert abs(q @ lq - Lq / years) < 1e-8 and abs(q @ lr - Lr / years) < 1e-8
+    for years in (1.001, 1.01):                           # target next to the boundary: converge or raise ValueError, never LinAlgError
+        try:
+            q, _ = T.exp_tilt_peril_proposal(w["sc"], w["p"], years=years)
+            assert abs(q @ lq - Lq / years) < 1e-6
+        except ValueError:
+            pass
+
+
+@pytest.mark.parametrize("name", ["adb-base", "adb-independent"])
+def test_oracle_min_variance_product_proposal_is_stationary_and_beats_every_other_product_proposal(world, peril, name):
+    w = world[name]
+    qm = T.oracle_min_variance_product_proposal(w["sc"], J, w["p"], w["F"])
+    assert abs(qm.sum() - 1) < 1e-12 and np.all(qm > 0)
+    # stationarity (independent computation): q = per-year-averaged marginal of the weights p f^2 w
+    f = w["Fp"][J]
+    G = (w["P"] * f ** 2 * np.exp(T.path_log_weights(w["p"], qm))).reshape(100, 100, 100)
+    m = (G.sum((1, 2)) + G.sum((0, 2)) + G.sum((0, 1))) / 3.0
+    assert np.abs(qm - m / m.sum()).max() < 1e-6            # L-BFGS stops when the objective is flat to 1e-15 (residual ~5e-8)
+    rv = lambda q: T.exact_relvar(w["sc"], q, J, w["p"], w["F"])
+    r_min = rv(qm)
+    others = [peril[name]["q"], w["q"], brief_proposal(w["sc"], w["p"]), T.oracle_ce_product_proposal(w["sc"], J, w["p"], w["F"])]
+    assert all(r_min <= rv(q) * (1 + 1e-9) for q in others)
+    assert r_min < 0.9 * rv(peril[name]["q"])               # a result: the KL-optimal / peril proposals leave 10-25% of the variance on the table
+
+
+def test_sobol_is_estimate_is_unbiased_cheap_and_better_than_iid_with_the_peril_tilt(world, peril):
+    w = world["adb-base"]
+    q, n, reps = peril["adb-base"]["q"], 4096, 300
+    st = T.exact_is_stats(w["sc"], q, J, w["p"], w["F"])
+    rng = np.random.default_rng(99)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")                      # no warning may escape (scipy's non-power-of-two warning is silenced inside)
+        est = np.array([T.sobol_is_estimate(n, rng, w["p"], w["F"], q, rows=[J])[0] for _ in range(reps)])
+        odd = T.sobol_is_estimate(5000, rng, w["p"], w["F"], q)
+    assert odd.shape == (5,) and np.all(np.isfinite(odd))
+    se = est.std(ddof=1) / np.sqrt(reps)
+    assert abs(est.mean() - st["a"]) < 4 * se                # unbiased
+    rmse = np.sqrt(np.mean((est / st["a"] - 1) ** 2))
+    assert rmse < 0.85 * T.classical_rel_rmse(st["relvar"], n)  # lower error than iid sampling with the same proposal and n
+
+
+def test_moment_solver_reports_a_singular_covariance_as_value_error():
+    X = np.ones((3, 2))                                      # constant features: the covariance is exactly zero, np.linalg.solve raises LinAlgError
+    with pytest.raises(ValueError) as info:                  # numpy's LinAlgError is itself a ValueError subclass: check the type
+        T._solve_moment_tilt(np.array([0.5, 0.3, 0.2]), X, np.array([2.0, 2.0]))
+    assert not isinstance(info.value, np.linalg.LinAlgError) and "singular covariance" in str(info.value)
