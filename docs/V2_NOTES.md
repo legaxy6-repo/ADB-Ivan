@@ -145,7 +145,8 @@ Environment as run: Python 3.13, NumPy 2.x, SciPy 1.x, Qiskit 2.6.2, CPU only, s
 3. **Scaling to n countries** (evaluation criterion 2): exploit conditional independence
    given shared events (the latent-factor structure of Egger et al. 2021), with tensor-train
    references for n ≥ 3 where exact enumeration is impractical.
-4. The official benchmark repository (World Bank event-loss-table cases) is not yet covered.
+4. The official benchmark package is now covered by a separate quantum-simulator entry; see
+   [OFFICIAL_BENCHMARK.md](OFFICIAL_BENCHMARK.md).
 
 ## AI-use disclosure
 

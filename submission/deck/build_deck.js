@@ -241,6 +241,29 @@ scaleItems.forEach(([h, d], i) => {
 if (!SCALING) T(s, "Numbers and the n-country model are in the technical proposal.", { x: 0.5, y: 4.75, w: 9.0, h: 0.3, fontSize: 12, italic: true, color: C.accent6, objectName: "scaling note" });
 s.addNotes("Evaluation criterion two. The model generalises exactly to n countries given one regional shock factor (matches Table 5 at n = 2 to 5e-14). The oracle grows linearly: 4n + 7 qubits and about 70 CX per country. The all-exhausted tail falls from 3.2e-5 to 3.2e-10 by n = 20, where Monte Carlo needs about 37,000 times more samples than QAE needs oracle calls. Honest boundary: for one factor, classical conditional calculation is also exact; quantum matters for many-factor or data-driven dependence.");
 
+// ---------------------------------------------------------------- 9b official benchmark
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
+s.addText("Official benchmark: every tolerance met", { placeholder: "title" });
+const ohdr = { bold: true, color: "FFFFFF", fill: { color: "1F3247" }, fontSize: 13 };
+const orows = [
+  [{ text: "Practice holdout case", options: ohdr }, { text: "Pass", options: Object.assign({}, ohdr, { align: "center" }) }, { text: "Worst error / tolerance", options: Object.assign({}, ohdr, { align: "right" }) }, { text: "Time vs exact", options: Object.assign({}, ohdr, { align: "right" }) }],
+  ["ADB bonds, 1-year term", "yes", "0.08", "1.6×"],
+  ["World Bank, 2 countries", "yes", "0.06", "4.5×"],
+  ["ADB bonds, 3-year term", "yes", "0.06", "1.5×"],
+  ["World Bank, 3 countries", "yes", "0.07", "4.3×"],
+  ["ADB bonds, 10-year term", "yes", "0.06", "1.5×"],
+  ["World Bank, 5 countries", "yes", "0.10", "3.7×"],
+].map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { fontSize: 13, color: j === 1 ? "C8611A" : "1A2230", bold: j === 1, align: j === 0 ? "left" : (j === 1 ? "center" : "right") } })));
+s.addTable(orows, { x: 0.5, y: 1.3, w: 5.4, colW: [2.2, 0.6, 1.5, 1.1], rowH: 0.4, border: { type: "solid", pt: 0.75, color: "D5DCE3" }, fill: { color: "FFFFFF" }, margin: [0, 0.08, 0, 0.08], valign: "middle", objectName: "official results table" });
+T(s, "Official evaluator, 10 repeats, protocol-eligible suite (qjlb holdout, seed 2026). Pass line: error / tolerance ≤ 1.", { x: 0.5, y: 4.2, w: 5.4, h: 0.55, fontSize: 11, color: C.accent6, objectName: "official caption" });
+bullets(s, [
+  "team_solver.py runs in the official evaluator as a quantum-simulator entry: 9-qubit (ADB) and 20-qubit (World Bank) circuits, with circuit hashes as evidence",
+  "All 7 public scenarios pass as well",
+  "Slower than the exact solver on a classical simulator (1.6× and 4.2×), as expected: no speed-up claimed",
+  "Found and fixed an IQAE failure mode (wrong-alias lock) by setting α = 10⁻⁶",
+], { x: 6.15, y: 1.3, w: 3.35, h: 3.6, fontSize: 14, objectName: "official bullets" });
+s.addNotes("We implemented the official request/response interface and ran the official evaluator ourselves on all seven public scenarios and on a protocol-eligible practice holdout suite covering 1-, 3- and 10-year terms and 2-, 3- and 5-country portfolios. Every accuracy tolerance is met. On a classical simulator the method cannot beat the exact solver on time, and we say so.");
+
 // ---------------------------------------------------------------- 10 phase 2
 pres.addSection({ title: "Plan and impact" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Plan and impact" });
@@ -249,7 +272,7 @@ const plan = [
   ["Weeks 1–2", "Unary-iteration QROM and ancilla-assisted reflection; full fault-tolerant estimate"],
   ["Weeks 3–4", "n-country generator and tensor-network references for n ≥ 5; GPU classical baselines"],
   ["Weeks 5–6", "Noisy simulation on QAI GPU credits; small-k hardware demo with error mitigation"],
-  ["Weeks 7–8", "Official benchmark incl. World Bank loss tables; final report, docs and demo"],
+  ["Weeks 7–8", "Compressed loaders for World Bank loss tables in the official entry; final report, docs and demo"],
 ];
 s.addShape(pres.shapes.LINE, { x: 0.8, y: 1.9, w: 8.4, h: 0, line: { color: C.accent3, width: 1.5 }, objectName: "timeline axis" });
 plan.forEach(([w, d], i) => {
@@ -258,7 +281,7 @@ plan.forEach(([w, d], i) => {
   T(s, w, { x, y: 2.35, w: 2.1, h: 0.4, fontSize: 18, bold: true, color: C.text2, objectName: "milestone weeks " + i });
   T(s, d, { x, y: 2.8, w: 2.1, h: 2.1, fontSize: 15, color: C.text1, objectName: "milestone text " + i });
 });
-s.addNotes("Each milestone closes a gap we list in the proposal: lookup cost, reflection cost, scaling evidence, hardware evidence and coverage of the official benchmark.");
+s.addNotes("Each milestone closes a gap we list in the proposal: lookup cost, reflection cost, scaling evidence, hardware evidence, and the size of the event-loss-table loader in our official entry.");
 
 // ---------------------------------------------------------------- 11 impact
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Plan and impact" });

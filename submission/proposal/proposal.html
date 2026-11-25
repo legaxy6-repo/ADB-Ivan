@@ -73,6 +73,7 @@
 <div class="abstract">
   <p><b>Summary.</b> The probability that disaster losses co-move across borders decides whether pooling risk reduces cost and whether parametric triggers pay when real losses occur. For ADB's Kyrgyz Republic and Tajikistan Disaster Relief Bond benchmark, the hardest quantity is the rare joint tail: both bonds exhausted within the three-year term, with probability 3.2&nbsp;×&nbsp;10<sup>−5</sup>. Plain Monte Carlo and quasi-Monte Carlo return mostly zeros at practical budgets.</p>
   <p>We combine <b>Iterative Quantum Amplitude Estimation (IQAE)</b> with an <b>importance-weighted amplitude encoding</b> that is <b>exactly unbiased</b> by construction, and we build the corresponding state-preparation oracles <b>gate by gate in Qiskit</b>, verified against the exact model on all 10<sup>6</sup> three-year paths. At equal query budget, ideal importance-weighted IQAE estimates the rare joint tail with 1.3–1.8% relative RMSE in all five benchmark scenarios, against 7–15% for the best classical baseline. That is 4–9× more accurate per query. We also report where strong classical methods still win (expected loss), and what fault-tolerant hardware the quantum method would need.</p>
+  <p>We also entered the <b>official benchmark package</b> (<code>qjlb</code>) with a quantum-simulator solver that implements its request/response interface for both tracks: ADB bonds with 1-, 3- and 10-year terms, and World Bank event-loss tables with 2, 3 and 5 countries. Under the <b>official evaluator</b>, it meets every accuracy tolerance on all 7 public scenarios and on all 6 cases of a protocol-eligible practice holdout suite (Section 2.9).</p>
 </div>
 
 <!-- ======================================================================= -->
@@ -82,10 +83,10 @@
 <p>Catastrophe bonds and parametric insurance move disaster losses from governments to capital markets before a disaster happens. Their pricing and reliability rest on catastrophe models that estimate how often extreme events occur, how severe they are, and where they hit. Two problems persist. Only a couple of decades of high-quality disaster data exist, and the dependence between perils across countries is poorly constrained by history. The joint tail, meaning how extreme events co-move across borders, determines whether pooling risk across countries reduces cost and whether parametric triggers pay out when real losses occur [ADB brief]. It cannot be estimated from history alone, so it must be computed from a model. At a fixed computational budget, the accuracy of that computation is the bottleneck.</p>
 
 <h3>1.2 The benchmark</h3>
-<p>The challenge benchmark models two US$80m bonds (Kyrgyz Republic, Tajikistan) over a three-year term. Each is split into a US$70m earthquake sub-limit, paying in quarter steps, and a US$10m precipitation sub-limit, paying at most once per term. Earthquake payouts follow a compound-Poisson process with shared events between the countries (shared rate <i>c</i>&nbsp;=&nbsp;0.0029667 per year in the base case). Precipitation triggers are Poisson with a common component. An annual state (<i>a</i>,&nbsp;<i>b</i>,&nbsp;<i>r</i><sub>1</sub>,&nbsp;<i>r</i><sub>2</sub>) takes 100 values. Three independent years are added and capped at (4,&nbsp;4,&nbsp;1,&nbsp;1), giving five focus targets under five scenarios. Our exact reference implementation (<code>jointloss/model.py</code>) reproduces every intermediate value of the brief: the Table 2 rates, <i>c</i>, the 92.62% and 89.40% no-payout probabilities, and the precipitation split. It also reproduces all 25 values of the brief's Table 6.</p>
+<p>The challenge benchmark models two US$80m bonds (Kyrgyz Republic, Tajikistan) over a three-year term. Each is split into a US$70m earthquake sub-limit, paying in quarter steps, and a US$10m precipitation sub-limit, paying at most once per term. Earthquake payouts follow a compound-Poisson process with shared events between the countries (shared rate <i>c</i>&nbsp;=&nbsp;0.0029667 per year in the base case). Precipitation triggers are Poisson with a common component. An annual state (<i>a</i>,&nbsp;<i>b</i>,&nbsp;<i>r</i><sub>1</sub>,&nbsp;<i>r</i><sub>2</sub>) takes 100 values. Three independent years are added and capped at (4,&nbsp;4,&nbsp;1,&nbsp;1), giving five focus targets under five scenarios. Our exact reference implementation (<code>jointloss/model.py</code>) reproduces every intermediate value of the brief: the Table 2 rates, <i>c</i>, the 92.62% and 89.40% no-payout probabilities, and the precipitation split. It also reproduces all 25 values of the brief's Table 7.</p>
 
 <div class="tblwrap">
-<div class="caption"><b>Table 1.</b> Focus targets, base scenario (<span class="mono">adb-base</span>), exact values from our reference model (identical to the brief's Table 6).</div>
+<div class="caption"><b>Table 1.</b> Focus targets, base scenario (<span class="mono">adb-base</span>), exact values from our reference model (identical to the brief's Table 7).</div>
 <table>
 <thead><tr><th>Target</th><th>Definition</th><th class="num">Exact value</th><th>Character</th></tr></thead>
 <tbody>
@@ -102,13 +103,14 @@
 
 <h3>1.4 Our approach</h3>
 <div class="keybox">
-<div class="label">Approach in five parts</div>
+<div class="label">Approach in six parts</div>
 <ol>
 <li><b>Exact reference and fair baselines.</b> The brief's four sampling baselines (Monte Carlo, scrambled Sobol, stratified, importance sampling), plus two <i>stronger</i> classical baselines we added so the quantum method is not compared only against the easiest: importance sampling with a loss<sup>2</sup> tilt, and stratified importance sampling with pilot-based Neyman allocation.</li>
 <li><b>Iterative QAE</b> (Grinko et al. 2021) instead of fixed-schedule maximum-likelihood AE. It removes an aliasing plateau and provides confidence intervals.</li>
 <li><b>Importance-weighted amplitude encoding (IW-QAE).</b> Load a proposal distribution and rotate by the path weight, so the rare-tail amplitude is boosted. We <b>snap the proposal to a fixed-point grid</b> so that every weight is exactly representable and the estimator is <b>unbiased</b>.</li>
 <li><b>Gate-level, verified oracles.</b> Both oracles are built in Qiskit 2.6.2, verified exhaustively against the model, and costed: qubits, CX count, depth, routing overhead, T-count and surface-code distance.</li>
 <li><b>Scaling argument.</b> Shared events make countries conditionally independent, so loader cost grows linearly with portfolio size while the joint-tail amplitude shrinks. That is the regime where the 1/√<i>a</i> versus 1/<i>a</i> cost difference matters (Section 2.8).</li>
+<li><b>Official benchmark entry.</b> A solver for the official evaluation interface, using iterative QAE on simulated 9-qubit (ADB) and 20-qubit (World Bank) circuits, with execution evidence. It passes the official evaluator on every public scenario and on a full practice holdout suite (Section 2.9).</li>
 </ol>
 </div>
 
@@ -218,6 +220,29 @@
 <p><b>An honest boundary.</b> For one regional factor, an exact classical conditional calculation is also polynomial. We use it as the ground truth that makes benchmarking at large <i>n</i> possible; it is not a quantum result. The quantum oracle exploits the same structure, so its cost grows linearly in <i>n</i> and in the number of latent-factor qubits. With many factors, heterogeneous pairwise links or data-driven copulas, exact classical calculation becomes exponential in the number of coupled factors and sampling is the remaining option. That is where QAE's 1/√<i>a</i> versus Monte Carlo's 1/<i>a</i> matters, because joint-tail amplitudes shrink with portfolio size. Importance weighting adds a further 2.6–4× on the rare tail at <i>n</i>&nbsp;=&nbsp;2. Extending its weight bound to <i>n</i> countries, and tensor-network exact references for moderate-treewidth dependence, are Phase 2 work. One oracle circuit (<i>k</i>&nbsp;=&nbsp;0) fits a near-term fidelity budget up to <i>n</i>&nbsp;≈&nbsp;8, but Grover iterations do not, so the advantage remains a fault-tolerant proposition.</p>
 </section>
 
+<h3>2.9 Official benchmark evaluation</h3>
+<p><b>Entry.</b> The official package scores submitted code with its own evaluator, which runs each team command in a fresh process with a 60-second deadline. It checks accuracy as the RMSE over 10 repeats against max(relative&nbsp;×&nbsp;value, absolute floor) for every target, then compares run time with the fastest passing classical method, including its exact solver. Our <code>team_solver.py</code> implements that interface as a <code>quantum_simulator</code> entry and never sees reference values. For each target it builds an oracle that loads the scenario's outcome distribution and rotates an objective qubit by the scaled payoff.</p>
+<ul>
+<li><b>ADB track: 9 qubits.</b> The oracle loads the bonds' term law, which is the official capped earthquake process run for the full term (caps commute with sums), with the precipitation rates scaled by the term.</li>
+<li><b>World Bank track: 20 qubits.</b> The oracle loads the 421,968 catalogue rows, weighted by annual rate.</li>
+</ul>
+<p>The ADB circuits are simulated gate by gate with Qiskit's state vector. The World Bank circuits apply their gates' exact actions to a NumPy state vector. Iterative QAE then draws shots from the simulated Grover statistics and stops when its interval is tight enough for the published tolerances. Each submission carries the SHA-256 of every circuit (Qiskit QPY), the qubit count, shots, and oracle calls. Sixteen automated tests tie the entry to the official model: the term law equals the official term distribution for terms of 1 to 10 years, and the simulated amplitudes reproduce the official exact values to 10<sup>−12</sup>.</p>
+<p><b>A failure mode we found and fixed.</b> With the textbook IQAE confidence α&nbsp;=&nbsp;0.05, two public cases failed. In about 1% of runs an early interval excludes the true angle, and IQAE locks onto a wrong alias with a tight, wrong interval. Over 10 repeats × 5 targets, one such run fails a case. Over 1,500 runs per target, α&nbsp;=&nbsp;10<sup>−5</sup> produced no such failures, at about the same query cost. The entry uses α&nbsp;=&nbsp;10<sup>−6</sup>, so its reported intervals are conservative.</p>
+<div class="tblwrap">
+<div class="caption"><b>Table 6.</b> Official evaluator (<code>qjlb evaluate</code>, 10 repeats, 60&nbsp;s deadline) on a practice holdout suite generated by <code>qjlb holdout --seed 2026</code> with the default design. The run is protocol-eligible: 10 repeats and full workload coverage. Normalised RMSE is RMSE divided by tolerance, worst target; 1.0 is the pass line. The time ratio compares team median run time with the fastest passing classical method, which was the official exact solver in every case.</div>
+<table>
+<thead><tr><th>Case</th><th>Workload</th><th>Accuracy</th><th class="num">Worst normalised RMSE</th><th class="num">Team median s</th><th class="num">Exact solver s</th><th class="num">Time ratio</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ADB bonds, 1-year term</td><td>pass</td><td class="num">0.077</td><td class="num">1.22</td><td class="num">0.74</td><td class="num">1.6×</td></tr>
+<tr><td>2</td><td>World Bank, 2 countries</td><td>pass</td><td class="num">0.061</td><td class="num">5.19</td><td class="num">1.15</td><td class="num">4.5×</td></tr>
+<tr><td>3</td><td>ADB bonds, 3-year term</td><td>pass</td><td class="num">0.055</td><td class="num">1.17</td><td class="num">0.77</td><td class="num">1.5×</td></tr>
+<tr><td>4</td><td>World Bank, 3 countries</td><td>pass</td><td class="num">0.072</td><td class="num">5.26</td><td class="num">1.22</td><td class="num">4.3×</td></tr>
+<tr><td>5</td><td>ADB bonds, 10-year term</td><td>pass</td><td class="num">0.062</td><td class="num">1.12</td><td class="num">0.72</td><td class="num">1.5×</td></tr>
+<tr><td>6</td><td>World Bank, 5 countries</td><td>pass</td><td class="num">0.098</td><td class="num">4.79</td><td class="num">1.30</td><td class="num">3.7×</td></tr>
+</tbody></table>
+</div>
+<p><b>Results.</b> All 7 public scenarios pass the same evaluator, with worst normalised RMSE 0.06–0.10. All 7 submission files are accepted by <code>qjlb validate</code>. On the practice suite, the geometric time ratio is <b>1.6× on the ADB track and 4.2× on the World Bank track</b>. A classical simulation of our circuits must do at least the work of the exact sum, plus circuit construction and hashing, so a ratio above 1 is expected and is not a quantum-performance claim. What the entry establishes is that the quantum method meets every official accuracy tolerance on every workload type, with complete, reviewable execution evidence. Full outputs are in <code>results/official/</code>.</p>
+
 <!-- ======================================================================= -->
 <h2>3. Resource Estimation</h2>
 
@@ -233,7 +258,7 @@
 
 <h3>3.3 Gate counts</h3>
 <div class="tblwrap">
-<div class="caption"><b>Table 6.</b> Logical resources per oracle, transpiled with Qiskit 2.6.2 (optimisation level 1) to {CX, RZ, SX, X}, all-to-all connectivity unless stated.</div>
+<div class="caption"><b>Table 7.</b> Logical resources per oracle, transpiled with Qiskit 2.6.2 (optimisation level 1) to {CX, RZ, SX, X}, all-to-all connectivity unless stated.</div>
 <table>
 <thead><tr><th>Circuit</th><th class="num">Logical qubits</th><th class="num">CX</th><th class="num">1-qubit gates</th><th class="num">Depth</th><th class="num">CX depth</th></tr></thead>
 <tbody>
@@ -248,7 +273,7 @@
 
 <h3>3.4 Run-level totals at about 2% relative error on the rare tail</h3>
 <div class="tblwrap">
-<div class="caption"><b>Table 7.</b> End-to-end resources to estimate Pr(both exhausted) to about 2% relative RMSE (from the emulated IQAE runs, 100 shots per round). T-counts use Ross–Selinger rotation synthesis with a total synthesis error of 10<sup>−2</sup>. Surface-code distance assumes physical error 10<sup>−3</sup>; magic-state factories are excluded.</div>
+<div class="caption"><b>Table 8.</b> End-to-end resources to estimate Pr(both exhausted) to about 2% relative RMSE (from the emulated IQAE runs, 100 shots per round). T-counts use Ross–Selinger rotation synthesis with a total synthesis error of 10<sup>−2</sup>. Surface-code distance assumes physical error 10<sup>−3</sup>; magic-state factories are excluded.</div>
 <table>
 <thead><tr><th>Quantity</th><th class="num">Plain IQAE</th><th class="num">IW-IQAE (loss<sup>2</sup> proposal)</th></tr></thead>
 <tbody>
@@ -272,30 +297,35 @@
 
 <h3>3.7 Classical compute used and Phase 2 plan</h3>
 <p>All Phase 1 results ran on a single CPU core: the classical baselines and IQAE emulation take a few minutes (<code>run_benchmarks_v2.py</code>), and circuit construction, verification and costing take about one minute (<code>resources/build_circuits.py</code>). Environment: Python 3.13, NumPy, SciPy, Qiskit 2.6.2, fixed seed 2026. In Phase 2 the QAI Ventures GPU credits will be used for GPU statevector and tensor-network simulation of reduced-but-nontrivial instances (30–40 qubits), noisy simulation of small-<i>k</i> circuits, and large-<i>n</i> classical references.</p>
+<p>The official-benchmark runs (Section 2.9) take about 25 minutes on one CPU: 13 cases × 6 methods × 10 fresh-process runs, reproduced by <code>run_official.py</code>.</p>
+
+<h3>3.8 Resources of the official-benchmark entry</h3>
+<p><b>ADB track.</b> The term-law oracle <i>A</i> needs <b>9 logical qubits and 314 CX</b> (depth about 1,500) for any term length, and its Grover operator <i>Q</i> needs 854 CX (Qiskit 2.6.2, {CX,&nbsp;RZ,&nbsp;SX,&nbsp;X}, all-to-all). A single <i>A</i> circuit fits the near-term budget of Section 3.5, but Grover iterations do not.</p>
+<p><b>World Bank track.</b> The oracle needs 20 qubits, and its row loader is a generic 19-qubit state preparation plus a 2<sup>19</sup>-angle uniformly-controlled rotation: about 10<sup>6</sup> CX, linear in the number of catalogue rows (Shende et al. 2006; Plesch and Brukner 2011). Compressing this loader is a Phase 2 item (Table 9).</p>
 
 <!-- ======================================================================= -->
 <h2>4. Work Plan</h2>
 <p>Phase 2 runs from 30 November 2026 to 22 January 2027, with final pitches on 25 January 2027. The plan moves from the verified two-country oracle to larger portfolios and realistic data, keeping a classical reference beside every quantum result.</p>
 <div class="tblwrap">
-<div class="caption"><b>Table 8.</b> Phase 2 milestones.</div>
+<div class="caption"><b>Table 9.</b> Phase 2 milestones.</div>
 <table>
 <thead><tr><th style="width:15%">Weeks</th><th style="width:38%">Work</th><th>Output and success criterion</th></tr></thead>
 <tbody>
 <tr><td>1–2<br><span class="muted">30 Nov – 13 Dec</span></td><td>Build unary-iteration QROM lookups and an ancilla-assisted reflection; re-cost both oracles with Qualtran or Azure Resource Estimator (including factories).</td><td>Verified circuits; measured T-count per <i>Q</i> within 20% of the projection; full physical-qubit and runtime estimate.</td></tr>
-<tr><td>2–3</td><td>IW encoding for expectation targets (payoff inside the final rotation); per-target choice of proposal; IQAE at α&nbsp;=&nbsp;0.01.</td><td>Gains and unbiasedness verified on all five targets and five scenarios.</td></tr>
+<tr><td>2–3</td><td>IW encoding for expectation targets (payoff inside the final rotation); per-target choice of proposal; IQAE at α&nbsp;=&nbsp;10<sup>−6</sup> (Section 2.9).</td><td>Gains and unbiasedness verified on all five targets and five scenarios.</td></tr>
 <tr><td>3–5<br><span class="muted">GPU</span></td><td>Scaling: <i>n</i>-country factor loader (<i>n</i>&nbsp;=&nbsp;3…10), conditional-DP exact references, tensor-train references for multi-factor dependence; GPU statevector runs of reduced instances.</td><td>Qubit and gate counts versus <i>n</i>; accuracy-per-query curves at <i>n</i>&nbsp;≥&nbsp;5; crossover map against the best classical method.</td></tr>
-<tr><td>5–6</td><td>Second worked example: World Bank Central Asia event-loss tables (seismic, flood); data-driven loaders.</td><td>Reference values reproduced; quantum and classical estimates on the event-loss-table cases.</td></tr>
+<tr><td>5–6</td><td>Event-loss tables (already passing the official evaluator, Section 2.9): replace the O(<i>N</i>) row loader with compressed, data-driven loaders (QROM over distinct payoff values; factor structure across countries); bring IW encoding into the official entry.</td><td>Fewer qubits and gates for the World Bank oracle, with every official tolerance still met on public and practice holdout suites.</td></tr>
 <tr><td>6–7</td><td>Noisy simulation and a small-<i>k</i> hardware demonstration (trapped-ion access if available) with the mitigation stack of Section 3.5.</td><td>Mitigated estimates with error bars on a reduced instance; documented noise budget.</td></tr>
 <tr><td>7–8<br><span class="muted">to 22 Jan</span></td><td>Packaging: documented library and API, reproducibility scripts, final report, business case, demo.</td><td>Final report, codebase documentation and demo, per the brief.</td></tr>
 </tbody></table>
 </div>
 
 <div class="tblwrap">
-<div class="caption"><b>Table 9.</b> Mapping to the brief's Phase 2 deliverables.</div>
+<div class="caption"><b>Table 10.</b> Mapping to the brief's Phase 2 deliverables.</div>
 <table>
 <thead><tr><th>Brief deliverable</th><th>How we meet it</th></tr></thead>
 <tbody>
-<tr><td>Working prototype</td><td>Library that takes model or event-loss-table inputs and returns all targets with confidence intervals, via classical, quantum-inspired and (emulated or hardware) quantum engines.</td></tr>
+<tr><td>Working prototype</td><td>Already runs in the official evaluator for both tracks (Section 2.9). It will be extended to a library that takes model or event-loss-table inputs and returns all targets with confidence intervals, via classical, quantum-inspired and quantum (simulated or hardware) engines.</td></tr>
 <tr><td>Technical documentation</td><td>Method, encoding proofs (unbiasedness, gain √(1/<i>W</i>)), verification logs, benchmark protocol, resource estimates.</td></tr>
 <tr><td>Classical bottleneck analysis</td><td>Accuracy at fixed budget on the rare joint tail versus portfolio size, against six classical baselines including stratified IS and tensor networks.</td></tr>
 <tr><td>Business case</td><td>Section 5, refined with feedback from ADB and pool practitioners.</td></tr>
@@ -303,7 +333,7 @@
 </div>
 
 <div class="tblwrap">
-<div class="caption"><b>Table 10.</b> Risks and mitigations.</div>
+<div class="caption"><b>Table 11.</b> Risks and mitigations.</div>
 <table>
 <thead><tr><th style="width:32%">Risk</th><th>Mitigation</th></tr></thead>
 <tbody>
@@ -311,7 +341,7 @@
 <tr><td>Weight bound <i>W</i> loosens for larger portfolios or new proposals</td><td>Compute <i>W</i> by max-product dynamic programming over the factor structure; choose proposals by their effect on <i>W</i>, not on classical variance (Section 2.5).</td></tr>
 <tr><td>No hardware access, or noise too high for any useful <i>k</i></td><td>Present calibrated noisy simulation and resource estimates; the claim remains fault-tolerant, as stated in Section 3.5.</td></tr>
 <tr><td>Stronger classical methods close the gap</td><td>Keep them in the benchmark (we added two); report crossover honestly; the library ships the classical engine regardless.</td></tr>
-<tr><td>Event-loss-table data larger than expected</td><td>Aggregate to the payout grid first; tensor-train compression; GPU credits.</td></tr>
+<tr><td>Private evaluation suite differs from our practice suite</td><td>The solver covers every workload the official generator can produce (1–10-year terms, any contract, 2–5 countries), and tolerance-aware stopping sets precision per target; verified on public and practice holdout suites.</td></tr>
 </tbody></table>
 </div>
 
@@ -360,6 +390,9 @@
 <li>Owen, A. B. Scrambled net variance for integrals of smooth functions. <i>Annals of Statistics</i> 25(4), 1997.</li>
 <li>Embrechts, P., Klüppelberg, C., Mikosch, T. <i>Modelling Extremal Events for Insurance and Finance</i>. Springer, 1997.</li>
 <li>Joe, H. <i>Dependence Modeling with Copulas</i>. CRC Press, 2014.</li>
+<li>Asian Development Bank / QAI Ventures. ADB joint-loss baseline: official benchmark package (<code>qjlb</code> v0.5.0, evaluation protocol evaluation-v1), 2026. Code Apache-2.0; World Bank data CC BY 4.0.</li>
+<li>Shende, V. V., Bullock, S. S., Markov, I. L. Synthesis of quantum-logic circuits. <i>IEEE Transactions on Computer-Aided Design</i> 25(6), 2006.</li>
+<li>Plesch, M., Brukner, Č. Quantum-state preparation with universal gate decompositions. <i>Physical Review A</i> 83, 032302, 2011.</li>
 <li>Orús, R. A practical introduction to tensor networks. <i>Annals of Physics</i> 349, 117, 2014.</li>
 </ol>
 
