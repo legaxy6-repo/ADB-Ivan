@@ -424,31 +424,35 @@ def _bb_pairs_moment(P, n, k, s):
     return float(np.sum(prob[ok] / e2[ok])), float(prob[ok].sum())
 
 
-def bb_exact_moments(D):
-    """Exact first and second moments of the BB estimator (verification only; structure-aware).
+def bb_latent_moments(D):
+    """Per-latent exact first and second moments of BB and the per-query probability of a contributing visit.
 
     all_exhausted: product over countries. loss_exceed_T: nominal inner draws, so E[f^2 | l] = P(T | l).
-    at_least_2_exhausted: M2 = sum_l p(l)^2 / pi(l) * C(n, 2) * E_p[1{#ex >= 2} / e_2(rho) | l], by enumerating
-    multisets of per-country (rho) atoms within each of the two country types.
+    at_least_2_exhausted: M2(l) = p(l)^2 / pi(l) * C(n, 2) * E_p[1{#ex >= 2} / e_2(rho) | l], by enumerating
+    multisets of per-country (rho) atoms within each of the two country types. Verification only.
     """
     P, n, t = D["P"], D["n"], D["target"]
-    plat = np.exp(D["lp"])
-    if t == "all_exhausted":
-        M1 = M2 = 0.0
-        for l, (k, s) in enumerate(LATENT):
-            mom = np.array([_bb_country_moments(P, i, k, s) for i in range(n)])
-            M1 += plat[l] * np.prod(mom[:, 0])
-            M2 += plat[l] ** 2 / D["pi"][l] * np.prod(mom[:, 1])
-        return M1, M2
+    plat, pi = np.exp(D["lp"]), D["pi"]
+    M1, M2 = np.zeros(NLAT), np.zeros(NLAT)
     if t == "loss_exceed_T":
         g = conditional_targets(n, P["sc"])[1][t]
-        return float(plat @ g), float(np.sum(plat ** 2 / D["pi"] * g))
-    M1 = M2 = 0.0
+        return plat * g, plat ** 2 / pi * g, pi * g
     for l, (k, s) in enumerate(LATENT):
-        inv_e2, p2 = _bb_pairs_moment(P, n, k, s)
-        M1 += plat[l] * p2
-        M2 += plat[l] ** 2 / D["pi"][l] * comb(n, 2) * inv_e2
-    return M1, M2
+        if t == "all_exhausted":
+            mom = np.array([_bb_country_moments(P, i, k, s) for i in range(n)])
+            M1[l] = plat[l] * np.prod(mom[:, 0])
+            M2[l] = plat[l] ** 2 / pi[l] * np.prod(mom[:, 1])
+        else:
+            inv_e2, p2 = _bb_pairs_moment(P, n, k, s)
+            M1[l] = plat[l] * p2
+            M2[l] = plat[l] ** 2 / pi[l] * comb(n, 2) * inv_e2
+    return M1, M2, pi.copy()                       # with m >= 1 every query in component l contributes
+
+
+def bb_exact_moments(D):
+    """Exact first and second moments of the BB estimator (verification only; structure-aware)."""
+    M1, M2, _ = bb_latent_moments(D)
+    return float(M1.sum()), float(M2.sum())
 
 
 # =============================================================================== structure-aware pieces
@@ -611,17 +615,15 @@ def gl_sample(D, N, rng):
     return f.astype(float), logw
 
 
-def _gl_conditional_second(D, l):
-    """E_q[f * (conditional likelihood ratio)^2 | l] (verification only)."""
+def _gl_conditional(D, l, g_l):
+    """(E_q[f LR^2 | l], P_q(f = 1 | l)) under the conditional twist (verification only)."""
     th = D["theta"][l]
-    n, t = D["n"], D["target"]
-    g = conditional_targets(n, D["P"]["sc"])[1][t][l] if th == 0 else None
     if np.isinf(th):
-        return float(np.exp(2 * D["lpex"][l].sum()))
+        return float(np.exp(2 * D["lpex"][l].sum())), 1.0
     if th == 0:
-        return g
+        return float(g_l), float(g_l)
     Q = D["Q"][l]
-    if t == "loss_exceed_T":
+    if D["target"] == "loss_exceed_T":
         port, unit = _loss_law(Q, D["P"]["sc"])
         v = np.arange(len(port)) * unit
         f = v > D["x"] + 1e-9
@@ -629,27 +631,39 @@ def _gl_conditional_second(D, l):
         port = _poisson_binomial(Q[:, EX])
         v = np.arange(len(port)).astype(float)
         f = v >= D["x"]
-    return float(np.sum(port[f] * np.exp(2 * D["psi"][l].sum() - 2 * th * v[f])))
+    return float(np.sum(port[f] * np.exp(2 * D["psi"][l].sum() - 2 * th * v[f]))), float(port[f].sum())
+
+
+def gl_latent_moments(D):
+    """Per-latent first and second moments of GL / GLP, and per-query probability of a contributing visit."""
+    n, t = D["n"], D["target"]
+    plat = np.exp(D["lp"])
+    g = conditional_targets(n, D["P"]["sc"])[1][t]
+    cond = np.array([_gl_conditional(D, l, g[l]) for l in range(NLAT)])
+    c2, hit = cond[:, 0], cond[:, 1]
+    M1 = plat * g
+    if D["latent"] == "categorical":
+        return M1, plat ** 2 / D["qlat"] * c2, D["qlat"] * hit
+    P = D["P"]
+    lam0, lam1, piS, pS = P["lam0"], D["lam1"], D["piS"], P["pS"]
+    AK, qK = np.zeros(CAP + 1), np.zeros(CAP + 1)                      # sum over K in each capped state
+    for K in range(0, 80):
+        lpk = K * math.log(lam0) - lam0 - math.lgamma(K + 1)
+        lqk = K * math.log(lam1) - lam1 - math.lgamma(K + 1)
+        AK[min(K, CAP)] += math.exp(2 * lpk - lqk)
+        qK[min(K, CAP)] += math.exp(lqk)
+    M2, vis = np.zeros(NLAT), np.zeros(NLAT)
+    for l, (k, s) in enumerate(LATENT):
+        ps, qs = (pS, piS) if s else (1 - pS, 1 - piS)
+        M2[l] = AK[k] * ps ** 2 / qs * c2[l]
+        vis[l] = qK[k] * qs * hit[l]
+    return M1, M2, vis
 
 
 def gl_exact_moments(D):
     """Exact first and second moments of the GL / GLP estimator (verification only)."""
-    n, t = D["n"], D["target"]
-    plat = np.exp(D["lp"])
-    g = conditional_targets(n, D["P"]["sc"])[1][t]
-    c2 = np.array([_gl_conditional_second(D, l) for l in range(NLAT)])
-    M1 = float(plat @ g)
-    if D["latent"] == "categorical":
-        return M1, float(np.sum(plat ** 2 / D["qlat"] * c2))
-    P = D["P"]
-    lam0, lam1, piS, pS = P["lam0"], D["lam1"], D["piS"], P["pS"]
-    M2 = 0.0
-    for K in range(0, 80):
-        lpk = K * math.log(lam0) - lam0 - math.lgamma(K + 1)
-        lqk = K * math.log(lam1) - lam1 - math.lgamma(K + 1)
-        for s, ps, qs in ((0, 1 - pS, 1 - piS), (1, pS, piS)):
-            M2 += math.exp(2 * lpk - lqk) * ps ** 2 / qs * c2[2 * min(K, CAP) + s]
-    return M1, M2
+    M1, M2, _ = gl_latent_moments(D)
+    return float(M1.sum()), float(M2.sum())
 
 
 # =============================================================================== (d) conditional Monte Carlo
@@ -672,9 +686,14 @@ def cmc_sample(D, N, rng):
     return D["g"][2 * np.minimum(K, CAP) + S], None
 
 
-def cmc_exact_moments(D):
+def cmc_latent_moments(D):
     plat = np.exp(D["lp"])
-    return float(plat @ D["g"]), float(plat @ D["g"] ** 2)
+    return plat * D["g"], plat * D["g"] ** 2, plat * (D["g"] > 0)
+
+
+def cmc_exact_moments(D):
+    M1, M2, _ = cmc_latent_moments(D)
+    return float(M1.sum()), float(M2.sum())
 
 
 # =============================================================================== dispatch and diagnostics
@@ -685,14 +704,30 @@ DESIGNS = {"BB": lambda n, t, sc: bb_design(n, t, sc),
 SAMPLERS = {"BB": bb_sample, "GL": gl_sample, "GLP": gl_sample, "CMC": cmc_sample}
 
 
-def exact_moments(D):
-    """(M1, M2) of one sample's contribution, or None (verification only; structure-aware)."""
+def latent_moments(D):
+    """Per-latent (M1, M2, visit probability) of one query's contribution (verification / diagnostics only)."""
     m = D["method"]
     if m == "BB":
-        return bb_exact_moments(D)
+        return bb_latent_moments(D)
     if m in ("GL", "GLP"):
-        return gl_exact_moments(D)
-    return cmc_exact_moments(D)
+        return gl_latent_moments(D)
+    return cmc_latent_moments(D)
+
+
+def exact_moments(D):
+    """(M1, M2) of one query's contribution (verification only; structure-aware)."""
+    M1, M2, _ = latent_moments(D)
+    return float(M1.sum()), float(M2.sum())
+
+
+def unresolved_share(lm, total_queries, min_visits=10.0):
+    """U: share of the exact second moment carried by latent states that the whole experiment (total_queries
+    queries) is expected to visit, with a contribution, fewer than min_visits times. U >= 0.2 means replications
+    cannot resolve the variance: their empirical budget is not a valid estimate (diagnostics only)."""
+    _, M2, vis = lm
+    low = total_queries * vis < min_visits
+    tot = float(M2.sum())
+    return float(M2[low].sum()) / tot if tot > 0 else 0.0
 
 
 def run_estimator(D, N, rng):
@@ -723,21 +758,30 @@ def run_estimator(D, N, rng):
             "sample_var": float(y.var(ddof=1)) if N > 1 else float("nan"), "seconds": dt}
 
 
-def error_summary(est, a, rel=0.1):
+def error_summary(est, a):
+    """Relative errors of R replications: RMSE, bias with its standard error and z, median, p95, worst, and
+    Tmax = max_r e_r^2 / sum_r e_r^2 (share of the squared error from one replication; about 0.1 is the 99.9%
+    quantile for 200 Gaussian errors, so Tmax > 0.2 signals a heavy tail the replications cannot resolve)."""
     e = (np.asarray(est, dtype=float) - a) / a
-    ae = np.abs(e)
-    return {"rel_rmse": float(np.sqrt(np.mean(e ** 2))), "rel_bias": float(np.mean(e)),
+    ae, R = np.abs(e), len(e)
+    se = float(np.std(e, ddof=1) / math.sqrt(R)) if R > 1 else float("nan")
+    e2 = e ** 2
+    return {"rel_rmse": float(np.sqrt(np.mean(e2))), "rel_bias": float(np.mean(e)), "rel_bias_se": se,
+            "z_bias": float(np.mean(e) / se) if se > 0 else float("nan"),
             "median_abs_rel_err": float(np.median(ae)), "p95_abs_rel_err": float(np.quantile(ae, 0.95)),
-            "worst_abs_rel_err": float(ae.max()), "reps": int(len(e))}
+            "worst_abs_rel_err": float(ae.max()), "tmax": float(e2.max() / e2.sum()) if e2.sum() > 0 else 0.0,
+            "reps": int(R)}
 
 
-def implied_budget(est, a, N, rel=0.1, n_boot=2000, rng=None, ci=0.95):
-    """N (rmse / rel)^2 from replications at budget N, with a percentile bootstrap interval over replications."""
+def implied_budget(est, a, N, rng, rel=0.1, n_boot=2000, ci=0.95):
+    """N (rmse / rel)^2 from replications at budget N, with a percentile bootstrap interval over replications.
+
+    Valid only where the replications resolve the variance (see unresolved_share and error_summary's tmax);
+    the exact-variance budget relvar / rel^2 is the primary number wherever exact moments exist.
+    """
     est = np.asarray(est, dtype=float)
     e2 = ((est - a) / a) ** 2
     point = N * float(np.mean(e2)) / rel ** 2
-    if rng is None:
-        rng = np.random.default_rng(0)
     idx = rng.integers(0, len(e2), size=(n_boot, len(e2)))
     boot = N * e2[idx].mean(axis=1) / rel ** 2
     lo, hi = np.quantile(boot, [(1 - ci) / 2, (1 + ci) / 2])
@@ -774,15 +818,17 @@ def iqae_runs(a, rng, alpha, reps, sweep=IQAE_SWEEP):
 
 
 def iqae_budget(est, calls, a, rel=0.1):
-    """The team's calibration (scaling.qae_calls): C = median over r of mean calls x realised relative RMSE."""
+    """The team's calibration (scaling.qae_calls): C = median over r of mean calls x realised relative RMSE.
+
+    A smoothed number: it assumes RMSE ~ 1/calls across the sweep and borrows from high-precision points, so it
+    is not a configuration IQAE can be run at (see iqae_interpolated and the tuned-then-confirmed protocol).
+    """
     rmse = np.sqrt(np.mean((est - a) ** 2, axis=1)) / a
     return float(np.median(calls.mean(axis=1) * rmse)) / rel
 
 
-def iqae_budget_bootstrap(est, calls, a, rel=0.1, n_boot=2000, rng=None, ci=0.95):
+def iqae_budget_bootstrap(est, calls, a, rng, rel=0.1, n_boot=2000, ci=0.95):
     """iqae_budget with a percentile bootstrap interval (runs resampled within each precision target)."""
-    if rng is None:
-        rng = np.random.default_rng(0)
     J, R = est.shape
     point = iqae_budget(est, calls, a, rel)
     boot = np.empty(n_boot)
@@ -791,3 +837,36 @@ def iqae_budget_bootstrap(est, calls, a, rel=0.1, n_boot=2000, rng=None, ci=0.95
         boot[b] = iqae_budget(np.take_along_axis(est, idx, 1), np.take_along_axis(calls, idx, 1), a, rel)
     lo, hi = np.quantile(boot, [(1 - ci) / 2, (1 + ci) / 2])
     return point, float(lo), float(hi)
+
+
+# IQAE fine grids for the tuned-then-confirmed protocol: geometric in the precision target r, chosen per alpha so
+# that the realised relative RMSE brackets 0.1 (at alpha = 1e-6 the intervals are conservative, so larger r).
+IQAE_GRID = {0.05: tuple(float(x) for x in np.geomspace(1.4, 0.06, 16)),
+             1e-6: tuple(float(x) for x in np.geomspace(2.4, 0.15, 16))}
+
+
+def iqae_grid_points(est, calls, a, grid):
+    """Per grid point: precision target r, mean calls and realised relative RMSE, sorted by mean calls."""
+    rmse = np.sqrt(np.mean((est - a) ** 2, axis=1)) / a
+    pts = sorted(zip(calls.mean(axis=1), rmse, grid))
+    return [{"r": float(r), "mean_calls": float(c), "rel_rmse": float(e)} for c, e, r in pts]
+
+
+def iqae_interpolated(pts, rel=0.1):
+    """Mean calls at realised relative RMSE = rel, by log-log interpolation between the first pair of grid points
+    (in order of calls) that brackets rel. Returns (calls, note)."""
+    if pts[0]["rel_rmse"] <= rel:
+        return pts[0]["mean_calls"], "at or below the cheapest grid point"
+    for p, q in zip(pts[:-1], pts[1:]):
+        if p["rel_rmse"] > rel >= q["rel_rmse"]:
+            t = math.log(p["rel_rmse"] / rel) / math.log(p["rel_rmse"] / q["rel_rmse"])
+            return math.exp(math.log(p["mean_calls"]) + t * math.log(q["mean_calls"] / p["mean_calls"])), "bracketed"
+    return float("nan"), "rel not reached on the grid"
+
+
+def iqae_cheapest(pts, rel=0.1):
+    """The cheapest grid configuration whose realised RMSE is at most rel on the calibration (tuning) runs."""
+    for p in pts:
+        if p["rel_rmse"] <= rel:
+            return p
+    return None

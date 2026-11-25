@@ -117,6 +117,38 @@ def test_gl_design_for_all_exhausted_is_the_dp(n):
     assert norm == pytest.approx(targets(n)["all_exhausted"], rel=1e-8)
 
 
+@pytest.mark.parametrize("method", ["BB", "GL", "GLP", "CMC"])
+@pytest.mark.parametrize("target", SI.TARGETS)
+def test_latent_decomposition_sums_to_the_exact_moments_and_u_is_a_share(method, target):
+    n = 5
+    D = SI.DESIGNS[method](n, target, SI.BASE)
+    M1, M2, vis = SI.latent_moments(D)
+    assert M1.sum() == pytest.approx(targets(n)[target], rel=1e-10)
+    assert np.all(M2 >= 0) and np.all((vis >= 0) & (vis <= 1 + 1e-12)) and vis.sum() <= 1 + 1e-12
+    u_small, u_big = SI.unresolved_share((M1, M2, vis), 1e3), SI.unresolved_share((M1, M2, vis), 1e15)
+    assert 0.0 <= u_big <= u_small <= 1.0 and u_big == 0.0
+
+
+def test_unresolved_share_flags_conditional_mc_on_the_rare_latent():
+    lm = SI.latent_moments(SI.cmc_design(20, "all_exhausted"))
+    assert SI.unresolved_share(lm, 200 * 10_000) > 0.9          # K >= 2 with shared rain: ~6e-7 per draw
+
+
+def test_iqae_interpolation_and_cheapest_configuration():
+    pts = [{"r": 1.0, "mean_calls": 100.0, "rel_rmse": 0.4}, {"r": 0.5, "mean_calls": 400.0, "rel_rmse": 0.2},
+           {"r": 0.25, "mean_calls": 1600.0, "rel_rmse": 0.05}]
+    v, note = SI.iqae_interpolated(pts, 0.1)
+    assert note == "bracketed" and v == pytest.approx(400.0 * 4 ** 0.5)      # log-log midpoint between 0.2 and 0.05
+    assert SI.iqae_cheapest(pts, 0.1)["r"] == 0.25
+    assert SI.iqae_cheapest(pts, 0.01) is None
+
+
+def test_error_summary_reports_bias_standard_error_and_tmax():
+    e = SI.error_summary(np.array([1.0, 1.1, 0.9, 1.0]), 1.0)
+    assert e["rel_bias"] == pytest.approx(0.0, abs=1e-15) and e["rel_bias_se"] > 0
+    assert e["tmax"] == pytest.approx(0.5)
+
+
 def test_iqae_budget_accepts_both_confidence_levels():
     a = targets(2)["all_exhausted"]
     for alpha in (0.05, 1e-6):
