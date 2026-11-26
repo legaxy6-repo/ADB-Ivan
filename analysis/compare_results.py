@@ -10,9 +10,10 @@ Every leaf of the two JSON trees is classified by the NAMES of the keys on its p
   timing       a key containing "seconds", "elapsed" or "wall", a key ending in "_ms" or containing "ms_per", and the
                whole subtrees "timing" and "classical_wall_clock". Wall-clock values differ between runs by nature;
                they are counted and never compared.
-  environment  keys named python, numpy, scipy, platform, cpu_count, workers, date, git, or containing "commit", and
-               "code_modified_since_commit". They describe the machine and the git state of a run. A difference is
-               PRINTED but does not fail the check (re-running at another commit or on another machine changes them).
+  environment  keys named python, numpy, scipy, platform, cpu_count, workers, date, git, machine, diagnostics,
+               cpu_load*, or containing "commit", and "code_modified_since_commit". They describe the machine, the
+               load and the git state of a run. A difference is PRINTED but does not fail the check (re-running at
+               another commit or on another machine changes them).
   result       everything else. Must be equal: integers, strings, booleans and null exactly, floats exactly (==, NaN
                equals NaN) unless --rtol is given, in which case math.isclose(rel_tol=rtol) is used and the largest
                relative difference is printed. A missing or extra key is a difference.
@@ -26,7 +27,7 @@ import sys
 from collections import Counter
 
 TIMING_KEY = re.compile(r"(seconds|elapsed|wall)|(_ms$)|(ms_per)|^(timing|classical_wall_clock)$", re.I)
-ENV_KEY = re.compile(r"^(python|numpy|scipy|platform|cpu_count|workers|date|git|code_modified_since_commit)$|commit", re.I)
+ENV_KEY = re.compile(r"^(python|numpy|scipy|platform|cpu_count|workers|date|git|machine|diagnostics|code_modified_since_commit|cpu_load\w*)$|commit", re.I)
 
 
 def classify(path):
