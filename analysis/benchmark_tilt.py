@@ -1043,8 +1043,8 @@ def render_markdown(res):
     md.append(table(["proposal"] + [f"n={n:,}" for n in qs["sizes"]] + ["slope"], rows))
     md.append("")
     md.append("Queries needed to reach a relative RMSE target (adb-base). i.i.d. = exact n = relvar / target^2; Sobol = log-log interpolation of the sweep "
-              "just above over a 4x-spaced grid of sizes (blank: target outside the swept range; the interpolation chord lies below the convex RMSE curve, so the "
-              "Sobol n is optimistic for the classical side by about 5-15%). IW-IQAE = the smallest mean number of calls among the swept cells whose measured RMSE is at or below "
+              "just above over a 4x-spaced grid of sizes (blank: target outside the swept range; against a direct Sobol run at exactly M the measured RMSE is 3.7-11.6% above the interpolation, i.e. 5.6-17.4% in n over the four proposals (each uncertain by about 8-10% in n; analysis/tilt_exact_extras.py, results/classical_extension/tilt_exact_extras.json), so the "
+              "Sobol n is probably optimistic for the classical side). IW-IQAE = the smallest mean number of calls among the swept cells whose measured RMSE is at or below "
               "the target (no interpolation, so a coarse upper bound; '<=' marks a first, coarsest swept cell, whose crossing may lie lower); 'not reached' = no "
               "swept cell got there (at alpha = 0.05 the RMSE is held up by rare gross errors, not by the typical error):\n")
     rv = sw["classical_relvar"]

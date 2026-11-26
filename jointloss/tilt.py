@@ -56,8 +56,10 @@ product proposal and 20-36% above the (oracle-assisted) variance-minimising prod
 Scrambled-Sobol importance sampling (extension). sobol_is_estimate keeps the proposal and the weights but
 draws the Y uniforms per path from one scrambled Sobol sequence (scipy.stats.qmc.Sobol: linear matrix scramble
 plus digital shift, not Owen's nested scrambling) instead of i.i.d. uniforms. It is unbiased up to the 2^-30
-lattice of the scrambled points (relative bias at most 3e-9 for the peril tilt and 3e-5 for the brief's proposal in
-the five ADB scenarios), uses the same number of paths, and under the peril tilt (where the event is no longer rare
+lattice of the scrambled points (largest relative bias 7.5e-9 for the peril tilt and 2.6e-5 for the brief's proposal on
+the both-exhausted target in the five ADB scenarios; analysis/tilt_exact_extras.py,
+results/classical_extension/tilt_exact_extras.json), uses the same number of paths, and under the peril tilt (where the
+event is no longer rare
 under q) lowers the error by 2-3x at the v2 budgets. The inverse CDF follows the repo's state order unless `order`
 is given.
 
@@ -255,13 +257,17 @@ def sobol_is_estimate(n, rng, p, F, q, rows=None, years=YEARS, order=None):
     Same proposal, weights and cost accounting as is_estimate (one query = one path), but the `years` uniforms of
     path i are the i-th point of ONE scrambled Sobol sequence (scipy.stats.qmc.Sobol: linear matrix scramble plus
     digital shift), mapped through the proposal's inverse CDF. Every scrambled point is marginally uniform on a
-    2^-30 lattice, so the estimator is unbiased up to a relative lattice bias below 3e-5 (3e-9 for the peril tilt);
+    2^-30 lattice, so the estimator is unbiased up to a relative lattice bias (largest value 2.6e-5 for the brief's
+    proposal and 7.5e-9 for the peril tilt, both-exhausted target, five ADB scenarios; analysis/tilt_exact_extras.py,
+    results/classical_extension/tilt_exact_extras.json);
     independent calls (the scramble is drawn from `rng`) give independent replications. scipy warns that n is not a
     power of two (balance properties of the net), which only affects the variance and is silenced here.
 
     `order` (optional permutation of the annual states) sets the order in which the inverse CDF visits the states;
-    the default is the repo's lexicographic state order. Any permutation leaves the estimator unbiased (up to the
-    same lattice bias) and changes only its variance.
+    the default is the repo's lexicographic state order. Any permutation leaves the estimator unbiased (up to a
+    lattice bias of the same size: over the four state orders its largest value on the both-exhausted target is 2.6e-5
+    for the brief's proposal and 8.6e-9 for the peril tilt; analysis/tilt_exact_extras.py,
+    results/classical_extension/tilt_exact_extras.json) and changes only its variance.
     The scramble is passed as seed=rng, the keyword accepted by every supported scipy (>= 1.13); scipy >= 1.15 prefers
     rng= and warns about seed= (silenced here), so switch to rng= when the minimum scipy version is raised.
     """
