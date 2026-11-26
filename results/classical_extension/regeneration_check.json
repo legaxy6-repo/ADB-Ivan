@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "Regeneration check: committed result files rebuilt from a clean worktree",
-  "head_commit": "ba1052cd224d893c23150f8f8129d9698959ae37",
+  "head_commit": "18b6f7e2055946a58aa9843c83b3f3e624cf58d5",
   "script": "analysis/regeneration_check.py"
  },
  "machine": {
@@ -10,7 +10,7 @@
   "scipy": "1.17.1",
   "platform": "Windows-10-10.0.26200-SP0",
   "cpu_count": 32,
-  "cpu_load_percent_before_first_step": 7.4,
+  "cpu_load_percent_before_first_step": 6.5,
   "max_load_percent_allowed": 20.0,
   "forced": false
  },
@@ -523,6 +523,56 @@
     "skipped": 1
    },
    "head_commit": "ba1052cd224d893c23150f8f8129d9698959ae37"
+  },
+  "tilt_full": {
+   "command": "python analysis/benchmark_tilt.py --workers 14",
+   "fast": false,
+   "exit_code": 0,
+   "runtime_seconds": 2036.1,
+   "cpu_load_percent_before": 7.3,
+   "outputs": {
+    "results/classical_extension/tilt_benchmark.json": {
+     "kind": "json",
+     "identical": true,
+     "result_leaves_compared": 16296,
+     "timing_leaves_ignored": 158,
+     "result_differences": 0,
+     "diagnostics": {
+      "environment_leaves": 8,
+      "result_difference_examples": [],
+      "environment_differences": [
+       "/meta/git/branch: 'feat/classical-benchmark-extension' -> 'HEAD'",
+       "/meta/git/commit: '711e6a8050d8bc61cb8525a460a322ecc7b461fd' -> '18b6f7e2055946a58aa9843c83b3f3e624cf58d5'"
+      ]
+     }
+    },
+    "results/classical_extension/tilt_benchmark.md": {
+     "kind": "text",
+     "identical": false,
+     "lines_committed": 652,
+     "lines_regenerated": 652,
+     "n_differing_lines": 6,
+     "diagnostics": {
+      "differing_line_numbers": [
+       7,
+       472,
+       473,
+       474,
+       475,
+       476
+      ],
+      "differing_line_examples": [
+       "7: '* Commit `711e6a8050` on `feat/classical-benchmark-extension`; python 3.11.9, numpy 2.4.6,' -> '* Commit `18b6f7e205` on `HEAD`; python 3.11.9, numpy 2.4.6, scipy 1.17.1.'",
+       "472: '| adb-base | 58,439 | 3.10 | 3.45 | 4.03 | 3.12 | 3.10 | 3.39 | 4.07 | 3.05 | 0.24 | 0.20 ' -> '| adb-base | 58,439 | 3.32 | 3.67 | 4.36 | 3.36 | 3.37 | 3.59 | 4.41 | 3.31 | 0.32 | 0.21 '",
+       "473: '| adb-independent | 222,714 | 13.22 | 15.21 | 18.05 | 13.62 | 11.06 | 12.46 | 16.18 | 10.6' -> '| adb-independent | 222,714 | 14.64 | 15.93 | 19.30 | 14.59 | 12.14 | 13.47 | 17.52 | 11.4'",
+       "474: '| adb-common-shock | 64,777 | 3.52 | 3.78 | 4.44 | 3.58 | 3.52 | 3.70 | 4.46 | 3.56 | 0.25' -> '| adb-common-shock | 64,777 | 3.80 | 4.09 | 4.77 | 3.84 | 3.85 | 4.07 | 4.83 | 3.82 | 0.29'",
+       "475: '| adb-rain-stress | 64,550 | 3.48 | 3.92 | 4.51 | 3.56 | 3.50 | 3.89 | 4.55 | 3.52 | 0.25 ' -> '| adb-rain-stress | 64,550 | 3.88 | 4.18 | 4.83 | 3.83 | 3.81 | 4.19 | 4.92 | 3.84 | 0.29 '",
+       "476: '| adb-rain-cover | 56,376 | 2.94 | 3.60 | 3.88 | 3.05 | 3.05 | 3.57 | 3.93 | 3.04 | 0.30 |' -> '| adb-rain-cover | 56,376 | 3.17 | 3.93 | 4.21 | 3.22 | 3.26 | 3.78 | 4.16 | 3.26 | 0.31 |'"
+      ]
+     }
+    }
+   },
+   "head_commit": "18b6f7e2055946a58aa9843c83b3f3e624cf58d5"
   }
  },
  "micro_timings": {
@@ -1041,11 +1091,6 @@
    }
   }
  },
- "skipped": {
-  "tilt_full": {
-   "reason": "slow step; add --include-slow",
-   "command": "python analysis/benchmark_tilt.py --workers 14"
-  }
- },
+ "skipped": {},
  "all_json_identical": true
 }
