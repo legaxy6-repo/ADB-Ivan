@@ -1,19 +1,19 @@
 # Classical comparators for the scaling study (Stage 2)
 
 Code: `jointloss/scaling_is.py` (estimators, exact-variance checks), `analysis/benchmark_scaling_is.py`
-(about 2 minutes with 8 processes) → `results/classical_extension/scaling_is.json`, `scaling_is.md`,
+(91 s with 8 processes on an idle machine) → `results/classical_extension/scaling_is.json`, `scaling_is.md`,
 `scaling_is_budget.png`. Reproduction of the existing study: `analysis/reproduce_scaling.py` →
 `results/classical_extension/reproduction.json`. Tests: `tests/test_scaling_is.py` (48 tests, about 2 s, no
 official package needed). Nothing in `docs/SCALING.md`, `jointloss/scaling.py`, `run_scaling.py` or
 `results/scaling.json` was changed. Benchmark numbers come from `results/classical_extension/scaling_is.json` (run at
 commit `f4a6d73`; its estimates are identical to the earlier run of `3f28c3d`). Section 1 numbers come from
 `reproduction.json`. The v2 numbers and the committed IQAE numbers are cited from `results/v2_results.json` and
-`results/scaling.json`. Figures attributed to "a reviewer" come from review-agent checks whose scripts are not
-committed.
+`results/scaling.json`. Figures that earlier came from review-agent checks are now computed by committed scripts (section 8,
+Provenance).
 
 ## Summary
 
-* **In this single-factor model the exact conditional DP answers every target in about 2 ms or less (n = 2 to
+* **In this single-factor model the exact conditional DP answers every target in about 3 ms or less (0.28 ms at n = 2, 2.5 ms at n = 20; n = 2 to
   20).** Sampling of any kind, classical or quantum, is not needed here. Everything below compares estimators on
   a problem whose answer is already known exactly, to see how they scale.
 * **Plain Monte Carlo is a weak baseline for a rare tail. The 37,000× MC/IQAE ratio in `docs/SCALING.md` is a
@@ -23,8 +23,8 @@ committed.
   | n | a | plain MC | IQAE α = 0.05 | IQAE α = 10⁻⁶ | IS on primitives (b) | exact DP |
   |---|---|---|---|---|---|---|
   | 2 | 3.2e-5 | 3.2e6 | 3.8e4 | 3.6e4 | 43 | 0.3 ms |
-  | 10 | 1.2e-8 | 8.6e9 | 1.7e6 | 1.9e6 | 604 | 1 ms |
-  | 20 | 3.2e-10 | 3.1e11 | 8.9e6 | 1.1e7 | 2,578 | 2 ms |
+  | 10 | 1.2e-8 | 8.6e9 | 1.7e6 | 1.9e6 | 604 | 1.2 ms |
+  | 20 | 3.2e-10 | 3.1e11 | 8.9e6 | 1.1e7 | 2,578 | 2.5 ms |
 
   The figures are queries: samples for the classical method, applications of the oracle A for IQAE (ideal
   noiseless emulation, oracle-assisted calibration, calls interpolated at 10% RMSE). The classical figure is an
@@ -42,16 +42,20 @@ committed.
   than IQAE** on the headline target (range over both α). The sampler in question, (b), works on the model's primitive variables and uses no
   conditional laws, but it is not structure-agnostic: it knows which variables are shared and how the cap works.
   The ratio is still 610–3,700× under the team's own calibration rule, which is favourable to IQAE.
-* **At n = 2 on adb-base, IS is about 7× more accurate than ideal IW-IQAE at the v2 equal budget.** The target
-  is P(both bonds exhausted), the proposal's headline. At 58,439 queries the primitive-variable sampler (b)
-  reaches 0.26% relative RMSE. Ideal IW-IQAE reaches 1.80%, as reported in `results/v2_results.json`. The other
-  four scenarios are outside this study.
+* **At n = 2 on adb-base, the primitive-variable sampler (b) reaches 0.26% relative RMSE at the v2 equal budget of
+  58,439 queries.** The target is P(both bonds exhausted), the proposal's headline. This is a scaling-study
+  measurement. It is not set against the v2 IW-IQAE figure (1.80%, `results/v2_results.json`): the two sides differ in
+  model access (sampler (b) simulates the model's primitive variables, the v2 IW-IQAE oracle loads an annual-level
+  proposal), and the v2 figure is a 200-run, α = 0.05 value that `docs/CLASSICAL_EXTENSION.md` (sections 5.2–5.4)
+  shows to be optimistic. The like-for-like comparison, with the same model access on both sides, is in that note
+  (section 5.3), and the reconciled wording for the submission is `docs/CLAIMS_REVIEW.md`. The other four scenarios
+  are outside this study.
 * **What the results do not say.**
   * Nothing about other dependence models. In the multi-factor regime the team argues for, the relevant classical
     baseline is importance sampling, not plain Monte Carlo, and a quantum advantage there still has to be shown
     against it.
   * Nothing beyond 10% relative RMSE. IQAE's cost grows like 1/ε and IS's like 1/ε², so ideal IQAE overtakes at
-    high enough precision: below 0.002–0.012% on "all exhausted", 0.01–0.26% on "at least 2", and 0.25–3.4% on
+    high enough precision: below 0.0024–0.012% on "all exhausted", 0.012–0.26% on "at least 2", and 0.25–3.4% on
     the loss target.
 
 ## 1. Reproduction (task 1)
@@ -67,9 +71,11 @@ committed.
 | Replica of `scaling.qae_calls` with α exposed, replayed at α = 0.05, seed 2026 | committed IQAE calls reproduced to 5e-16 |
 | Same rule at α = 10⁻⁶ (the official entry's level), seed 2026 | 1.03–1.36× the α = 0.05 calls (all n and targets in `budget_10pct`) |
 
-**Independent-validation note.** `scaling.setup` computes P(K ≥ 4) as `1 − Σ pK[:4]`, which carries a 3.3e-7
-relative cancellation error (K ≥ 4 has probability 2.6e-10). The effect on P(all 20 exhausted) is 4e-9
-relative, which is immaterial. `scaling_is.latent_logp` sums the Poisson tail directly.
+**Independent-validation note.** `scaling.setup` computes P(K ≥ 4) as `1 − Σ pK[:4]`, which carries a relative
+cancellation error of 3.3e-7 at n = 2 and 20, and 1.7e-7 to 3.3e-7 over the n of the study (K ≥ 4 has probability
+2.6e-10; the tail is checked in 60-digit decimal arithmetic). The effect on P(all 20 exhausted) is 4e-9 relative
+(4.05e-9, `exact_first_moment_rel_err` in `scaling_is.json`), which is immaterial. `scaling_is.latent_logp` sums the
+Poisson tail directly (`analysis/scaling_exact_facts.py`, `results/classical_extension/scaling_exact_facts.json`).
 
 ## 2. Methods
 
@@ -133,9 +139,12 @@ and shared rain s. The crude per-country probabilities come from primitives only
 
 The mechanism score ĥ(ℓ) is their product for "all exhausted" and a Poisson-binomial tail for "at least 2". For
 the loss target it is a normal approximation of Σ Lᵢ, whose crude per-country quake law adds at most one own
-event to the k shared steps. That law is a one-event truncation of P(aᵢ | K), within 0.004 of it in total variation. A
-reviewer found that dropping the own event for k ≥ 1 (shared steps only, as for the count targets, keeping one own
-event at k = 0) would change the sampler's exact relative variance by at most about 3% (3.1% at n = 3). The mixture weight is
+event to the k shared steps. That law is a one-event truncation of P(aᵢ | K), within 0.0033 of it in total variation
+(both country types, every k and n of the study; `analysis/scaling_exact_facts.py`,
+`results/classical_extension/scaling_exact_facts.json`).
+Dropping the own event for k ≥ 1 (shared steps only, as for the count targets, keeping one own event at k = 0) would
+change the sampler's exact relative variance by at most 3.1% (a reduction, at n = 3; all n = 2–20 were computed:
+`analysis/scaling_truncation_check.py`, `results/classical_extension/scaling_truncation_check.json`). The mixture weight is
 π(ℓ) = 0.95 p(ℓ) ĥ(ℓ)/Σ p ĥ + 0.005. For the loss target, whose inner draws are nominal, it is
 π(ℓ) = 0.1 p(ℓ) + 0.9 p(ℓ)√ĥ(ℓ)/Σ p√ĥ.
 
@@ -173,8 +182,9 @@ w = p(ℓ)/π(ℓ).
 
 For m ≥ 1 every sample hits the event. The variance that remains has two sources: mismatch between π and the
 true mechanism shares, and the spread of P_w(X ≥ need) across earlier draws. The latter is a per-country factor
-of 1.02–1.3 that compounds over n countries for "all exhausted": the exact relvar is 0.43 at n = 2 and 25.8 at
-n = 20.
+of 1.02–1.28 (exact, by enumeration) that compounds over n countries for "all exhausted": the exact relvar is
+0.43 at n = 2 and 25.8 at n = 20, an effective factor (1 + relvar)^(1/n) of 1.20 and 1.18 per country
+(`analysis/scaling_exact_facts.py`, `results/classical_extension/scaling_exact_facts.json`).
 
 **The two pitfalls of the earlier session do not arise.**
 * (a) No draw that cannot affect the event is tilted, so likelihood ratios never multiply over irrelevant draws.
@@ -205,7 +215,8 @@ q*(ℓ) ∝ p(ℓ) exp(F(ℓ)), where F = −θx + Σψᵢ is the log conditiona
 **Disclosure: where θ = ∞ the GL design is the DP.** This holds for "all exhausted" at every n, and for "at least
 2" at n = 2.
 * F(ℓ) = log P(target | ℓ) exactly, so q* is the zero-variance latent law. Its normalising constant
-  Σ p(ℓ) e^{F(ℓ)} *is the exact answer* (verified to 4e-9 at n = 20; tested).
+  Σ p(ℓ) e^{F(ℓ)} *is the exact answer* (verified to 4e-9 at n = 20, the Section 1 cancellation
+  effect, `exact_first_moment_rel_err` in `scaling_is.json`; tested).
 * Every sample returns a·q*(ℓ)/(0.95 q*(ℓ) + 0.005), so the 2.7–4 "samples" in the tables are set entirely by
   the defensive δ: relvar ≤ δ/(1 − δ). With δ = 0, every sample equals a.
 * Each query is one latent draw plus an exact conditional probability (the § unit), because the countries'
@@ -230,13 +241,14 @@ variance that the latent factor carries on its own.
 
 All variance from the countries is removed, but none from the latent. The relative variance is
 Σ p(ℓ) g(ℓ)²/a² − 1. For "all exhausted" that is 1.5 × 10³ at n = 2 and 1.75 × 10⁸ at n = 20. The reason is that the event
-lives on latent states of probability 6 × 10⁻⁷ (two shared events plus shared rain) and 2 × 10⁻⁹ (three).
+lives on latent states of probability 5.9 × 10⁻⁷ (two shared events plus shared rain) and 1.8 × 10⁻⁹ (three) at n = 20
+(`analysis/scaling_exact_facts.py`, `results/classical_extension/scaling_exact_facts.json`).
 
 ### 2.6 (e) Exact DP
 
 The DP is `scaling.targets(n)`, which computes all six targets, timed as the median of 30 runs on one core.
-In the committed run it takes 0.27 ms at n = 2 and 2.1 ms at n = 20; earlier, uncommitted runs on this shared machine
-gave up to 0.43 ms at n = 2. Per-n timings are in `scaling_is.md`.
+In the committed run (shared machine) it takes 0.27 ms at n = 2 and 2.1 ms at n = 20; on an idle machine
+(`results/classical_extension/regeneration_check.json`) 0.28 ms and 2.5 ms. Per-n timings are in `scaling_is.md`.
 
 ### 2.7 IQAE at two confidence levels — quantum, ideal emulation, structure-aware oracle
 
@@ -256,10 +268,20 @@ entry's level). Each cell gets three budget numbers for 10% relative RMSE:
 
 Three caveats apply to all three numbers:
 * **The calibration is oracle-assisted**, as in `scaling.qae_calls`. Shots come from the exact amplitude, and the
-  stopping half-width is r·a. A reviewer's uncommitted re-calibration with the repo's answer-free `iqae_adaptive`
-  found the budgets changed by only 0.94–1.11×.
+  stopping half-width is r·a. Re-calibrating with the repo's answer-free `iqae_adaptive` (stop at r × the interval's lower bound; it also
+  spreads α over more rounds) changes the team rule (i) by 0.85–1.20× (median 1.00) over the 60 cells, but the interpolated
+  budget (ii) by 0.74–1.94× (median 1.30; 1.10–1.94× at α = 10⁻⁶) and the tuned configuration (iii) by 0.68–2.37×
+  (median 1.14). In three cells at α = 0.05 the answer-free rule is already below 10% RMSE at the cheapest grid point,
+  so its (ii) there is an upper bound (`analysis/scaling_answer_free_check.py`,
+  `results/classical_extension/scaling_answer_free_check.json`). The interpolated budgets in the tables are therefore
+  optimistic for IQAE.
 * **Both α are RMSE-calibrated.** α changes only the stopping schedule. A budget at α = 10⁻⁶ carries no
-  1 − 10⁻⁶ guarantee of 10% accuracy; a reviewer measured that such a guarantee would cost about 4.8× more.
+  1 − 10⁻⁶ guarantee of 10% accuracy; in ideal emulation at n = 2, "all exhausted", with the same oracle-assisted
+  stopping as the calibration (half-width r·a), such a guarantee (IQAE precision target r = 0.10) costs 1.9 × 10⁵
+  calls. That is about 4.9× the calls of the RMSE-calibrated point (r = 0.63 from a 28-point grid: 3.8 × 10⁴ calls,
+  RMSE 9.9%). Over twelve cells (n = 2, 5, 10, 20; three targets) it costs about 5–6× the interpolated budget. At the
+  RMSE-calibrated point about 30% of the runs have an error above 10%, against none of 40,000 at the guarantee point
+  (`analysis/scaling_guarantee_cost.py`, `results/classical_extension/scaling_guarantee_cost.json`).
 * **The oracle exists for one target only.** A is built and verified only for P(all n exhausted)
   (`scaling.build_term_oracle`). The IQAE numbers for the other two targets assume an oracle with a counter or an
   adder in its payoff, which has not been built.
@@ -301,8 +323,12 @@ disclosed and marked.
   * pooled/exact relvar within [1/1.5, 1.5], checked in both directions;
   * at most 5% of replications without a contributing sample.
 
-  A reviewer found that the percentile bootstrap fails exactly where these checks fire. Its coverage drops to
-  0–13% for conditional MC on "all exhausted" at larger n.
+  For conditional MC the percentile bootstrap fails where these checks fire. On "all exhausted" (200 replications,
+  5,000 simulated experiments per cell) its 95% interval covers the exact budget in 54.5% of experiments at n = 3
+  (U = 0.29) and in 0.02–11.5% at n ≥ 4 at N = 1,000, and in 72.3% (n = 3), 68.2–69.2% (n = 4–10) and 0.4–11.5% (n ≥ 12) at
+  N = 10,000. Where no check fires it still misses the exact budget in 6.9% of experiments (all three targets)
+  instead of the nominal 5% (`analysis/scaling_bootstrap_coverage.py`,
+  `results/classical_extension/scaling_bootstrap_coverage.json`).
 * **Classical confirmation.** A run of 200 replications at the exact 10% budget (minimum 2 queries) gives the
   error distribution. U is reported at that budget, and runs with U ≥ 0.2 are marked non-diagnostic.
 * **IQAE.** Three numbers as in Section 2.7. Calibration and confirmation use separate streams.
@@ -310,7 +336,8 @@ disclosed and marked.
   worst error.
 * **Seeds.** `SeedSequence(20261125, spawn_key=(domain, fixed ids...))`. Separate domains cover classical
   evaluation, classical confirmation, IQAE team rule, IQAE calibration (tuning), IQAE confirmation (evaluation),
-  bootstrap, timing and the n = 2 v2-budget runs. Every cell's keys are in the JSON. No classical tuning stream exists, because no
+  bootstrap, timing and the n = 2 v2-budget runs. The keys of every classical and IQAE sampling, tuning and confirmation stream are in the JSON; the two IQAE bootstrap
+  streams (domain 6, ids 11, 12, 21, 22) and the timing stream (domain 7) are defined in `analysis/benchmark_scaling_is.py`. No classical tuning stream exists, because no
   classical design is tuned on samples.
 
 ## 4. Results
@@ -348,7 +375,7 @@ are in `scaling_is.json`.
 IQAE (interpolated) needs 840–4,100× the queries of the primitive-variable sampler (b) (range over both α). The
 team's smoothed rule, which favours IQAE, gives 610–3,700×. Plain MC needs 83–35,000× the IQAE calls (α = 0.05),
 so the earlier MC/IQAE ratio (team rule, committed: 123–36,787×) is broadly reproduced. With the oracle's
-information the classical answer is simply exact: the DP takes about 2 ms or less, and GL's design is that DP.
+information the classical answer is simply exact: the DP takes about 3 ms or less, and GL's design is that DP.
 
 **P(at least 2 bonds exhausted)**
 
@@ -394,13 +421,15 @@ this holds at 10% relative RMSE. Ideal IQAE would overtake GL below 0.25–3.4% 
 | GL (c), this work ‡: exact by design, value set by δ | 0.06% | 0.04% / 0.11% / 0.18% |
 | CMC (d), this work § | 13.9% (exact 15.8%) | 10.3% / 25% / 49% |
 
-Only BB is a sampling comparison in this table. The IW-IQAE oracle at n = 2 is the annual-level oracle of
+Only BB is a sampling comparison in this table. The two cited rows are the published v2 values (200 runs, α = 0.05) for
+reference; they are not a like-for-like comparison with BB (see the first bullet of the Summary). The IW-IQAE oracle at n = 2 is the annual-level oracle of
 `resources/`. A term-level oracle with an importance-weighted proposal, the quantum counterpart of BB, was not
 evaluated.
 
 On P(L > 80m) at n = 2 (the v2 exceedance target), GL (c)'s exact relative variance 5.24 gives 3.1% relative RMSE
-at the v2 budget of 5,544 queries. That figure is exact-variance, not replicated at that budget. IW-IQAE reaches
-1.71% (cited), so it keeps a 1.8× lead there.
+at the v2 budget of 5,544 queries. That figure is exact-variance, not replicated at that budget. The v2 IW-IQAE value there (1.71%, 200 runs,
+α = 0.05, cited) is not a like-for-like comparison with GL (different model access; see the first bullet of the
+Summary), so no lead is claimed in either direction.
 
 **Error distributions, from fresh evaluation streams on both sides** (table for n = 2, 5, 10 and 20 in
 `scaling_is.md`; all runs in `scaling_is.json`):
@@ -415,10 +444,11 @@ at the v2 budget of 5,544 queries. That figure is exact-variance, not replicated
   * a consistent positive bias of +0.4% to +5.7%, from the midpoint of a wide amplitude interval, which is the
     estimator `jointloss.iqae.iqae` returns.
 
-**Wall-clock** (one CPU core; the machine was shared with another benchmark):
-* **Exact DP:** about 2 ms or less.
-* **At n = 20 on "all exhausted"**, design time included: about 7 ms for the black-box sampler, 1 ms for GL and
-  2 ms for GLP to reach 10%. Conditional MC would need about 2 minutes.
+**Wall-clock** (one CPU core, re-measured on an otherwise idle machine, `results/classical_extension/regeneration_check.json`;
+the times stored in `scaling_is.json` and `scaling_is.md` were measured while another benchmark was running):
+* **Exact DP:** 0.28 ms at n = 2, 1.2 ms at n = 10, 2.5 ms at n = 20.
+* **At n = 20 on "all exhausted"**, design time included: about 8 ms for the black-box sampler, 1.3 ms for GL and
+  1.9 ms for GLP to reach 10%. Conditional MC would need about 4 minutes.
 
 No runtime is reported for IQAE, because an emulation of measurement statistics says nothing about hardware time.
 
@@ -428,8 +458,14 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
   note in Section 1.
   * For the black-box sampler this comes from an own-count enumeration independent of `scaling.setup`'s
     convolutions.
-  * For "at least 2" it comes from an exact multiset enumeration of per-country atoms, which matches a reviewer's
-    independent exhaustive enumeration to six decimals.
+  * For "at least 2" it comes from an exact multiset enumeration of per-country atoms. A re-implementation of a
+    reviewer's independent enumeration (`analysis/scaling_enumeration_check.py`,
+    `results/classical_extension/scaling_enumeration_check.json`) was written from the raw model constants and the
+    completion proposal of Section 2.3. It reproduces the repository's exact first and second moments with a largest
+    relative difference of 3.8e-14, and the relative variance with a largest absolute difference of 6.3e-14. It
+    enumerates every latent state, forced pair and tuple of per-country atoms at n = 2, 3, 4, 5, 6 and 8, and
+    multisets of atoms at every n of the study. State by state it finds π(ℓ) E_q[f w | ℓ] = p(ℓ) P(target | ℓ)
+    to a relative 1.1e-15.
   * In the replications, all 180 importance-sampling cell-budgets (3 methods × 3 targets × 10 n × 2 budgets)
     have |z_bias| ≤ 3.0. Every weight was finite.
 * **Validation of the exact budgets.** At N = 10⁴, 109 of 120 cells are resolved (104 at N = 10³), and in all of
@@ -465,7 +501,8 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
   A jump-aware crude approximation would fix this. We did not retune, because the design was fixed before any
   exact diagnostic was seen.
 * **Failure 2: conditional MC on "all exhausted".** The event lives on latent states of probability 1.3 × 10⁻⁴
-  (one shared event plus shared rain, dominant for n ≤ 6), 6 × 10⁻⁷ (two) and 2 × 10⁻⁹ (three). 10⁴ draws from
+  (one shared event plus shared rain, dominant for n = 3–6), 5.9 × 10⁻⁷ (two) and 1.8 × 10⁻⁹ (three;
+  `analysis/scaling_exact_facts.py`, `results/classical_extension/scaling_exact_facts.json`). 10⁴ draws from
   the latent's own law visit these about once, almost never and never, so the exact budgets
   (8 × 10⁵ → 1.8 × 10¹⁰) are the only valid numbers. Rao-Blackwellisation alone does not cure a
   rare latent factor; latent IS (c, c′) does.
@@ -498,8 +535,10 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
    * Error distributions on both sides come from fresh evaluation streams, after selection on separate tuning
      streams for IQAE.
    * The IQAE calibration is oracle-assisted (shots from the exact amplitude; stopping at r·a), as in the
-     existing study. A reviewer's uncommitted re-calibration with answer-free stopping changed its budgets by
-     0.94–1.11×.
+     existing study. Re-calibrating with the repo's answer-free `iqae_adaptive` changes the team rule by 0.85–1.20× (median 1.00)
+     and the interpolated budgets by 0.74–1.94× (median 1.30) over the 60 cells, so the interpolated budgets are
+     optimistic for IQAE (Section 2.7; `analysis/scaling_answer_free_check.py`,
+     `results/classical_extension/scaling_answer_free_check.json`).
    * IQAE's calibration runs are not counted in its budgets.
    * Both α levels are RMSE-calibrated.
 4. **The oracle exists for one target only.** The quantum columns for "at least 2" and the loss target assume
@@ -521,9 +560,10 @@ No runtime is reported for IQAE, because an emulation of measurement statistics 
 8. **Precision.** Every comparison is at 10% relative RMSE. IS costs grow like 1/ε² and IQAE's like 1/ε. The
    crossover precision ε* = relvar / (0.1 × IQAE budget at 10%) is the precision below which ideal IQAE would need
    fewer queries than the best genuine sampler:
-   * 0.002–0.012% on "all exhausted";
-   * 0.01–0.26% on "at least 2";
-   * 0.25–3.4% on the loss target (3.4% at n = 2, 0.4–0.7% for n ≥ 5).
+   * 0.0024–0.012% on "all exhausted";
+   * 0.012–0.26% on "at least 2";
+   * 0.25–3.4% on the loss target (3.3–3.4% at n = 2, 0.25–0.66% for n ≥ 5, of which 0.36–0.66% at α = 0.05; `analysis/scaling_crossover.py`,
+   `results/classical_extension/scaling_crossover.json`).
 
    The headline reversal is therefore robust, and the loss-target comparison depends on the precision a user
    needs.
@@ -538,6 +578,16 @@ argues for:
 Whether QAE then beats importance sampling, rather than plain Monte Carlo, is open and has to be shown.
 
 ## 7. Implications for existing claims (proposed text; the files are not edited)
+
+> **Superseded by [`docs/CLAIMS_REVIEW.md`](CLAIMS_REVIEW.md).** This section is the Stage 2 proposal. The single
+> reconciled list is `docs/CLAIMS_REVIEW.md`; where the two differ, that file governs. One rule withdraws part of
+> this section: the n = 2 comparisons that set the primitive-variable sampler (b) or the latent-factor sampler (c)
+> against the v2 IW-IQAE figure (`results/v2_results.json`: 200 runs, α = 0.05) are not made, because the two sides
+> differ in model access and the v2 figure is optimistic (`docs/CLASSICAL_EXTENSION.md`, sections 5.2–5.4). Items 10, 11,
+> 12, 14, 17–20, 23–25 and the README and deck entries of "Other files" contain such comparisons (0.26% against
+> 1.80%, about 7×, 3.1% against 1.7%, a 1.8× lead); they are withdrawn, and `docs/CLAIMS_REVIEW.md` words the same
+> sentences with the Stage 1 path-level numbers. The scaling-study findings of this section (importance sampling needs
+> fewer queries than IQAE at 10% relative RMSE for n = 2 to 20, the exact DP, the crossover precisions) stand.
 
 Quotes are verbatim, rendered text, with source line numbers. Four conventions apply.
 
@@ -851,7 +901,7 @@ proposal PDF.
 ## 8. Limitations
 
 * **Scope.** One scenario (adb-base), with synthetic portfolios cloned from two countries and one regional
-  factor. Nothing is claimed for other dependence models (task 5).
+  factor. Nothing is claimed for other dependence models.
 * **IQAE.**
   * It is an ideal emulation, and its calibration is oracle-assisted (shots from the exact amplitude; stopping at
     r·a).
@@ -869,15 +919,23 @@ proposal PDF.
   intervals enter the tables and plot only for resolved cells; the validation table in `scaling_is.md` lists every
   cell, marked where unresolved.
 * **Precision.** All comparisons are at 10% relative RMSE (Section 6, item 8).
-* **Provenance.** Reviewer figures (answer-free stopping 0.94–1.11×, the 4.8× guarantee cost, bootstrap coverage
-  0–13%, the 3% truncation effect) come from review-agent checks whose scripts are not committed.
-* **Timing.** Wall-clock times are from one core of a machine that was running another benchmark at the same
-  time.
+* **Provenance.** Figures that earlier came from review-agent checks (the answer-free re-calibration, the guarantee
+  cost, the bootstrap coverage, the truncation effect, the exact-moment enumeration) are computed by committed
+  scripts (`analysis/scaling_answer_free_check.py`, `scaling_guarantee_cost.py`, `scaling_bootstrap_coverage.py`,
+  `scaling_truncation_check.py`, `scaling_enumeration_check.py`; results in `results/classical_extension/`). The
+  statement that the black-box sampler never calls `setup`, `targets`, `capped_compound_poisson`, `capped_add`,
+  `latent_conditionals` or `conditional_targets` rests on a reviewer's call trace that is not committed.
+* **Timing.** The wall-clock times in the text were re-measured on an otherwise idle machine, one core
+  (`results/classical_extension/regeneration_check.json`; CPU load 5-9% before every step, desktop background only).
+  The times stored in `scaling_is.json` and `scaling_is.md` come from the original run, while another benchmark was
+  running: measured under shared load.
 * **Not done.** The optional multi-factor experiment was not done in this stage.
 
 ## AI-use disclosure
 
 This work (code, experiments and this document) was done with Claude Code (Opus 5.5, Stage 2), directed by
-Tan Boon Xuan. Four independent review agents (unbiasedness by exhaustive enumeration, GL/CMC mathematics,
-statistical protocol, integrity) checked the code. Their findings are reflected above. The authors are
-responsible for review and verification.
+Tan Boon Xuan. Independent review agents (unbiasedness by exhaustive enumeration, GL/CMC mathematics,
+statistical protocol, integrity) checked the code. Their findings are reflected above. Stage 3 (Claude Code, Sonnet 5.5): the figures that came from review-agent scripts were rebuilt as
+committed scripts (section 8, Provenance), every number was traced to a committed source, the wall-clock figures were
+re-measured on an idle machine and the results regenerated from a clean worktree (`analysis/regeneration_check.py`,
+`docs/CLASSICAL_EXTENSION.md` section 11). The authors are responsible for review and verification.
