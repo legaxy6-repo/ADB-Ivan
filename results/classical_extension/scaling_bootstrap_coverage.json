@@ -1,0 +1,8425 @@
+{
+ "meta": {
+  "script": "analysis/scaling_bootstrap_coverage.py",
+  "quick": false,
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "root_seed": 20261125,
+  "domains": {
+   "replications": 11,
+   "bootstrap": 12,
+   "sampler": 13,
+   "sampler_bootstrap": 14
+  },
+  "target_ids": {
+   "all_exhausted": 1,
+   "at_least_2_exhausted": 2,
+   "loss_exceed_T": 3
+  },
+  "budget_ids": {
+   "1000": 1,
+   "10000": 2
+  },
+  "driver_stream_layout_used_by_the_replay": {
+   "root": 20261125,
+   "domain_classical": 1,
+   "domain_boot": 6,
+   "method_id_CMC": 4,
+   "n_boot": 2000,
+   "reps": 200
+  },
+  "ns": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12,
+   15,
+   20
+  ],
+  "budgets": [
+   1000,
+   10000
+  ],
+  "targets": [
+   "all_exhausted",
+   "at_least_2_exhausted",
+   "loss_exceed_T"
+  ],
+  "replications_per_experiment": 200,
+  "experiments_per_cell": 5000,
+  "shortcut_cells": [
+   [
+    "all_exhausted",
+    2,
+    1000,
+    1000
+   ],
+   [
+    "all_exhausted",
+    5,
+    1000,
+    1000
+   ],
+   [
+    "all_exhausted",
+    5,
+    10000,
+    500
+   ]
+  ],
+  "n_boot": 2000,
+  "ci": 0.95,
+  "rel": 0.1,
+  "checks": {
+   "U": "U >= 0.2 fires (U = share of the exact second moment in latent states visited fewer than 10 times over the R x N queries of the experiment)",
+   "Tmax": "Tmax > 0.2",
+   "z_bias": "|z_bias| > 3.5",
+   "pooled/exact": "pooled/exact relvar outside [1/1.5, 1.5]",
+   "zero-hit": "more than 5% of replications without a contributing sample"
+  },
+  "labels": {
+   "CMC": "practical, structure-aware; one query = one latent draw plus an exact conditional probability (its design is the DP); classical, no quantum emulation in this script",
+   "exact budget": "evaluation only: the estimand of the coverage, never used by an estimator"
+  },
+  "estimand": "exact_budget = (M2 / a^2 - 1) / rel^2 with M2 the exact second moment of one CMC query",
+  "elapsed_seconds_wall": 107.4
+ },
+ "results": {
+  "all_exhausted": {
+   "2": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 2,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 3.163304630917768e-05,
+     "exact_relvar": 1460.287425306835,
+     "exact_budget": 146028.7425306835,
+     "unresolved_share_U": 0.07888378780194603,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9112951505938386,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4312,
+      "of": 5000,
+      "rate": 0.8624,
+      "ci95": [
+       0.852540067361715,
+       0.8718346988704315
+      ]
+     },
+     "miss_interval_below_exact": 667,
+     "miss_interval_above_exact": 21,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6387556616704372,
+      0.7940803092199081,
+      0.9384455110165744,
+      1.122425843482009,
+      1.6264340391218632
+     ],
+     "rate_implied_below_half_exact": 0.0056,
+     "median_interval_hi_over_lo": 2.2382735206512283,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 854,
+      "z_bias": 25,
+      "pooled/exact": 742,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 1193,
+     "experiments_resolved": 3807,
+     "coverage_among_resolved": {
+      "count": 3388,
+      "of": 3807,
+      "rate": 0.889939584975046,
+      "ci95": [
+       0.8795658660568183,
+       0.8997103042470357
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 924,
+      "of": 1193,
+      "rate": 0.7745180217937971,
+      "ci95": [
+       0.7497240612801586,
+       0.7979507013118546
+      ]
+     },
+     "misses": 688,
+     "misses_flagged": 269,
+     "misses_resolved": 419,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       2,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       2,
+       1
+      ]
+     },
+     "cell_seconds": 11.720449600019492
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 2,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 3.163304630917768e-05,
+     "exact_relvar": 1460.287425306835,
+     "exact_budget": 146028.7425306835,
+     "unresolved_share_U": 0.07886383338098309,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9112951505938386,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4585,
+      "of": 5000,
+      "rate": 0.917,
+      "ci95": [
+       0.9090072453477946,
+       0.9245018093674038
+      ]
+     },
+     "miss_interval_below_exact": 362,
+     "miss_interval_above_exact": 53,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8013434410607572,
+      0.908248852301393,
+      0.9916900317225482,
+      1.0853862813907076,
+      1.2315952391957274
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.6134717510761496,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 42,
+      "z_bias": 2,
+      "pooled/exact": 2,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 46,
+     "experiments_resolved": 4954,
+     "coverage_among_resolved": {
+      "count": 4543,
+      "of": 4954,
+      "rate": 0.9170367379895035,
+      "ci95": [
+       0.909006854336794,
+       0.9245710351519048
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 42,
+      "of": 46,
+      "rate": 0.9130434782608695,
+      "ci95": [
+       0.7920826751160523,
+       0.9757969291970654
+      ]
+     },
+     "misses": 415,
+     "misses_flagged": 4,
+     "misses_resolved": 411,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       2,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       2,
+       2
+      ]
+     },
+     "cell_seconds": 10.64133120002225
+    }
+   },
+   "3": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 3,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 5.252399793280663e-06,
+     "exact_relvar": 7969.049339695511,
+     "exact_budget": 796904.9339695509,
+     "unresolved_share_U": 0.2913837552741108,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.0001327044078624044,
+      "share_of_second_moment": 0.7085452587635573,
+      "expected_visits_per_experiment": 26.540881572480878
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 2724,
+      "of": 5000,
+      "rate": 0.5448,
+      "ci95": [
+       0.5308739155836344,
+       0.5586737367679148
+      ]
+     },
+     "miss_interval_below_exact": 2276,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.48807109499987006,
+      0.6150817093569096,
+      0.7189127905388599,
+      0.8624354242352383,
+      3.10622570122259
+     ],
+     "rate_implied_below_half_exact": 0.0616,
+     "median_interval_hi_over_lo": 2.2409174272292938,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 801,
+      "z_bias": 25,
+      "pooled/exact": 2131,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 2724,
+      "of": 5000,
+      "rate": 0.5448,
+      "ci95": [
+       0.5308739155836344,
+       0.5586737367679148
+      ]
+     },
+     "misses": 2276,
+     "misses_flagged": 2276,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       3,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       3,
+       1
+      ]
+     },
+     "cell_seconds": 11.512793999980204
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 3,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 5.252399793280663e-06,
+     "exact_relvar": 7969.049339695511,
+     "exact_budget": 796904.9339695509,
+     "unresolved_share_U": 0.2913836104968678,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.0001327044078624044,
+      "share_of_second_moment": 0.7085452587635573,
+      "expected_visits_per_experiment": 265.4088157248088
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3614,
+      "of": 5000,
+      "rate": 0.7228,
+      "ci95": [
+       0.7101652987903385,
+       0.7351740885765945
+      ]
+     },
+     "miss_interval_below_exact": 1368,
+     "miss_interval_above_exact": 18,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6300386719325218,
+      0.7664536059715524,
+      0.9418856685240453,
+      1.1486789748373967,
+      1.5214671642385
+     ],
+     "rate_implied_below_half_exact": 0.0004,
+     "median_interval_hi_over_lo": 2.4770011257393056,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 2639,
+      "z_bias": 14,
+      "pooled/exact": 444,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3614,
+      "of": 5000,
+      "rate": 0.7228,
+      "ci95": [
+       0.7101652987903385,
+       0.7351740885765945
+      ]
+     },
+     "misses": 1386,
+     "misses_flagged": 1386,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       3,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       3,
+       2
+      ]
+     },
+     "cell_seconds": 12.128285400103778
+    }
+   },
+   "4": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 4,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 1.4622367050871402e-06,
+     "exact_relvar": 16912.553630399605,
+     "exact_budget": 1691255.3630399602,
+     "unresolved_share_U": 0.6298532962632043,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.6112702351656115,
+      "expected_visits_per_experiment": 0.11805925698477061
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 526,
+      "of": 5000,
+      "rate": 0.1052,
+      "ci95": [
+       0.09682809056120466,
+       0.11403593038127832
+      ]
+     },
+     "miss_interval_below_exact": 4474,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.2565897505529043,
+      0.3224023216767018,
+      0.37387426108715094,
+      0.44759460127044143,
+      5.4851548891476085
+     ],
+     "rate_implied_below_half_exact": 0.8454,
+     "median_interval_hi_over_lo": 2.2203849679573313,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 771,
+      "z_bias": 41,
+      "pooled/exact": 4999,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 526,
+      "of": 5000,
+      "rate": 0.1052,
+      "ci95": [
+       0.09682809056120466,
+       0.11403593038127832
+      ]
+     },
+     "misses": 4474,
+     "misses_flagged": 4474,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       4,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       4,
+       1
+      ]
+     },
+     "cell_seconds": 10.965850600041449
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 4,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 1.4622367050871402e-06,
+     "exact_relvar": 16912.553630399605,
+     "exact_budget": 1691255.3630399602,
+     "unresolved_share_U": 0.6298532956543147,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.6112702351656115,
+      "expected_visits_per_experiment": 1.1805925698477062
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3408,
+      "of": 5000,
+      "rate": 0.6816,
+      "ci95": [
+       0.6684841408817765,
+       0.6945035259928849
+      ]
+     },
+     "miss_interval_below_exact": 1580,
+     "miss_interval_above_exact": 12,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.3341146902675146,
+      0.408551743058133,
+      0.8842631158101395,
+      1.3592589825378814,
+      2.038543168336206
+     ],
+     "rate_implied_below_half_exact": 0.3152,
+     "median_interval_hi_over_lo": 6.075473781640893,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3399,
+      "z_bias": 58,
+      "pooled/exact": 2166,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3408,
+      "of": 5000,
+      "rate": 0.6816,
+      "ci95": [
+       0.6684841408817765,
+       0.6945035259928849
+      ]
+     },
+     "misses": 1592,
+     "misses_flagged": 1592,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       4,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       4,
+       2
+      ]
+     },
+     "cell_seconds": 10.646123800077476
+    }
+   },
+   "5": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 5,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 5.420526913467553e-07,
+     "exact_relvar": 48896.417976868455,
+     "exact_budget": 4889641.797686844,
+     "unresolved_share_U": 0.8910889226697647,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.905840000271488e-07,
+      "share_of_second_moment": 0.8497590763314692,
+      "expected_visits_per_experiment": 0.11811680000542975
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 572,
+      "of": 5000,
+      "rate": 0.1144,
+      "ci95": [
+       0.10570442776805115,
+       0.12354853222083002
+      ]
+     },
+     "miss_interval_below_exact": 4428,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.0766105761676869,
+      0.09347056024587791,
+      0.1101076356704721,
+      0.13236772565614813,
+      7.256031892743707
+     ],
+     "rate_implied_below_half_exact": 0.8856,
+     "median_interval_hi_over_lo": 2.164516172947267,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 826,
+      "z_bias": 123,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 572,
+      "of": 5000,
+      "rate": 0.1144,
+      "ci95": [
+       0.10570442776805115,
+       0.12354853222083002
+      ]
+     },
+     "misses": 4428,
+     "misses_flagged": 4428,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       5,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       5,
+       1
+      ]
+     },
+     "cell_seconds": 11.564713799976744
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 5,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 5.420526913467553e-07,
+     "exact_relvar": 48896.417976868455,
+     "exact_budget": 4889641.797686844,
+     "unresolved_share_U": 0.8910889226680933,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.905840000271488e-07,
+      "share_of_second_moment": 0.8497590763314692,
+      "expected_visits_per_experiment": 1.1811680000542975
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3453,
+      "of": 5000,
+      "rate": 0.6906,
+      "ci95": [
+       0.677578861195897,
+       0.7033982650160464
+      ]
+     },
+     "miss_interval_below_exact": 1543,
+     "miss_interval_above_exact": 4,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.10265741846505894,
+      0.12343316710410496,
+      0.82127523595651,
+      1.5080703763267627,
+      2.306931246812061
+     ],
+     "rate_implied_below_half_exact": 0.3086,
+     "median_interval_hi_over_lo": 22.769973299360373,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3452,
+      "z_bias": 553,
+      "pooled/exact": 3173,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3453,
+      "of": 5000,
+      "rate": 0.6906,
+      "ci95": [
+       0.677578861195897,
+       0.7033982650160464
+      ]
+     },
+     "misses": 1547,
+     "misses_flagged": 1547,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       5,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       5,
+       2
+      ]
+     },
+     "cell_seconds": 11.589958500000648
+    }
+   },
+   "6": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 6,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 1.846737714346932e-07,
+     "exact_relvar": 141589.204593791,
+     "exact_budget": 14158920.459379096,
+     "unresolved_share_U": 0.972153732901488,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.8858833588392413,
+      "expected_visits_per_experiment": 0.11805925698477061
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 560,
+      "of": 5000,
+      "rate": 0.112,
+      "ci95": [
+       0.103387026230832,
+       0.12106881493209833
+      ]
+     },
+     "miss_interval_below_exact": 4440,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.02035359505158465,
+      0.025111156827774452,
+      0.028645011738250174,
+      0.03406720402277975,
+      7.501086360895599
+     ],
+     "rate_implied_below_half_exact": 0.888,
+     "median_interval_hi_over_lo": 2.064304594391804,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 811,
+      "z_bias": 553,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 560,
+      "of": 5000,
+      "rate": 0.112,
+      "ci95": [
+       0.103387026230832,
+       0.12106881493209833
+      ]
+     },
+     "misses": 4440,
+     "misses_flagged": 4440,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       6,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       6,
+       1
+      ]
+     },
+     "cell_seconds": 12.742848800029606
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 6,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 1.846737714346932e-07,
+     "exact_relvar": 141589.204593791,
+     "exact_budget": 14158920.459379096,
+     "unresolved_share_U": 0.9721537329014845,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.8858833588392413,
+      "expected_visits_per_experiment": 1.1805925698477062
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3451,
+      "of": 5000,
+      "rate": 0.6902,
+      "ci95": [
+       0.6771745318196212,
+       0.7030030629282756
+      ]
+     },
+     "miss_interval_below_exact": 1543,
+     "miss_interval_above_exact": 6,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.03061400635640376,
+      0.03584853149566402,
+      0.7706654732498495,
+      1.5040698462843065,
+      2.2953817818312925
+     ],
+     "rate_implied_below_half_exact": 0.3086,
+     "median_interval_hi_over_lo": 76.2374034390619,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3450,
+      "z_bias": 1534,
+      "pooled/exact": 3193,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3451,
+      "of": 5000,
+      "rate": 0.6902,
+      "ci95": [
+       0.6771745318196212,
+       0.7030030629282756
+      ]
+     },
+     "misses": 1549,
+     "misses_flagged": 1549,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       6,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       6,
+       2
+      ]
+     },
+     "cell_seconds": 12.691113200038671
+    }
+   },
+   "8": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 8,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 3.616348097704743e-08,
+     "exact_relvar": 831916.6526236362,
+     "exact_budget": 83191665.2623636,
+     "unresolved_share_U": 0.9987584712498063,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.7608798943096547,
+      "expected_visits_per_experiment": 0.11805925698477061
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 574,
+      "of": 5000,
+      "rate": 0.1148,
+      "ci95": [
+       0.10609078262859113,
+       0.12396169743883867
+      ]
+     },
+     "miss_interval_below_exact": 4426,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.0014804050287799597,
+      0.001600509629043239,
+      0.0017206142385073424,
+      0.001906995584368973,
+      6.434246125723857
+     ],
+     "rate_implied_below_half_exact": 0.8852,
+     "median_interval_hi_over_lo": 1.457861785644511,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 585,
+      "z_bias": 4426,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 574,
+      "of": 5000,
+      "rate": 0.1148,
+      "ci95": [
+       0.10609078262859113,
+       0.12396169743883867
+      ]
+     },
+     "misses": 4426,
+     "misses_flagged": 4426,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       8,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       8,
+       1
+      ]
+     },
+     "cell_seconds": 14.53446580003947
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 8,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 3.616348097704743e-08,
+     "exact_relvar": 831916.6526236362,
+     "exact_budget": 83191665.2623636,
+     "unresolved_share_U": 0.9987584712498063,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.7608798943096547,
+      "expected_visits_per_experiment": 1.1805925698477062
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3432,
+      "of": 5000,
+      "rate": 0.6864,
+      "ci95": [
+       0.6733339598771035,
+       0.6992480856699954
+      ]
+     },
+     "miss_interval_below_exact": 1559,
+     "miss_interval_above_exact": 9,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.005718162292180774,
+      0.006248637338763622,
+      0.6417061069114073,
+      1.277002805311088,
+      1.922833523554039
+     ],
+     "rate_implied_below_half_exact": 0.3118,
+     "median_interval_hi_over_lo": 341.1350882764012,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3432,
+      "z_bias": 1559,
+      "pooled/exact": 3972,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3432,
+      "of": 5000,
+      "rate": 0.6864,
+      "ci95": [
+       0.6733339598771035,
+       0.6992480856699954
+      ]
+     },
+     "misses": 1568,
+     "misses_flagged": 1568,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       8,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       8,
+       2
+      ]
+     },
+     "cell_seconds": 14.335763099952601
+    }
+   },
+   "10": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 10,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 1.1594988293677755e-08,
+     "exact_relvar": 2391787.551981474,
+     "exact_budget": 239178755.19814733,
+     "unresolved_share_U": 0.9999578030453459,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.4981844925137392,
+      "expected_visits_per_experiment": 0.11805925698477061
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 569,
+      "of": 5000,
+      "rate": 0.1138,
+      "ci95": [
+       0.10512495999571612,
+       0.12292872002033883
+      ]
+     },
+     "miss_interval_below_exact": 4431,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.0003543496679957251,
+      0.00036389283998298523,
+      0.0003709936641798024,
+      0.0003790261836801658,
+      4.214217858313384
+     ],
+     "rate_implied_below_half_exact": 0.8862,
+     "median_interval_hi_over_lo": 1.1060085676057394,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 569,
+      "z_bias": 4431,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 569,
+      "of": 5000,
+      "rate": 0.1138,
+      "ci95": [
+       0.10512495999571612,
+       0.12292872002033883
+      ]
+     },
+     "misses": 4431,
+     "misses_flagged": 4431,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       10,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       10,
+       1
+      ]
+     },
+     "cell_seconds": 11.197929400019348
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 10,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 1.1594988293677755e-08,
+     "exact_relvar": 2391787.551981474,
+     "exact_budget": 239178755.19814733,
+     "unresolved_share_U": 0.9999578030453459,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=2,S=1",
+      "probability": 5.902962849238531e-07,
+      "share_of_second_moment": 0.4981844925137392,
+      "expected_visits_per_experiment": 1.1805925698477062
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 3461,
+      "of": 5000,
+      "rate": 0.6922,
+      "ci95": [
+       0.6791962909822182,
+       0.7049789610261885
+      ]
+     },
+     "miss_interval_below_exact": 1539,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.0032644706447967184,
+      0.003353260939259724,
+      0.419895135507501,
+      0.8364399069613517,
+      1.2545108953751676
+     ],
+     "rate_implied_below_half_exact": 0.668,
+     "median_interval_hi_over_lo": 386.51948705653257,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3443,
+      "z_bias": 1539,
+      "pooled/exact": 3515,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 3461,
+      "of": 5000,
+      "rate": 0.6922,
+      "ci95": [
+       0.6791962909822182,
+       0.7049789610261885
+      ]
+     },
+     "misses": 1539,
+     "misses_flagged": 1539,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       10,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       10,
+       2
+      ]
+     },
+     "cell_seconds": 12.177381500019692
+    }
+   },
+   "12": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 12,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 4.828849235024956e-09,
+     "exact_relvar": 5667572.851639494,
+     "exact_budget": 566757285.1639494,
+     "unresolved_share_U": 0.9999989686003354,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.751213293870743e-09,
+      "share_of_second_moment": 0.7358852886540718,
+      "expected_visits_per_experiment": 0.00035024265877414863
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 534,
+      "of": 5000,
+      "rate": 0.1068,
+      "ci95": [
+       0.09837040510354207,
+       0.11569168886951799
+      ]
+     },
+     "miss_interval_below_exact": 4466,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.00016507263473921184,
+      0.0001669062138603183,
+      0.00016815451761441786,
+      0.00016948057438864476,
+      1.98446577960728
+     ],
+     "rate_implied_below_half_exact": 0.8932,
+     "median_interval_hi_over_lo": 1.0398676544427001,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 534,
+      "z_bias": 4466,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 534,
+      "of": 5000,
+      "rate": 0.1068,
+      "ci95": [
+       0.09837040510354207,
+       0.11569168886951799
+      ]
+     },
+     "misses": 4466,
+     "misses_flagged": 4466,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       12,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       12,
+       1
+      ]
+     },
+     "cell_seconds": 12.417508599930443
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 12,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 4.828849235024956e-09,
+     "exact_relvar": 5667572.851639494,
+     "exact_budget": 566757285.1639494,
+     "unresolved_share_U": 0.9999989686003354,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.751213293870743e-09,
+      "share_of_second_moment": 0.7358852886540718,
+      "expected_visits_per_experiment": 0.003502426587741486
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 576,
+      "of": 5000,
+      "rate": 0.1152,
+      "ci95": [
+       0.10647717171629831,
+       0.12437482850623895
+      ]
+     },
+     "miss_interval_below_exact": 4424,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.0016633808673483508,
+      0.0016739467622553465,
+      0.19777534300980382,
+      0.39387481043078154,
+      0.5901340514058746
+     ],
+     "rate_implied_below_half_exact": 0.8848,
+     "median_interval_hi_over_lo": 355.3049311695662,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3420,
+      "z_bias": 1542,
+      "pooled/exact": 4854,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 576,
+      "of": 5000,
+      "rate": 0.1152,
+      "ci95": [
+       0.10647717171629831,
+       0.12437482850623895
+      ]
+     },
+     "misses": 4424,
+     "misses_flagged": 4424,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       12,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       12,
+       2
+      ]
+     },
+     "cell_seconds": 13.391484699910507
+    }
+   },
+   "15": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 15,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 1.7116055089076469e-09,
+     "exact_relvar": 20557741.488778006,
+     "exact_budget": 2055774148.8778002,
+     "unresolved_share_U": 0.9999999973428089,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.7516406904562885e-09,
+      "share_of_second_moment": 0.8801710451428995,
+      "expected_visits_per_experiment": 0.0003503281380912577
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 527,
+      "of": 5000,
+      "rate": 0.1054,
+      "ci95": [
+       0.09702084653658077,
+       0.11424293345280888
+      ]
+     },
+     "miss_interval_below_exact": 4473,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      4.830190446150387e-05,
+      4.836012761959913e-05,
+      4.839004039306162e-05,
+      4.8438292626669376e-05,
+      0.46512627212788993
+     ],
+     "rate_implied_below_half_exact": 0.9944,
+     "median_interval_hi_over_lo": 1.0040489412086817,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 527,
+      "z_bias": 4473,
+      "pooled/exact": 4972,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 527,
+      "of": 5000,
+      "rate": 0.1054,
+      "ci95": [
+       0.09702084653658077,
+       0.11424293345280888
+      ]
+     },
+     "misses": 4473,
+     "misses_flagged": 4473,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       15,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       15,
+       1
+      ]
+     },
+     "cell_seconds": 15.66595130006317
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 15,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 1.7116055089076469e-09,
+     "exact_relvar": 20557741.488778006,
+     "exact_budget": 2055774148.8778002,
+     "unresolved_share_U": 0.9999999973428089,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.7516406904562885e-09,
+      "share_of_second_moment": 0.8801710451428995,
+      "expected_visits_per_experiment": 0.003503281380912577
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 28,
+      "of": 5000,
+      "rate": 0.0056,
+      "ci95": [
+       0.0037242892661563365,
+       0.008083463298635287
+      ]
+     },
+     "miss_interval_below_exact": 4972,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.00048366833069950823,
+      0.0004839921333991084,
+      0.04638730064171061,
+      0.09229051307270668,
+      0.1381990284619798
+     ],
+     "rate_implied_below_half_exact": 0.9944,
+     "median_interval_hi_over_lo": 285.7657728630324,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3478,
+      "z_bias": 1490,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 28,
+      "of": 5000,
+      "rate": 0.0056,
+      "ci95": [
+       0.0037242892661563365,
+       0.008083463298635287
+      ]
+     },
+     "misses": 4972,
+     "misses_flagged": 4972,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       15,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       15,
+       2
+      ]
+     },
+     "cell_seconds": 13.546079399995506
+    }
+   },
+   "20": {
+    "1000": {
+     "target": "all_exhausted",
+     "n": 20,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 3.215610292770474e-10,
+     "exact_relvar": 175070792.81862408,
+     "exact_budget": 17507079281.862404,
+     "unresolved_share_U": 0.9999999999999234,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.751213293870743e-09,
+      "share_of_second_moment": 0.7819718462372365,
+      "expected_visits_per_experiment": 0.00035024265877414863
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 1,
+      "of": 5000,
+      "rate": 0.0002,
+      "ci95": [
+       5.063548777051595e-06,
+       0.0011138193803340167
+      ]
+     },
+     "miss_interval_below_exact": 4999,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      5.7113392113319114e-06,
+      5.711448197327003e-06,
+      5.7115027221146304e-06,
+      5.711593535107186e-06,
+      0.020299644003357722
+     ],
+     "rate_implied_below_half_exact": 0.9998,
+     "median_interval_hi_over_lo": 1.000063695672507,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 580,
+      "z_bias": 4420,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 5000,
+      "rate": 0.0002,
+      "ci95": [
+       5.063548777051595e-06,
+       0.0011138193803340167
+      ]
+     },
+     "misses": 4999,
+     "misses_flagged": 4999,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       20,
+       1
+      ],
+      "bootstrap": [
+       12,
+       1,
+       20,
+       1
+      ]
+     },
+     "cell_seconds": 12.059604300069623
+    },
+    "10000": {
+     "target": "all_exhausted",
+     "n": 20,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 3.215610292770474e-10,
+     "exact_relvar": 175070792.81862408,
+     "exact_budget": 17507079281.862404,
+     "unresolved_share_U": 0.9999999999999234,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=3,S=1",
+      "probability": 1.751213293870743e-09,
+      "share_of_second_moment": 0.7819718462372365,
+      "expected_visits_per_experiment": 0.003502426587741486
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 18,
+      "of": 5000,
+      "rate": 0.0036,
+      "ci95": [
+       0.0021349409997656324,
+       0.005683606873278141
+      ]
+     },
+     "miss_interval_below_exact": 4982,
+     "miss_interval_above_exact": 0,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      5.71146439460602e-05,
+      5.711520810844554e-05,
+      0.0020431241523225984,
+      0.004029132751336692,
+      0.006015146272367225
+     ],
+     "rate_implied_below_half_exact": 0.9964,
+     "median_interval_hi_over_lo": 105.31726502264428,
+     "checks_fire": {
+      "U": 5000,
+      "Tmax": 3458,
+      "z_bias": 1505,
+      "pooled/exact": 5000,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5000,
+     "experiments_resolved": 0,
+     "coverage_among_resolved": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "coverage_among_flagged": {
+      "count": 18,
+      "of": 5000,
+      "rate": 0.0036,
+      "ci95": [
+       0.0021349409997656324,
+       0.005683606873278141
+      ]
+     },
+     "misses": 4982,
+     "misses_flagged": 4982,
+     "misses_resolved": 0,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       1,
+       20,
+       2
+      ],
+      "bootstrap": [
+       12,
+       1,
+       20,
+       2
+      ]
+     },
+     "cell_seconds": 11.217705799965188
+    }
+   }
+  },
+  "at_least_2_exhausted": {
+   "2": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 2,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 3.163304630917768e-05,
+     "exact_relvar": 1460.287425306835,
+     "exact_budget": 146028.7425306835,
+     "unresolved_share_U": 0.07888378780194603,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9112951505938386,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4295,
+      "of": 5000,
+      "rate": 0.859,
+      "ci95": [
+       0.8490439799396183,
+       0.8685348338524161
+      ]
+     },
+     "miss_interval_below_exact": 683,
+     "miss_interval_above_exact": 22,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6378523380419572,
+      0.7903481359635872,
+      0.9301950229169522,
+      1.1087982709661275,
+      1.5971466558904757
+     ],
+     "rate_implied_below_half_exact": 0.0052,
+     "median_interval_hi_over_lo": 2.2307890593598074,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 797,
+      "z_bias": 23,
+      "pooled/exact": 723,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 1134,
+     "experiments_resolved": 3866,
+     "coverage_among_resolved": {
+      "count": 3427,
+      "of": 3866,
+      "rate": 0.8864459389549922,
+      "ci95": [
+       0.8760221822022246,
+       0.8962814261704742
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 868,
+      "of": 1134,
+      "rate": 0.7654320987654321,
+      "ci95": [
+       0.7396585438652905,
+       0.7898206746077104
+      ]
+     },
+     "misses": 705,
+     "misses_flagged": 266,
+     "misses_resolved": 439,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       2,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       2,
+       1
+      ]
+     },
+     "cell_seconds": 12.407519200001843
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 2,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 3.163304630917768e-05,
+     "exact_relvar": 1460.287425306835,
+     "exact_budget": 146028.7425306835,
+     "unresolved_share_U": 0.07886383338098309,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9112951505938386,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4556,
+      "of": 5000,
+      "rate": 0.9112,
+      "ci95": [
+       0.9029733519374927,
+       0.9189427763935044
+      ]
+     },
+     "miss_interval_below_exact": 402,
+     "miss_interval_above_exact": 42,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.7948162969769551,
+      0.9020278428541568,
+      0.9861523642581582,
+      1.077289879157476,
+      1.2393306173351792
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.6133955059598513,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 54,
+      "z_bias": 5,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 59,
+     "experiments_resolved": 4941,
+     "coverage_among_resolved": {
+      "count": 4499,
+      "of": 4941,
+      "rate": 0.9105444242056264,
+      "ci95": [
+       0.9022407976958092,
+       0.9183591626141547
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 57,
+      "of": 59,
+      "rate": 0.9661016949152542,
+      "ci95": [
+       0.8828515361116069,
+       0.9958680670276348
+      ]
+     },
+     "misses": 444,
+     "misses_flagged": 2,
+     "misses_resolved": 442,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       2,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       2,
+       2
+      ]
+     },
+     "cell_seconds": 10.719934899942018
+    }
+   },
+   "3": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 3,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 8.93079416226108e-05,
+     "exact_relvar": 1091.0261715067218,
+     "exact_budget": 109102.61715067216,
+     "unresolved_share_U": 0.0412979186564344,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.0001327044078624044,
+      "share_of_second_moment": 0.9430877239005533,
+      "expected_visits_per_experiment": 26.540881572480878
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4450,
+      "of": 5000,
+      "rate": 0.89,
+      "ci95": [
+       0.8809985846516627,
+       0.8985431709755464
+      ]
+     },
+     "miss_interval_below_exact": 515,
+     "miss_interval_above_exact": 35,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6674461431145334,
+      0.8229222489836497,
+      0.9664572803673761,
+      1.1271740228534455,
+      1.4297229110402039
+     ],
+     "rate_implied_below_half_exact": 0.001,
+     "median_interval_hi_over_lo": 2.23444557211974,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 765,
+      "z_bias": 12,
+      "pooled/exact": 351,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 1038,
+     "experiments_resolved": 3962,
+     "coverage_among_resolved": {
+      "count": 3594,
+      "of": 3962,
+      "rate": 0.9071176173649672,
+      "ci95": [
+       0.8976502442575083,
+       0.9159794639865813
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 856,
+      "of": 1038,
+      "rate": 0.8246628131021194,
+      "ci95": [
+       0.8001375933133859,
+       0.8473306461022279
+      ]
+     },
+     "misses": 550,
+     "misses_flagged": 182,
+     "misses_resolved": 368,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       3,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       3,
+       1
+      ]
+     },
+     "cell_seconds": 10.48268930008635
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 3,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 8.93079416226108e-05,
+     "exact_relvar": 1091.0261715067218,
+     "exact_budget": 109102.61715067216,
+     "unresolved_share_U": 0.04126382642936625,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.0001327044078624044,
+      "share_of_second_moment": 0.9430877239005533,
+      "expected_visits_per_experiment": 265.4088157248088
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4587,
+      "of": 5000,
+      "rate": 0.9174,
+      "ci95": [
+       0.9094237723701569,
+       0.9248847932572096
+      ]
+     },
+     "miss_interval_below_exact": 331,
+     "miss_interval_above_exact": 82,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.814030845539295,
+      0.911399130601145,
+      0.9930820576341586,
+      1.0783577015824746,
+      1.2175956596219757
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5555089394510129,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 6,
+      "z_bias": 0,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 6,
+     "experiments_resolved": 4994,
+     "coverage_among_resolved": {
+      "count": 4581,
+      "of": 4994,
+      "rate": 0.9173007609130958,
+      "ci95": [
+       0.9093154250133512,
+       0.9247941887137432
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 6,
+      "of": 6,
+      "rate": 1.0,
+      "ci95": [
+       0.5407418735600996,
+       1.0
+      ]
+     },
+     "misses": 413,
+     "misses_flagged": 0,
+     "misses_resolved": 413,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       3,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       3,
+       2
+      ]
+     },
+     "cell_seconds": 11.478924100054428
+    }
+   },
+   "4": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 4,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.00015584600173166834,
+     "exact_relvar": 823.8763877651442,
+     "exact_budget": 82387.6387765144,
+     "unresolved_share_U": 0.023661360480475582,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9524373884953179,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4512,
+      "of": 5000,
+      "rate": 0.9024,
+      "ci95": [
+       0.8938375111536153,
+       0.9104892930166186
+      ]
+     },
+     "miss_interval_below_exact": 453,
+     "miss_interval_above_exact": 35,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.675267758711733,
+      0.8385454103356813,
+      0.979449173673139,
+      1.1377705131803186,
+      1.4017231690420187
+     ],
+     "rate_implied_below_half_exact": 0.0026,
+     "median_interval_hi_over_lo": 2.2155561954181215,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 405,
+      "z_bias": 21,
+      "pooled/exact": 186,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 566,
+     "experiments_resolved": 4434,
+     "coverage_among_resolved": {
+      "count": 4077,
+      "of": 4434,
+      "rate": 0.9194857916102842,
+      "ci95": [
+       0.9110850515519946,
+       0.9273289203339613
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 435,
+      "of": 566,
+      "rate": 0.7685512367491166,
+      "ci95": [
+       0.7315692756274738,
+       0.8027026325583698
+      ]
+     },
+     "misses": 488,
+     "misses_flagged": 131,
+     "misses_resolved": 357,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       4,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       4,
+       1
+      ]
+     },
+     "cell_seconds": 13.992916399962269
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 4,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.00015584600173166834,
+     "exact_relvar": 823.8763877651442,
+     "exact_budget": 82387.6387765144,
+     "unresolved_share_U": 0.023612079095237062,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9524373884953179,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4618,
+      "of": 5000,
+      "rate": 0.9236,
+      "ci95": [
+       0.91588694408682,
+       0.9308140173045745
+      ]
+     },
+     "miss_interval_below_exact": 326,
+     "miss_interval_above_exact": 56,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8196297899767336,
+      0.9158733012286583,
+      0.9918145365502695,
+      1.0709342259982075,
+      1.2060488769965174
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5392516913883625,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 4,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 4,
+     "experiments_resolved": 4996,
+     "coverage_among_resolved": {
+      "count": 4616,
+      "of": 4996,
+      "rate": 0.9239391513210569,
+      "ci95": [
+       0.9162376629969254,
+       0.9311407804480685
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 4,
+      "rate": 0.5,
+      "ci95": [
+       0.06758598648854298,
+       0.932414013511457
+      ]
+     },
+     "misses": 382,
+     "misses_flagged": 2,
+     "misses_resolved": 380,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       4,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       4,
+       2
+      ]
+     },
+     "cell_seconds": 10.837172699975781
+    }
+   },
+   "5": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 5,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.00024582302773771213,
+     "exact_relvar": 618.4365001055294,
+     "exact_budget": 61843.65001055293,
+     "unresolved_share_U": 0.01480097961760605,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013268295523057873,
+      "share_of_second_moment": 0.949268796031155,
+      "expected_visits_per_experiment": 26.536591046115745
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4538,
+      "of": 5000,
+      "rate": 0.9076,
+      "ci95": [
+       0.899233317893345,
+       0.9154871853744428
+      ]
+     },
+     "miss_interval_below_exact": 410,
+     "miss_interval_above_exact": 52,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6860889098907014,
+      0.847725127897557,
+      0.9829554083629388,
+      1.138227324036164,
+      1.397765517877496
+     ],
+     "rate_implied_below_half_exact": 0.002,
+     "median_interval_hi_over_lo": 2.175952249919921,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 342,
+      "z_bias": 17,
+      "pooled/exact": 190,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 512,
+     "experiments_resolved": 4488,
+     "coverage_among_resolved": {
+      "count": 4144,
+      "of": 4488,
+      "rate": 0.9233511586452763,
+      "ci95": [
+       0.9151778044656679,
+       0.9309683659380686
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 394,
+      "of": 512,
+      "rate": 0.76953125,
+      "ci95": [
+       0.730576883794228,
+       0.805340693220219
+      ]
+     },
+     "misses": 462,
+     "misses_flagged": 118,
+     "misses_resolved": 344,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       5,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       5,
+       1
+      ]
+     },
+     "cell_seconds": 12.210522099980153
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 5,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.00024582302773771213,
+     "exact_relvar": 618.4365001055294,
+     "exact_budget": 61843.65001055293,
+     "unresolved_share_U": 0.014723943888788263,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013268295523057873,
+      "share_of_second_moment": 0.949268796031155,
+      "expected_visits_per_experiment": 265.36591046115745
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4638,
+      "of": 5000,
+      "rate": 0.9276,
+      "ci95": [
+       0.9200641607883515,
+       0.9346318685798475
+      ]
+     },
+     "miss_interval_below_exact": 296,
+     "miss_interval_above_exact": 66,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8231367670357125,
+      0.9185944798708583,
+      0.990297867554984,
+      1.0737576629923984,
+      1.2027629335424372
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5347719909038968,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 5,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5,
+     "experiments_resolved": 4995,
+     "coverage_among_resolved": {
+      "count": 4636,
+      "of": 4995,
+      "rate": 0.9281281281281282,
+      "ci95": [
+       0.9206122134310194,
+       0.9351389097875448
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 5,
+      "rate": 0.4,
+      "ci95": [
+       0.05274495052631693,
+       0.8533672003653268
+      ]
+     },
+     "misses": 362,
+     "misses_flagged": 3,
+     "misses_resolved": 359,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       5,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       5,
+       2
+      ]
+     },
+     "cell_seconds": 15.272040000068955
+    }
+   },
+   "6": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 6,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.0003360532489173359,
+     "exact_relvar": 476.01835101074965,
+     "exact_budget": 47601.835101074954,
+     "unresolved_share_U": 0.010745983944970516,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9380266248564736,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4553,
+      "of": 5000,
+      "rate": 0.9106,
+      "ci95": [
+       0.9023497483431506,
+       0.9183671099240883
+      ]
+     },
+     "miss_interval_below_exact": 396,
+     "miss_interval_above_exact": 51,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.6900575194100924,
+      0.8499145398413336,
+      0.9726780011881466,
+      1.1200836554965727,
+      1.3654956920593524
+     ],
+     "rate_implied_below_half_exact": 0.001,
+     "median_interval_hi_over_lo": 2.1557875769483026,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 359,
+      "z_bias": 12,
+      "pooled/exact": 183,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 517,
+     "experiments_resolved": 4483,
+     "coverage_among_resolved": {
+      "count": 4165,
+      "of": 4483,
+      "rate": 0.9290653580191836,
+      "ci95": [
+       0.9211557818745942,
+       0.9364102710280077
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 388,
+      "of": 517,
+      "rate": 0.7504835589941973,
+      "ci95": [
+       0.7108464761152768,
+       0.7872291805748503
+      ]
+     },
+     "misses": 447,
+     "misses_flagged": 129,
+     "misses_resolved": 318,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       6,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       6,
+       1
+      ]
+     },
+     "cell_seconds": 11.558484300039709
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 6,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.0003360532489173359,
+     "exact_relvar": 476.01835101074965,
+     "exact_budget": 47601.835101074954,
+     "unresolved_share_U": 0.010639801605146026,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.9380266248564736,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4636,
+      "of": 5000,
+      "rate": 0.9272,
+      "ci95": [
+       0.9196461611477662,
+       0.9342503624435153
+      ]
+     },
+     "miss_interval_below_exact": 300,
+     "miss_interval_above_exact": 64,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8212663588626263,
+      0.9171176911677252,
+      0.9944685325620002,
+      1.0779493318299938,
+      1.2071039352517583
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5311363479979847,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 1,
+      "z_bias": 8,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 9,
+     "experiments_resolved": 4991,
+     "coverage_among_resolved": {
+      "count": 4632,
+      "of": 4991,
+      "rate": 0.9280705269485073,
+      "ci95": [
+       0.9205488470362992,
+       0.9350867368394471
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 4,
+      "of": 9,
+      "rate": 0.4444444444444444,
+      "ci95": [
+       0.13699566226516652,
+       0.7879914932211319
+      ]
+     },
+     "misses": 364,
+     "misses_flagged": 5,
+     "misses_resolved": 359,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       6,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       6,
+       2
+      ]
+     },
+     "cell_seconds": 11.489737800089642
+    }
+   },
+   "8": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 8,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.00056112430507339,
+     "exact_relvar": 284.21050892946687,
+     "exact_budget": 28421.05089294668,
+     "unresolved_share_U": 0.006770919565012039,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.894513587043482,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4498,
+      "of": 5000,
+      "rate": 0.8996,
+      "ci95": [
+       0.8909350726074515,
+       0.9077951161897225
+      ]
+     },
+     "miss_interval_below_exact": 430,
+     "miss_interval_above_exact": 72,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.703023021013098,
+      0.8541483479606748,
+      0.976099906650562,
+      1.1129576431882766,
+      1.3638747099831632
+     ],
+     "rate_implied_below_half_exact": 0.0002,
+     "median_interval_hi_over_lo": 2.079267332480911,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 218,
+      "z_bias": 16,
+      "pooled/exact": 115,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 330,
+     "experiments_resolved": 4670,
+     "coverage_among_resolved": {
+      "count": 4268,
+      "of": 4670,
+      "rate": 0.9139186295503212,
+      "ci95": [
+       0.9055058516007599,
+       0.92180950932234
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 230,
+      "of": 330,
+      "rate": 0.696969696969697,
+      "ci95": [
+       0.6442590369922916,
+       0.7461034740457546
+      ]
+     },
+     "misses": 502,
+     "misses_flagged": 100,
+     "misses_resolved": 402,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       8,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       8,
+       1
+      ]
+     },
+     "cell_seconds": 11.425634000101127
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 8,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.00056112430507339,
+     "exact_relvar": 284.21050892946687,
+     "exact_budget": 28421.05089294668,
+     "unresolved_share_U": 0.0065655154461214974,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.894513587043482,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4643,
+      "of": 5000,
+      "rate": 0.9286,
+      "ci95": [
+       0.9211094387140365,
+       0.9355853540472793
+      ]
+     },
+     "miss_interval_below_exact": 295,
+     "miss_interval_above_exact": 62,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8234376170303866,
+      0.9206269461115204,
+      0.9951178776753802,
+      1.073383265762204,
+      1.1982845632092538
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5275929485892084,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 4,
+      "z_bias": 6,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 10,
+     "experiments_resolved": 4990,
+     "coverage_among_resolved": {
+      "count": 4639,
+      "of": 4990,
+      "rate": 0.9296593186372746,
+      "ci95": [
+       0.9222093489651969,
+       0.9366017454665427
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 4,
+      "of": 10,
+      "rate": 0.4,
+      "ci95": [
+       0.1215522581198272,
+       0.7376219233930549
+      ]
+     },
+     "misses": 357,
+     "misses_flagged": 6,
+     "misses_resolved": 351,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       8,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       8,
+       2
+      ]
+     },
+     "cell_seconds": 12.099399299942888
+    }
+   },
+   "10": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 10,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.0008270310001152265,
+     "exact_relvar": 179.7813518550821,
+     "exact_budget": 17978.135185508207,
+     "unresolved_share_U": 0.005144829155364997,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.8240976491240681,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4571,
+      "of": 5000,
+      "rate": 0.9142,
+      "ci95": [
+       0.9060930112786553,
+       0.921819462397069
+      ]
+     },
+     "miss_interval_below_exact": 382,
+     "miss_interval_above_exact": 47,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.7232794368555199,
+      0.870588696035917,
+      0.990184553068447,
+      1.1152487829745745,
+      1.3281509934784113
+     ],
+     "rate_implied_below_half_exact": 0.0002,
+     "median_interval_hi_over_lo": 1.9867767743547264,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 213,
+      "z_bias": 11,
+      "pooled/exact": 79,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 287,
+     "experiments_resolved": 4713,
+     "coverage_among_resolved": {
+      "count": 4348,
+      "of": 4713,
+      "rate": 0.9225546361128792,
+      "ci95": [
+       0.9145525772179346,
+       0.9300283659011167
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 223,
+      "of": 287,
+      "rate": 0.7770034843205574,
+      "ci95": [
+       0.7243657977861602,
+       0.8238214890064139
+      ]
+     },
+     "misses": 429,
+     "misses_flagged": 64,
+     "misses_resolved": 365,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       10,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       10,
+       1
+      ]
+     },
+     "cell_seconds": 12.07211140007712
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 10,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.0008270310001152265,
+     "exact_relvar": 179.7813518550821,
+     "exact_budget": 17978.135185508207,
+     "unresolved_share_U": 0.004788339930404701,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.8240976491240681,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4663,
+      "of": 5000,
+      "rate": 0.9326,
+      "ci95": [
+       0.9252946765478225,
+       0.9393951538215156
+      ]
+     },
+     "miss_interval_below_exact": 260,
+     "miss_interval_above_exact": 77,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8283164497423684,
+      0.9215621722310153,
+      0.9925618077859959,
+      1.0705110799214532,
+      1.1937808776422243
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.5163578036336047,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 1,
+      "z_bias": 1,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4662,
+      "of": 4998,
+      "rate": 0.9327731092436975,
+      "ci95": [
+       0.9254744243946295,
+       0.9395612030295708
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 2,
+      "rate": 0.5,
+      "ci95": [
+       0.01257911709342506,
+       0.9874208829065749
+      ]
+     },
+     "misses": 337,
+     "misses_flagged": 1,
+     "misses_resolved": 336,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       10,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       10,
+       2
+      ]
+     },
+     "cell_seconds": 12.042029800009914
+    }
+   },
+   "12": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 12,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.001131151985541883,
+     "exact_relvar": 122.53809604027907,
+     "exact_budget": 12253.809604027905,
+     "unresolved_share_U": 0.004304915992828238,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.7306185019135226,
+      "expected_visits_per_experiment": 26.530155233096835
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4562,
+      "of": 5000,
+      "rate": 0.9124,
+      "ci95": [
+       0.9042208843641417,
+       0.9200937831163202
+      ]
+     },
+     "miss_interval_below_exact": 393,
+     "miss_interval_above_exact": 45,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.7381826143616592,
+      0.8705021091044493,
+      0.9803246856700448,
+      1.1048365468411,
+      1.307679238207353
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.8739895345966566,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 149,
+      "z_bias": 7,
+      "pooled/exact": 31,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 181,
+     "experiments_resolved": 4819,
+     "coverage_among_resolved": {
+      "count": 4408,
+      "of": 4819,
+      "rate": 0.9147125959742686,
+      "ci95": [
+       0.9064692672081996,
+       0.9224492873639244
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 154,
+      "of": 181,
+      "rate": 0.850828729281768,
+      "ci95": [
+       0.7904332857071455,
+       0.8993360517316422
+      ]
+     },
+     "misses": 438,
+     "misses_flagged": 27,
+     "misses_resolved": 411,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       12,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       12,
+       1
+      ]
+     },
+     "cell_seconds": 12.970480200019665
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 12,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.001131151985541883,
+     "exact_relvar": 122.53809604027907,
+     "exact_budget": 12253.809604027905,
+     "unresolved_share_U": 0.003749838814280729,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013265077616548418,
+      "share_of_second_moment": 0.7306185019135226,
+      "expected_visits_per_experiment": 265.3015523309684
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4645,
+      "of": 5000,
+      "rate": 0.929,
+      "ci95": [
+       0.9215276627062393,
+       0.9359666349839413
+      ]
+     },
+     "miss_interval_below_exact": 283,
+     "miss_interval_above_exact": 72,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8237791881752901,
+      0.9231291710429403,
+      0.9946750117134333,
+      1.0707583986284845,
+      1.1853903861566795
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.51010981311837,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4644,
+      "of": 4998,
+      "rate": 0.929171668667467,
+      "ci95": [
+       0.921705607401575,
+       0.9361316108635604
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 2,
+      "rate": 0.5,
+      "ci95": [
+       0.01257911709342506,
+       0.9874208829065749
+      ]
+     },
+     "misses": 355,
+     "misses_flagged": 1,
+     "misses_resolved": 354,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       12,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       12,
+       2
+      ]
+     },
+     "cell_seconds": 15.337241100030951
+    }
+   },
+   "15": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 15,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.0016653119743383238,
+     "exact_relvar": 79.20110553221419,
+     "exact_budget": 7920.110553221417,
+     "unresolved_share_U": 0.0035823189733607203,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013266150253616295,
+      "share_of_second_moment": 0.566996341392636,
+      "expected_visits_per_experiment": 26.532300507232588
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4608,
+      "of": 5000,
+      "rate": 0.9216,
+      "ci95": [
+       0.913800574464835,
+       0.9289028449343346
+      ]
+     },
+     "miss_interval_below_exact": 322,
+     "miss_interval_above_exact": 70,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.7800675864210941,
+      0.898647445119879,
+      0.9922717560910062,
+      1.0956691851424085,
+      1.2678139285059125
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.7164214951234933,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 31,
+      "z_bias": 5,
+      "pooled/exact": 1,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 37,
+     "experiments_resolved": 4963,
+     "coverage_among_resolved": {
+      "count": 4578,
+      "of": 4963,
+      "rate": 0.922425952045134,
+      "ci95": [
+       0.9146318107470862,
+       0.9297187573984164
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 30,
+      "of": 37,
+      "rate": 0.8108108108108109,
+      "ci95": [
+       0.6484476216307458,
+       0.9203788791471231
+      ]
+     },
+     "misses": 392,
+     "misses_flagged": 7,
+     "misses_resolved": 385,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       15,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       15,
+       1
+      ]
+     },
+     "cell_seconds": 10.863700499990955
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 15,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.0016653119743383238,
+     "exact_relvar": 79.20110553221419,
+     "exact_budget": 7920.110553221417,
+     "unresolved_share_U": 0.002669410360135847,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=1",
+      "probability": 0.00013266150253616295,
+      "share_of_second_moment": 0.566996341392636,
+      "expected_visits_per_experiment": 265.3230050723259
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4675,
+      "of": 5000,
+      "rate": 0.935,
+      "ci95": [
+       0.9278091493805452,
+       0.9416776901597563
+      ]
+     },
+     "miss_interval_below_exact": 236,
+     "miss_interval_above_exact": 89,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8338456685398901,
+      0.9254304769877946,
+      0.995617270028532,
+      1.069641550744896,
+      1.1905485207207498
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.493245856611955,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 4,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 4,
+     "experiments_resolved": 4996,
+     "coverage_among_resolved": {
+      "count": 4672,
+      "of": 4996,
+      "rate": 0.9351481184947958,
+      "ci95": [
+       0.9279613975617355,
+       0.9418210792894628
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 3,
+      "of": 4,
+      "rate": 0.75,
+      "ci95": [
+       0.19412044968324346,
+       0.9936905367902902
+      ]
+     },
+     "misses": 325,
+     "misses_flagged": 1,
+     "misses_resolved": 324,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       15,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       15,
+       2
+      ]
+     },
+     "cell_seconds": 9.847090099938214
+    }
+   },
+   "20": {
+    "1000": {
+     "target": "at_least_2_exhausted",
+     "n": 20,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.002671535582399263,
+     "exact_relvar": 52.96990986692514,
+     "exact_budget": 5296.990986692514,
+     "unresolved_share_U": 0.0029355390976522123,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=0,S=1",
+      "probability": 0.014904573234418413,
+      "share_of_second_moment": 0.6326914699108072,
+      "expected_visits_per_experiment": 2980.9146468836825
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4648,
+      "of": 5000,
+      "rate": 0.9296,
+      "ci95": [
+       0.9221551211457217,
+       0.9365384334681
+      ]
+     },
+     "miss_interval_below_exact": 289,
+     "miss_interval_above_exact": 63,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8154985208771997,
+      0.9142499979587797,
+      0.9933984099710874,
+      1.0814548436890477,
+      1.207545666619499
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.559925350086541,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 5,
+      "z_bias": 3,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 8,
+     "experiments_resolved": 4992,
+     "coverage_among_resolved": {
+      "count": 4640,
+      "of": 4992,
+      "rate": 0.9294871794871795,
+      "ci95": [
+       0.9220308711253191,
+       0.9364363637436458
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 8,
+      "of": 8,
+      "rate": 1.0,
+      "ci95": [
+       0.6305833524471808,
+       1.0
+      ]
+     },
+     "misses": 352,
+     "misses_flagged": 0,
+     "misses_resolved": 352,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       20,
+       1
+      ],
+      "bootstrap": [
+       12,
+       2,
+       20,
+       1
+      ]
+     },
+     "cell_seconds": 9.513471400015987
+    },
+    "10000": {
+     "target": "at_least_2_exhausted",
+     "n": 20,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.002671535582399263,
+     "exact_relvar": 52.96990986692514,
+     "exact_budget": 5296.990986692514,
+     "unresolved_share_U": 0.0015473480084292354,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=0,S=1",
+      "probability": 0.014904573234418413,
+      "share_of_second_moment": 0.6326914699108072,
+      "expected_visits_per_experiment": 29809.146468836825
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4720,
+      "of": 5000,
+      "rate": 0.944,
+      "ci95": [
+       0.9372632875259862,
+       0.9502122272844775
+      ]
+     },
+     "miss_interval_below_exact": 203,
+     "miss_interval_above_exact": 77,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8437979810216734,
+      0.9283714672959176,
+      0.9942343653124568,
+      1.0668512167514488,
+      1.1716726769608468
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4786399119765867,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4718,
+      "of": 4998,
+      "rate": 0.9439775910364145,
+      "ci95": [
+       0.9372382725778734,
+       0.9501922408447556
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 280,
+     "misses_flagged": 0,
+     "misses_resolved": 280,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       2,
+       20,
+       2
+      ],
+      "bootstrap": [
+       12,
+       2,
+       20,
+       2
+      ]
+     },
+     "cell_seconds": 11.22772059997078
+    }
+   }
+  },
+  "loss_exceed_T": {
+   "2": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 2,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.012046720907533956,
+     "exact_relvar": 20.240408947038453,
+     "exact_budget": 2024.040894703845,
+     "unresolved_share_U": 0.011722106481411683,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9360800453412129,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4677,
+      "of": 5000,
+      "rate": 0.9354,
+      "ci95": [
+       0.9282284826026665,
+       0.9420578574056835
+      ]
+     },
+     "miss_interval_below_exact": 240,
+     "miss_interval_above_exact": 83,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8339894167846001,
+      0.9267209247098757,
+      0.996296280916817,
+      1.0672049384660764,
+      1.176298509956285
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.479070010709226,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 6,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 6,
+     "experiments_resolved": 4994,
+     "coverage_among_resolved": {
+      "count": 4672,
+      "of": 4994,
+      "rate": 0.935522627152583,
+      "ci95": [
+       0.928352529814254,
+       0.9421782883523836
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 5,
+      "of": 6,
+      "rate": 0.8333333333333334,
+      "ci95": [
+       0.3587654210023252,
+       0.9957892554855106
+      ]
+     },
+     "misses": 323,
+     "misses_flagged": 1,
+     "misses_resolved": 322,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       2,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       2,
+       1
+      ]
+     },
+     "cell_seconds": 11.875090599991381
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 2,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.012046720907533956,
+     "exact_relvar": 20.240408947038453,
+     "exact_budget": 2024.040894703845,
+     "unresolved_share_U": 0.00022936379978730586,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9360800453412129,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4696,
+      "of": 5000,
+      "rate": 0.9392,
+      "ci95": [
+       0.932215950752454,
+       0.9456656272586548
+      ]
+     },
+     "miss_interval_below_exact": 210,
+     "miss_interval_above_exact": 94,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8418866656424671,
+      0.9323232592300607,
+      0.9962398872151909,
+      1.0651417115328579,
+      1.1733321975859823
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4695820955522647,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 4,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 4,
+     "experiments_resolved": 4996,
+     "coverage_among_resolved": {
+      "count": 4693,
+      "of": 4996,
+      "rate": 0.9393514811849479,
+      "ci95": [
+       0.9323721133218557,
+       0.9458118174621596
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 3,
+      "of": 4,
+      "rate": 0.75,
+      "ci95": [
+       0.19412044968324346,
+       0.9936905367902902
+      ]
+     },
+     "misses": 304,
+     "misses_flagged": 1,
+     "misses_resolved": 303,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       2,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       2,
+       2
+      ]
+     },
+     "cell_seconds": 14.530998399946839
+    }
+   },
+   "3": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 3,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.010658704871637796,
+     "exact_relvar": 24.68107488584091,
+     "exact_budget": 2468.107488584091,
+     "unresolved_share_U": 0.013337505570355667,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008692008390551946,
+      "share_of_second_moment": 0.9484374097578934,
+      "expected_visits_per_experiment": 1738.4016781103892
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4679,
+      "of": 5000,
+      "rate": 0.9358,
+      "ci95": [
+       0.9286478901806838,
+       0.9424379499803721
+      ]
+     },
+     "miss_interval_below_exact": 231,
+     "miss_interval_above_exact": 90,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.840806273257498,
+      0.9292150968098146,
+      0.9961863322240843,
+      1.067551917378197,
+      1.181181710029492
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4757674749158909,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 0,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 0,
+     "experiments_resolved": 5000,
+     "coverage_among_resolved": {
+      "count": 4679,
+      "of": 5000,
+      "rate": 0.9358,
+      "ci95": [
+       0.9286478901806838,
+       0.9424379499803721
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 0,
+      "of": 0,
+      "rate": null,
+      "ci95": null
+     },
+     "misses": 321,
+     "misses_flagged": 0,
+     "misses_resolved": 321,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       3,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       3,
+       1
+      ]
+     },
+     "cell_seconds": 14.023964100051671
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 3,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.010658704871637796,
+     "exact_relvar": 24.68107488584091,
+     "exact_budget": 2468.107488584091,
+     "unresolved_share_U": 0.0002425411144063671,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 1.1102230246251565e-16,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008692008390551946,
+      "share_of_second_moment": 0.9484374097578934,
+      "expected_visits_per_experiment": 17384.016781103892
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4712,
+      "of": 5000,
+      "rate": 0.9424,
+      "ci95": [
+       0.9355794625275686,
+       0.9486980798998417
+      ]
+     },
+     "miss_interval_below_exact": 210,
+     "miss_interval_above_exact": 78,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8390065909663063,
+      0.931166248173848,
+      0.9983859804721497,
+      1.067629841081456,
+      1.1671958950798798
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4701149175388504,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 4,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 4,
+     "experiments_resolved": 4996,
+     "coverage_among_resolved": {
+      "count": 4708,
+      "of": 4996,
+      "rate": 0.9423538831064852,
+      "ci95": [
+       0.9355280719787609,
+       0.9486568727342417
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 4,
+      "of": 4,
+      "rate": 1.0,
+      "ci95": [
+       0.3976353643835254,
+       1.0
+      ]
+     },
+     "misses": 288,
+     "misses_flagged": 0,
+     "misses_resolved": 288,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       3,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       3,
+       2
+      ]
+     },
+     "cell_seconds": 11.793701199931093
+    }
+   },
+   "4": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 4,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.0051663977734687045,
+     "exact_relvar": 83.89285918196852,
+     "exact_budget": 8389.28591819685,
+     "unresolved_share_U": 0.017193385924828372,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.93828144480545,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4692,
+      "of": 5000,
+      "rate": 0.9384,
+      "ci95": [
+       0.9313758974569644,
+       0.9449066856642078
+      ]
+     },
+     "miss_interval_below_exact": 219,
+     "miss_interval_above_exact": 89,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8392690627323327,
+      0.9293874035591478,
+      0.9957904703926467,
+      1.0671669711402993,
+      1.1768801285616939
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4794759941133697,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4690,
+      "of": 4998,
+      "rate": 0.938375350140056,
+      "ci95": [
+       0.931348539844996,
+       0.9448845655402168
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 308,
+     "misses_flagged": 0,
+     "misses_resolved": 308,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       4,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       4,
+       1
+      ]
+     },
+     "cell_seconds": 9.77516660001129
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 4,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.0051663977734687045,
+     "exact_relvar": 83.89285918196852,
+     "exact_budget": 8389.28591819685,
+     "unresolved_share_U": 0.0003120172500623247,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.93828144480545,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4703,
+      "of": 5000,
+      "rate": 0.9406,
+      "ci95": [
+       0.9336868265586304,
+       0.9469929889565134
+      ]
+     },
+     "miss_interval_below_exact": 215,
+     "miss_interval_above_exact": 82,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.841327788729615,
+      0.9309895641366619,
+      0.9962326355004669,
+      1.0673459744025717,
+      1.173102472102359
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4714034360464148,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 1,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 1,
+     "experiments_resolved": 4999,
+     "coverage_among_resolved": {
+      "count": 4702,
+      "of": 4999,
+      "rate": 0.9405881176235247,
+      "ci95": [
+       0.9336736101210954,
+       0.946982350580696
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 1,
+      "rate": 1.0,
+      "ci95": [
+       0.025000000000000022,
+       1.0
+      ]
+     },
+     "misses": 297,
+     "misses_flagged": 0,
+     "misses_resolved": 297,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       4,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       4,
+       2
+      ]
+     },
+     "cell_seconds": 11.151795399957336
+    }
+   },
+   "5": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 5,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.005344855276918405,
+     "exact_relvar": 93.85997291290688,
+     "exact_budget": 9385.997291290687,
+     "unresolved_share_U": 0.014509014290419247,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008690603264235257,
+      "share_of_second_moment": 0.9495767414673122,
+      "expected_visits_per_experiment": 1738.1206528470514
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4699,
+      "of": 5000,
+      "rate": 0.9398,
+      "ci95": [
+       0.9328462028242983,
+       0.9462346203957297
+      ]
+     },
+     "miss_interval_below_exact": 223,
+     "miss_interval_above_exact": 78,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8383812220814858,
+      0.9306669345511122,
+      0.99641455497922,
+      1.0645615183008832,
+      1.180073203795951
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4778440283755447,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4697,
+      "of": 4998,
+      "rate": 0.9397759103641457,
+      "ci95": [
+       0.932819430202914,
+       0.9462130343711244
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 301,
+     "misses_flagged": 0,
+     "misses_resolved": 301,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       5,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       5,
+       1
+      ]
+     },
+     "cell_seconds": 14.447585099958815
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 5,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.005344855276918405,
+     "exact_relvar": 93.85997291290688,
+     "exact_budget": 9385.997291290687,
+     "unresolved_share_U": 0.0002610356139665772,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008690603264235257,
+      "share_of_second_moment": 0.9495767414673122,
+      "expected_visits_per_experiment": 17381.206528470513
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4701,
+      "of": 5000,
+      "rate": 0.9402,
+      "ci95": [
+       0.9332664732802542,
+       0.9466138462780233
+      ]
+     },
+     "miss_interval_below_exact": 208,
+     "miss_interval_above_exact": 91,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.838452754995856,
+      0.9318536054271962,
+      0.9981502568571741,
+      1.0678930115899354,
+      1.1693907756309054
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4713238365157304,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 4,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 4,
+     "experiments_resolved": 4996,
+     "coverage_among_resolved": {
+      "count": 4698,
+      "of": 4996,
+      "rate": 0.9403522818254604,
+      "ci95": [
+       0.9334235748094449,
+       0.9467606963907995
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 3,
+      "of": 4,
+      "rate": 0.75,
+      "ci95": [
+       0.19412044968324346,
+       0.9936905367902902
+      ]
+     },
+     "misses": 299,
+     "misses_flagged": 1,
+     "misses_resolved": 298,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       5,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       5,
+       2
+      ]
+     },
+     "cell_seconds": 11.089585699955933
+    }
+   },
+   "6": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 6,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.004947008226464677,
+     "exact_relvar": 108.41459469984662,
+     "exact_budget": 10841.45946998466,
+     "unresolved_share_U": 0.014693407215552116,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9495719021561317,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4685,
+      "of": 5000,
+      "rate": 0.937,
+      "ci95": [
+       0.9299065655617736,
+       0.9435777731162087
+      ]
+     },
+     "miss_interval_below_exact": 227,
+     "miss_interval_above_exact": 88,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8400862635610703,
+      0.9284575067859319,
+      0.9958361543334278,
+      1.0686255101666084,
+      1.1832556564185104
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4781514065527774,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 1,
+      "z_bias": 1,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4683,
+      "of": 4998,
+      "rate": 0.9369747899159664,
+      "ci95": [
+       0.9298786233871125,
+       0.9435551184631612
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 315,
+     "misses_flagged": 0,
+     "misses_resolved": 315,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       6,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       6,
+       1
+      ]
+     },
+     "cell_seconds": 14.500919799902476
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 6,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.004947008226464677,
+     "exact_relvar": 108.41459469984662,
+     "exact_budget": 10841.45946998466,
+     "unresolved_share_U": 0.00026403708270726785,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9495719021561317,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4726,
+      "of": 5000,
+      "rate": 0.9452,
+      "ci95": [
+       0.9385271068360979,
+       0.9513468825798059
+      ]
+     },
+     "miss_interval_below_exact": 186,
+     "miss_interval_above_exact": 88,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8452535838110634,
+      0.9310694910659073,
+      0.9987529539435553,
+      1.0669030042423715,
+      1.1709116450204662
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4698013845170785,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 5,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 5,
+     "experiments_resolved": 4995,
+     "coverage_among_resolved": {
+      "count": 4721,
+      "of": 4995,
+      "rate": 0.9451451451451451,
+      "ci95": [
+       0.9384657902327836,
+       0.9512980276556253
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 5,
+      "of": 5,
+      "rate": 1.0,
+      "ci95": [
+       0.47817624989501856,
+       1.0
+      ]
+     },
+     "misses": 274,
+     "misses_flagged": 0,
+     "misses_resolved": 274,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       6,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       6,
+       2
+      ]
+     },
+     "cell_seconds": 9.629523199982941
+    }
+   },
+   "8": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 8,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.004744810777990335,
+     "exact_relvar": 112.5350336462967,
+     "exact_budget": 11253.503364629667,
+     "unresolved_share_U": 0.015399846623703068,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9411564523500285,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4698,
+      "of": 5000,
+      "rate": 0.9396,
+      "ci95": [
+       0.9326360984137522,
+       0.9460449764960791
+      ]
+     },
+     "miss_interval_below_exact": 227,
+     "miss_interval_above_exact": 75,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8383172766218087,
+      0.9253766771205387,
+      0.9928872146078918,
+      1.0674865357666614,
+      1.1751881497516987
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4768885577081887,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4697,
+      "of": 4998,
+      "rate": 0.9397759103641457,
+      "ci95": [
+       0.932819430202914,
+       0.9462130343711244
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 2,
+      "rate": 0.5,
+      "ci95": [
+       0.01257911709342506,
+       0.9874208829065749
+      ]
+     },
+     "misses": 302,
+     "misses_flagged": 1,
+     "misses_resolved": 301,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       8,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       8,
+       1
+      ]
+     },
+     "cell_seconds": 11.839598400052637
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 8,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.004744810777990335,
+     "exact_relvar": 112.5350336462967,
+     "exact_budget": 11253.503364629667,
+     "unresolved_share_U": 0.00027660355574278116,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9411564523500285,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4707,
+      "of": 5000,
+      "rate": 0.9414,
+      "ci95": [
+       0.934527784725236,
+       0.9477510215339141
+      ]
+     },
+     "miss_interval_below_exact": 215,
+     "miss_interval_above_exact": 78,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8401284121003676,
+      0.9300847318309194,
+      0.9975809925961989,
+      1.064046449146732,
+      1.1624375717284359
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4711004842610542,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 6,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 6,
+     "experiments_resolved": 4994,
+     "coverage_among_resolved": {
+      "count": 4701,
+      "of": 4994,
+      "rate": 0.9413295955146176,
+      "ci95": [
+       0.934449411674908,
+       0.9476880424586859
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 6,
+      "of": 6,
+      "rate": 1.0,
+      "ci95": [
+       0.5407418735600996,
+       1.0
+      ]
+     },
+     "misses": 293,
+     "misses_flagged": 0,
+     "misses_resolved": 293,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       8,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       8,
+       2
+      ]
+     },
+     "cell_seconds": 11.643094999948516
+    }
+   },
+   "10": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 10,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.005032765985388193,
+     "exact_relvar": 112.72701493128,
+     "exact_budget": 11272.701493127997,
+     "unresolved_share_U": 0.013667559794229404,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9478071966935343,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4705,
+      "of": 5000,
+      "rate": 0.941,
+      "ci95": [
+       0.9341072634417942,
+       0.9473720476424762
+      ]
+     },
+     "miss_interval_below_exact": 207,
+     "miss_interval_above_exact": 88,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8440779556521495,
+      0.929331949453496,
+      0.9951509682345865,
+      1.0662963306284134,
+      1.1766391566151517
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4778932530121422,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4703,
+      "of": 4998,
+      "rate": 0.9409763905562225,
+      "ci95": [
+       0.9340809925913318,
+       0.9473509190654283
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 295,
+     "misses_flagged": 0,
+     "misses_resolved": 295,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       10,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       10,
+       1
+      ]
+     },
+     "cell_seconds": 10.792488800012507
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 10,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.005032765985388193,
+     "exact_relvar": 112.72701493128,
+     "exact_budget": 11272.701493127997,
+     "unresolved_share_U": 0.00024544169007621855,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9478071966935343,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4678,
+      "of": 5000,
+      "rate": 0.9356,
+      "ci95": [
+       0.928438177057037,
+       0.9422479130673851
+      ]
+     },
+     "miss_interval_below_exact": 231,
+     "miss_interval_above_exact": 91,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8367167282683032,
+      0.928748007988653,
+      0.9939488976646604,
+      1.0626057669456719,
+      1.1699045165397597
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.469249974729124,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4676,
+      "of": 4998,
+      "rate": 0.9355742296918768,
+      "ci95": [
+       0.9284096507352537,
+       0.9422247234680257
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 322,
+     "misses_flagged": 0,
+     "misses_resolved": 322,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       10,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       10,
+       2
+      ]
+     },
+     "cell_seconds": 17.588939400040545
+    }
+   },
+   "12": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 12,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.004987783278493471,
+     "exact_relvar": 112.96267805201055,
+     "exact_budget": 11296.267805201052,
+     "unresolved_share_U": 0.013886587804643425,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9440116127839554,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4734,
+      "of": 5000,
+      "rate": 0.9468,
+      "ci95": [
+       0.9402135148049221,
+       0.9528584340882206
+      ]
+     },
+     "miss_interval_below_exact": 181,
+     "miss_interval_above_exact": 85,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8449828760372602,
+      0.9318825174025681,
+      1.0010191296359503,
+      1.071378428368495,
+      1.1791010779423012
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.476982474639986,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 6,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 6,
+     "experiments_resolved": 4994,
+     "coverage_among_resolved": {
+      "count": 4730,
+      "of": 4994,
+      "rate": 0.947136563876652,
+      "ci95": [
+       0.9405642830548904,
+       0.9531797220610814
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 4,
+      "of": 6,
+      "rate": 0.6666666666666666,
+      "ci95": [
+       0.22277809550351216,
+       0.9567281317072583
+      ]
+     },
+     "misses": 266,
+     "misses_flagged": 2,
+     "misses_resolved": 264,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       12,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       12,
+       1
+      ]
+     },
+     "cell_seconds": 9.981320499908179
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 12,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.004987783278493471,
+     "exact_relvar": 112.96267805201055,
+     "exact_budget": 11296.267805201052,
+     "unresolved_share_U": 0.0002493719782775063,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9440116127839554,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4736,
+      "of": 5000,
+      "rate": 0.9472,
+      "ci95": [
+       0.9406353583156628,
+       0.9532360791979626
+      ]
+     },
+     "miss_interval_below_exact": 189,
+     "miss_interval_above_exact": 75,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8459581074601301,
+      0.9347474113544771,
+      0.9982564279631686,
+      1.0662603849983576,
+      1.1742417363748472
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4700497496961706,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4734,
+      "of": 4998,
+      "rate": 0.9471788715486195,
+      "ci95": [
+       0.9406116854562292,
+       0.9532173085671193
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 2,
+      "rate": 1.0,
+      "ci95": [
+       0.15811388300841903,
+       1.0
+      ]
+     },
+     "misses": 264,
+     "misses_flagged": 0,
+     "misses_resolved": 264,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       12,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       12,
+       2
+      ]
+     },
+     "cell_seconds": 19.52183280000463
+    }
+   },
+   "15": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 15,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.0050681261587348595,
+     "exact_relvar": 112.97367165577816,
+     "exact_budget": 11297.367165577814,
+     "unresolved_share_U": 0.013450729864117791,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008689198133818984,
+      "share_of_second_moment": 0.9438456588943578,
+      "expected_visits_per_experiment": 1737.8396267637968
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4704,
+      "of": 5000,
+      "rate": 0.9408,
+      "ci95": [
+       0.9338970345002069,
+       0.9471825288483707
+      ]
+     },
+     "miss_interval_below_exact": 221,
+     "miss_interval_above_exact": 75,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8385853430268411,
+      0.9264000829060826,
+      0.9963681143651586,
+      1.0670022500507292,
+      1.1687146507846753
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4783127411041137,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 3,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 3,
+     "experiments_resolved": 4997,
+     "coverage_among_resolved": {
+      "count": 4702,
+      "of": 4997,
+      "rate": 0.9409645787472484,
+      "ci95": [
+       0.9340678493095509,
+       0.9473403484134422
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 2,
+      "of": 3,
+      "rate": 0.6666666666666666,
+      "ci95": [
+       0.09429932405024612,
+       0.9915962413403874
+      ]
+     },
+     "misses": 296,
+     "misses_flagged": 1,
+     "misses_resolved": 295,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       15,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       15,
+       1
+      ]
+     },
+     "cell_seconds": 9.462090000044554
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 15,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.0050681261587348595,
+     "exact_relvar": 112.97367165577816,
+     "exact_budget": 11297.367165577814,
+     "unresolved_share_U": 0.0002415474648909217,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008689198133818984,
+      "share_of_second_moment": 0.9438456588943578,
+      "expected_visits_per_experiment": 17378.396267637967
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4710,
+      "of": 5000,
+      "rate": 0.942,
+      "ci95": [
+       0.9351587266741983,
+       0.9483193215934435
+      ]
+     },
+     "miss_interval_below_exact": 198,
+     "miss_interval_above_exact": 92,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8462291789392001,
+      0.9330520737756771,
+      0.9975292998532432,
+      1.0661075165950618,
+      1.1716755424344092
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4708595812597114,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 3,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 3,
+     "experiments_resolved": 4997,
+     "coverage_among_resolved": {
+      "count": 4707,
+      "of": 4997,
+      "rate": 0.9419651791074645,
+      "ci95": [
+       0.9351199402609852,
+       0.9482881939066261
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 3,
+      "of": 3,
+      "rate": 1.0,
+      "ci95": [
+       0.29240177382128674,
+       1.0
+      ]
+     },
+     "misses": 290,
+     "misses_flagged": 0,
+     "misses_resolved": 290,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       15,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       15,
+       2
+      ]
+     },
+     "cell_seconds": 14.875492699909955
+    }
+   },
+   "20": {
+    "1000": {
+     "target": "loss_exceed_T",
+     "n": 20,
+     "N": 1000,
+     "mode": "multinomial",
+     "a": 0.005067302289787749,
+     "exact_relvar": 113.02636102888124,
+     "exact_budget": 11302.636102888122,
+     "unresolved_share_U": 0.013446701186997562,
+     "queries_per_experiment": 200000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9429970658774838,
+      "expected_visits_per_experiment": 1737.6991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4691,
+      "of": 5000,
+      "rate": 0.9382,
+      "ci95": [
+       0.9311659340199698,
+       0.9447169001553563
+      ]
+     },
+     "miss_interval_below_exact": 236,
+     "miss_interval_above_exact": 73,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8354062942120999,
+      0.9280091998746841,
+      0.9996407577930213,
+      1.0693162687950912,
+      1.1766325993246531
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4785109892858939,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 2,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 2,
+     "experiments_resolved": 4998,
+     "coverage_among_resolved": {
+      "count": 4690,
+      "of": 4998,
+      "rate": 0.938375350140056,
+      "ci95": [
+       0.931348539844996,
+       0.9448845655402168
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 1,
+      "of": 2,
+      "rate": 0.5,
+      "ci95": [
+       0.01257911709342506,
+       0.9874208829065749
+      ]
+     },
+     "misses": 309,
+     "misses_flagged": 1,
+     "misses_resolved": 308,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       20,
+       1
+      ],
+      "bootstrap": [
+       12,
+       3,
+       20,
+       1
+      ]
+     },
+     "cell_seconds": 10.866759600001387
+    },
+    "10000": {
+     "target": "loss_exceed_T",
+     "n": 20,
+     "N": 10000,
+     "mode": "multinomial",
+     "a": 0.005067302289787749,
+     "exact_relvar": 113.02636102888124,
+     "exact_budget": 11302.636102888122,
+     "unresolved_share_U": 0.0002414718760446441,
+     "queries_per_experiment": 2000000,
+     "p_sum_deviation": 0.0,
+     "dominant_latent_state": {
+      "state": "K=1,S=0",
+      "probability": 0.008688495567073518,
+      "share_of_second_moment": 0.9429970658774838,
+      "expected_visits_per_experiment": 17376.991134147036
+     },
+     "experiments": 5000,
+     "replications_per_experiment": 200,
+     "n_boot": 2000,
+     "coverage": {
+      "count": 4695,
+      "of": 5000,
+      "rate": 0.939,
+      "ci95": [
+       0.9320059073139909,
+       0.9454759221100922
+      ]
+     },
+     "miss_interval_below_exact": 223,
+     "miss_interval_above_exact": 82,
+     "implied_over_exact_quantiles_5_25_50_75_95": [
+      0.8400147491952498,
+      0.9296864324865622,
+      0.9959346377413817,
+      1.0660773134732966,
+      1.1664600850611169
+     ],
+     "rate_implied_below_half_exact": 0.0,
+     "median_interval_hi_over_lo": 1.4700322568905582,
+     "checks_fire": {
+      "U": 0,
+      "Tmax": 0,
+      "z_bias": 3,
+      "pooled/exact": 0,
+      "zero-hit": 0
+     },
+     "experiments_flagged": 3,
+     "experiments_resolved": 4997,
+     "coverage_among_resolved": {
+      "count": 4692,
+      "of": 4997,
+      "rate": 0.9389633780268161,
+      "ci95": [
+       0.9319652387756437,
+       0.945443078760188
+      ]
+     },
+     "coverage_among_flagged": {
+      "count": 3,
+      "of": 3,
+      "rate": 1.0,
+      "ci95": [
+       0.29240177382128674,
+       1.0
+      ]
+     },
+     "misses": 305,
+     "misses_flagged": 0,
+     "misses_resolved": 305,
+     "seeds": {
+      "root": 20261125,
+      "replications": [
+       11,
+       3,
+       20,
+       2
+      ],
+      "bootstrap": [
+       12,
+       3,
+       20,
+       2
+      ]
+     },
+     "cell_seconds": 12.778710400103591
+    }
+   }
+  }
+ },
+ "derived": {
+  "coverage_by_n": {
+   "all_exhausted": {
+    "1000": {
+     "2": 0.8624,
+     "3": 0.5448,
+     "4": 0.1052,
+     "5": 0.1144,
+     "6": 0.112,
+     "8": 0.1148,
+     "10": 0.1138,
+     "12": 0.1068,
+     "15": 0.1054,
+     "20": 0.0002
+    },
+    "10000": {
+     "2": 0.917,
+     "3": 0.7228,
+     "4": 0.6816,
+     "5": 0.6906,
+     "6": 0.6902,
+     "8": 0.6864,
+     "10": 0.6922,
+     "12": 0.1152,
+     "15": 0.0056,
+     "20": 0.0036
+    }
+   },
+   "at_least_2_exhausted": {
+    "1000": {
+     "2": 0.859,
+     "3": 0.89,
+     "4": 0.9024,
+     "5": 0.9076,
+     "6": 0.9106,
+     "8": 0.8996,
+     "10": 0.9142,
+     "12": 0.9124,
+     "15": 0.9216,
+     "20": 0.9296
+    },
+    "10000": {
+     "2": 0.9112,
+     "3": 0.9174,
+     "4": 0.9236,
+     "5": 0.9276,
+     "6": 0.9272,
+     "8": 0.9286,
+     "10": 0.9326,
+     "12": 0.929,
+     "15": 0.935,
+     "20": 0.944
+    }
+   },
+   "loss_exceed_T": {
+    "1000": {
+     "2": 0.9354,
+     "3": 0.9358,
+     "4": 0.9384,
+     "5": 0.9398,
+     "6": 0.937,
+     "8": 0.9396,
+     "10": 0.941,
+     "12": 0.9468,
+     "15": 0.9408,
+     "20": 0.9382
+    },
+    "10000": {
+     "2": 0.9392,
+     "3": 0.9424,
+     "4": 0.9406,
+     "5": 0.9402,
+     "6": 0.9452,
+     "8": 0.9414,
+     "10": 0.9356,
+     "12": 0.9472,
+     "15": 0.942,
+     "20": 0.939
+    }
+   }
+  },
+  "coverage_range_for_n_at_least": {
+   "all_exhausted": {
+    "N=1000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.8624,
+      "at_max": [
+       2,
+       1000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.5448,
+      "at_max": [
+       3,
+       1000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1148,
+      "at_max": [
+       8,
+       1000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1148,
+      "at_max": [
+       8,
+       1000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1148,
+      "at_max": [
+       8,
+       1000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1148,
+      "at_max": [
+       8,
+       1000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1138,
+      "at_max": [
+       10,
+       1000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1068,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1054,
+      "at_max": [
+       15,
+       1000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.0002,
+      "at_max": [
+       20,
+       1000
+      ]
+     }
+    },
+    "N=10000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.917,
+      "at_max": [
+       2,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.7228,
+      "at_max": [
+       3,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.1152,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.0056,
+      "at_max": [
+       15,
+       10000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.0036,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.0036,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    },
+    "both_budgets": {
+     "2": {
+      "cells": 20,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.917,
+      "at_max": [
+       2,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 18,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.7228,
+      "at_max": [
+       3,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 16,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 14,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 12,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 10,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 8,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.6922,
+      "at_max": [
+       10,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 6,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1152,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 4,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.1054,
+      "at_max": [
+       15,
+       1000
+      ]
+     },
+     "20": {
+      "cells": 2,
+      "coverage_min": 0.0002,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.0036,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted": {
+    "N=1000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.859,
+      "at_min": [
+       2,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.89,
+      "at_min": [
+       3,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.9124,
+      "at_min": [
+       12,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.9124,
+      "at_min": [
+       12,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.9216,
+      "at_min": [
+       15,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.9296,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9296,
+      "at_max": [
+       20,
+       1000
+      ]
+     }
+    },
+    "N=10000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.9112,
+      "at_min": [
+       2,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.9174,
+      "at_min": [
+       3,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.9236,
+      "at_min": [
+       4,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.9272,
+      "at_min": [
+       6,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.9272,
+      "at_min": [
+       6,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.9286,
+      "at_min": [
+       8,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.929,
+      "at_min": [
+       12,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.929,
+      "at_min": [
+       12,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.935,
+      "at_min": [
+       15,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.944,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    },
+    "both_budgets": {
+     "2": {
+      "cells": 20,
+      "coverage_min": 0.859,
+      "at_min": [
+       2,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 18,
+      "coverage_min": 0.89,
+      "at_min": [
+       3,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 16,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 14,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 12,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 10,
+      "coverage_min": 0.8996,
+      "at_min": [
+       8,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 8,
+      "coverage_min": 0.9124,
+      "at_min": [
+       12,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 6,
+      "coverage_min": 0.9124,
+      "at_min": [
+       12,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 4,
+      "coverage_min": 0.9216,
+      "at_min": [
+       15,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     },
+     "20": {
+      "cells": 2,
+      "coverage_min": 0.9296,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.944,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    }
+   },
+   "loss_exceed_T": {
+    "N=1000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.9354,
+      "at_min": [
+       2,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.9358,
+      "at_min": [
+       3,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.937,
+      "at_min": [
+       6,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.937,
+      "at_min": [
+       6,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.937,
+      "at_min": [
+       6,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9468,
+      "at_max": [
+       12,
+       1000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9408,
+      "at_max": [
+       15,
+       1000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9382,
+      "at_max": [
+       20,
+       1000
+      ]
+     }
+    },
+    "N=10000": {
+     "2": {
+      "cells": 10,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 9,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 8,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 7,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 6,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 5,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 4,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 3,
+      "coverage_min": 0.939,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 2,
+      "coverage_min": 0.939,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.942,
+      "at_max": [
+       15,
+       10000
+      ]
+     },
+     "20": {
+      "cells": 1,
+      "coverage_min": 0.939,
+      "at_min": [
+       20,
+       10000
+      ],
+      "coverage_max": 0.939,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    },
+    "both_budgets": {
+     "2": {
+      "cells": 20,
+      "coverage_min": 0.9354,
+      "at_min": [
+       2,
+       1000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "3": {
+      "cells": 18,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "4": {
+      "cells": 16,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "5": {
+      "cells": 14,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "6": {
+      "cells": 12,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "8": {
+      "cells": 10,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "10": {
+      "cells": 8,
+      "coverage_min": 0.9356,
+      "at_min": [
+       10,
+       10000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "12": {
+      "cells": 6,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.9472,
+      "at_max": [
+       12,
+       10000
+      ]
+     },
+     "15": {
+      "cells": 4,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.942,
+      "at_max": [
+       15,
+       10000
+      ]
+     },
+     "20": {
+      "cells": 2,
+      "coverage_min": 0.9382,
+      "at_min": [
+       20,
+       1000
+      ],
+      "coverage_max": 0.939,
+      "at_max": [
+       20,
+       10000
+      ]
+     }
+    }
+   }
+  },
+  "coverage_where_U_check_fires": {
+   "all_exhausted": {
+    "cells": 18,
+    "coverage_min": 0.0002,
+    "at_min": [
+     20,
+     1000
+    ],
+    "coverage_max": 0.7228,
+    "at_max": [
+     3,
+     10000
+    ]
+   },
+   "at_least_2_exhausted": null,
+   "loss_exceed_T": null
+  },
+  "coverage_where_U_check_passes": {
+   "all_exhausted": {
+    "cells": 2,
+    "coverage_min": 0.8624,
+    "at_min": [
+     2,
+     1000
+    ],
+    "coverage_max": 0.917,
+    "at_max": [
+     2,
+     10000
+    ]
+   },
+   "at_least_2_exhausted": {
+    "cells": 20,
+    "coverage_min": 0.859,
+    "at_min": [
+     2,
+     1000
+    ],
+    "coverage_max": 0.944,
+    "at_max": [
+     20,
+     10000
+    ]
+   },
+   "loss_exceed_T": {
+    "cells": 20,
+    "coverage_min": 0.9354,
+    "at_min": [
+     2,
+     1000
+    ],
+    "coverage_max": 0.9472,
+    "at_max": [
+     12,
+     10000
+    ]
+   },
+   "all_targets": {
+    "cells": 42,
+    "coverage_min": 0.859,
+    "at_min": [
+     2,
+     1000
+    ],
+    "coverage_max": 0.9472,
+    "at_max": [
+     12,
+     10000
+    ]
+   }
+  },
+  "experiments_where_all_checks_pass": {
+   "all_exhausted": {
+    "experiments": 8761,
+    "interval_misses_exact": 830,
+    "miss_rate": 0.0947380436023285,
+    "miss_rate_ci95": [
+     0.08868421458113387,
+     0.10106288504690691
+    ],
+    "nominal_miss_rate": 0.05
+   },
+   "at_least_2_exhausted": {
+    "experiments": 95287,
+    "interval_misses_exact": 7339,
+    "miss_rate": 0.07701995025554378,
+    "miss_rate_ci95": [
+     0.07533470485721666,
+     0.07873099650842791
+    ],
+    "nominal_miss_rate": 0.05
+   },
+   "loss_exceed_T": {
+    "experiments": 99939,
+    "interval_misses_exact": 5964,
+    "miss_rate": 0.05967640260558941,
+    "miss_rate_ci95": [
+     0.058215536321164024,
+     0.06116288780006658
+    ],
+    "nominal_miss_rate": 0.05
+   },
+   "all_targets": {
+    "experiments": 203987,
+    "interval_misses_exact": 14133,
+    "miss_rate": 0.06928382691053842,
+    "miss_rate_ci95": [
+     0.06818552737253816,
+     0.07039438498844683
+    ],
+    "nominal_miss_rate": 0.05
+   }
+  },
+  "misses_and_the_checks": {
+   "experiments": 300000,
+   "interval_misses_exact": 77431,
+   "of_which_a_check_fires": 63298,
+   "fraction_of_misses_with_a_check_firing": 0.8174762046208883,
+   "experiments_where_a_check_fires": 96013,
+   "miss_rate_where_a_check_fires": 0.6592648912126483
+  }
+ },
+ "shortcut_check": {
+  "all_exhausted|n=2|N=1000": {
+   "target": "all_exhausted",
+   "n": 2,
+   "N": 1000,
+   "mode": "sampler",
+   "a": 3.163304630917768e-05,
+   "exact_relvar": 1460.287425306835,
+   "exact_budget": 146028.7425306835,
+   "unresolved_share_U": 0.07888378780194603,
+   "queries_per_experiment": 200000,
+   "p_sum_deviation": 0.0,
+   "dominant_latent_state": {
+    "state": "K=1,S=1",
+    "probability": 0.00013265077616548418,
+    "share_of_second_moment": 0.9112951505938386,
+    "expected_visits_per_experiment": 26.530155233096835
+   },
+   "experiments": 1000,
+   "replications_per_experiment": 200,
+   "n_boot": 2000,
+   "coverage": {
+    "count": 864,
+    "of": 1000,
+    "rate": 0.864,
+    "ci95": [
+     0.8411813690859783,
+     0.8846498223761183
+    ]
+   },
+   "miss_interval_below_exact": 130,
+   "miss_interval_above_exact": 6,
+   "implied_over_exact_quantiles_5_25_50_75_95": [
+    0.6473308058132531,
+    0.7952730337137861,
+    0.9269993997220902,
+    1.1074186320347426,
+    1.601538926670006
+   ],
+   "rate_implied_below_half_exact": 0.003,
+   "median_interval_hi_over_lo": 2.242865761879771,
+   "checks_fire": {
+    "U": 0,
+    "Tmax": 168,
+    "z_bias": 5,
+    "pooled/exact": 142,
+    "zero-hit": 0
+   },
+   "experiments_flagged": 234,
+   "experiments_resolved": 766,
+   "coverage_among_resolved": {
+    "count": 682,
+    "of": 766,
+    "rate": 0.8903394255874674,
+    "ci95": [
+     0.8660385194912583,
+     0.9115829448011726
+    ]
+   },
+   "coverage_among_flagged": {
+    "count": 182,
+    "of": 234,
+    "rate": 0.7777777777777778,
+    "ci95": [
+     0.7190175545595453,
+     0.8293546329421269
+    ]
+   },
+   "misses": 136,
+   "misses_flagged": 52,
+   "misses_resolved": 84,
+   "seeds": {
+    "root": 20261125,
+    "replications": [
+     13,
+     1,
+     2,
+     1
+    ],
+    "replications_extra_id": "the experiment index",
+    "bootstrap": [
+     14,
+     1,
+     2,
+     1
+    ]
+   },
+   "cell_seconds": 11.277952499920502,
+   "multinomial_grid_cell_coverage": {
+    "count": 4312,
+    "of": 5000,
+    "rate": 0.8624,
+    "ci95": [
+     0.852540067361715,
+     0.8718346988704315
+    ]
+   },
+   "two_proportion_z_sampler_vs_multinomial": 0.1341899126949419,
+   "two_sided_p": 0.8932524022729629,
+   "flagged_rate_sampler_vs_multinomial": [
+    0.234,
+    0.2386
+   ]
+  },
+  "all_exhausted|n=5|N=1000": {
+   "target": "all_exhausted",
+   "n": 5,
+   "N": 1000,
+   "mode": "sampler",
+   "a": 5.420526913467553e-07,
+   "exact_relvar": 48896.417976868455,
+   "exact_budget": 4889641.797686844,
+   "unresolved_share_U": 0.8910889226697647,
+   "queries_per_experiment": 200000,
+   "p_sum_deviation": 0.0,
+   "dominant_latent_state": {
+    "state": "K=2,S=1",
+    "probability": 5.905840000271488e-07,
+    "share_of_second_moment": 0.8497590763314692,
+    "expected_visits_per_experiment": 0.11811680000542975
+   },
+   "experiments": 1000,
+   "replications_per_experiment": 200,
+   "n_boot": 2000,
+   "coverage": {
+    "count": 96,
+    "of": 1000,
+    "rate": 0.096,
+    "ci95": [
+     0.07845203624742246,
+     0.11596664336287679
+    ]
+   },
+   "miss_interval_below_exact": 903,
+   "miss_interval_above_exact": 1,
+   "implied_over_exact_quantiles_5_25_50_75_95": [
+    0.0791990281418393,
+    0.09346816263274411,
+    0.11010686809655626,
+    0.13214035154636455,
+    7.250290799399612
+   ],
+   "rate_implied_below_half_exact": 0.903,
+   "median_interval_hi_over_lo": 2.1563483919624664,
+   "checks_fire": {
+    "U": 1000,
+    "Tmax": 170,
+    "z_bias": 20,
+    "pooled/exact": 1000,
+    "zero-hit": 0
+   },
+   "experiments_flagged": 1000,
+   "experiments_resolved": 0,
+   "coverage_among_resolved": {
+    "count": 0,
+    "of": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "coverage_among_flagged": {
+    "count": 96,
+    "of": 1000,
+    "rate": 0.096,
+    "ci95": [
+     0.07845203624742246,
+     0.11596664336287679
+    ]
+   },
+   "misses": 904,
+   "misses_flagged": 904,
+   "misses_resolved": 0,
+   "seeds": {
+    "root": 20261125,
+    "replications": [
+     13,
+     1,
+     5,
+     1
+    ],
+    "replications_extra_id": "the experiment index",
+    "bootstrap": [
+     14,
+     1,
+     5,
+     1
+    ]
+   },
+   "cell_seconds": 11.503307900042273,
+   "multinomial_grid_cell_coverage": {
+    "count": 572,
+    "of": 5000,
+    "rate": 0.1144,
+    "ci95": [
+     0.10570442776805115,
+     0.12354853222083002
+    ]
+   },
+   "two_proportion_z_sampler_vs_multinomial": -1.6886714027215022,
+   "two_sided_p": 0.09128241885746899,
+   "flagged_rate_sampler_vs_multinomial": [
+    1.0,
+    1.0
+   ]
+  },
+  "all_exhausted|n=5|N=10000": {
+   "target": "all_exhausted",
+   "n": 5,
+   "N": 10000,
+   "mode": "sampler",
+   "a": 5.420526913467553e-07,
+   "exact_relvar": 48896.417976868455,
+   "exact_budget": 4889641.797686844,
+   "unresolved_share_U": 0.8910889226680933,
+   "queries_per_experiment": 2000000,
+   "p_sum_deviation": 0.0,
+   "dominant_latent_state": {
+    "state": "K=2,S=1",
+    "probability": 5.905840000271488e-07,
+    "share_of_second_moment": 0.8497590763314692,
+    "expected_visits_per_experiment": 1.1811680000542975
+   },
+   "experiments": 500,
+   "replications_per_experiment": 200,
+   "n_boot": 2000,
+   "coverage": {
+    "count": 340,
+    "of": 500,
+    "rate": 0.68,
+    "ci95": [
+     0.6371368671818596,
+     0.7207187772558422
+    ]
+   },
+   "miss_interval_below_exact": 158,
+   "miss_interval_above_exact": 2,
+   "implied_over_exact_quantiles_5_25_50_75_95": [
+    0.10339693001671514,
+    0.1255147738566927,
+    0.8193405093370465,
+    1.5275110720794975,
+    2.358261391991705
+   ],
+   "rate_implied_below_half_exact": 0.316,
+   "median_interval_hi_over_lo": 22.5540566642796,
+   "checks_fire": {
+    "U": 500,
+    "Tmax": 339,
+    "z_bias": 45,
+    "pooled/exact": 330,
+    "zero-hit": 0
+   },
+   "experiments_flagged": 500,
+   "experiments_resolved": 0,
+   "coverage_among_resolved": {
+    "count": 0,
+    "of": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "coverage_among_flagged": {
+    "count": 340,
+    "of": 500,
+    "rate": 0.68,
+    "ci95": [
+     0.6371368671818596,
+     0.7207187772558422
+    ]
+   },
+   "misses": 160,
+   "misses_flagged": 160,
+   "misses_resolved": 0,
+   "seeds": {
+    "root": 20261125,
+    "replications": [
+     13,
+     1,
+     5,
+     2
+    ],
+    "replications_extra_id": "the experiment index",
+    "bootstrap": [
+     14,
+     1,
+     5,
+     2
+    ]
+   },
+   "cell_seconds": 20.69915769994259,
+   "multinomial_grid_cell_coverage": {
+    "count": 3453,
+    "of": 5000,
+    "rate": 0.6906,
+    "ci95": [
+     0.677578861195897,
+     0.7033982650160464
+    ]
+   },
+   "two_proportion_z_sampler_vs_multinomial": -0.48848252565293643,
+   "two_sided_p": 0.6252081001327716,
+   "flagged_rate_sampler_vs_multinomial": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "driver_replay": {
+  "source": "results/classical_extension/scaling_is.json (committed driver result), CMC cells",
+  "cells": {
+   "all_exhausted|n=2": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 144251.09387531527,
+      "implied_budget_ci95": [
+       86881.21043340064,
+       219691.54383605495
+      ],
+      "rel_rmse": 1.2010457688003204,
+      "pooled_over_exact": 0.9027262752061791,
+      "unresolved_share": 0.07888378780194603,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 136888.37966884254,
+      "implied_budget_ci95": [
+       108164.86396510403,
+       170797.57855259336
+      ],
+      "rel_rmse": 0.3699842965165448,
+      "pooled_over_exact": 0.8478611735191492,
+      "unresolved_share": 0.07886383338098309,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=3": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 643590.4308645685,
+      "implied_budget_ci95": [
+       416553.1498502951,
+       894945.2129424207
+      ],
+      "rel_rmse": 2.536908415502161,
+      "pooled_over_exact": 0.8276292676555148,
+      "unresolved_share": 0.2913837552741108,
+      "checks_fire": [
+       "U"
+      ],
+      "key": [
+       1,
+       4,
+       3,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 1103341.777264294,
+      "implied_budget_ci95": [
+       563478.3157017444,
+       1878632.8110488206
+      ],
+      "rel_rmse": 1.0504007698323028,
+      "pooled_over_exact": 1.236070807944163,
+      "unresolved_share": 0.2913836104968678,
+      "checks_fire": [
+       "U",
+       "Tmax"
+      ],
+      "key": [
+       1,
+       4,
+       3,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=4": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 743422.0879214412,
+      "implied_budget_ci95": [
+       467429.2475105195,
+       1066426.4780250583
+      ],
+      "rel_rmse": 2.7265767693601464,
+      "pooled_over_exact": 0.4184974394115722,
+      "unresolved_share": 0.6298532962632043,
+      "checks_fire": [
+       "U",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       4,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 3097083.1902626655,
+      "implied_budget_ci95": [
+       598047.4670397018,
+       6420014.026555264
+      ],
+      "rel_rmse": 1.7598531729274083,
+      "pooled_over_exact": 1.9412076396201277,
+      "unresolved_share": 0.6298532956543147,
+      "checks_fire": [
+       "U",
+       "Tmax",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       4,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=5": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 440051.988375601,
+      "implied_budget_ci95": [
+       209739.12592397604,
+       818249.9876956578
+      ],
+      "rel_rmse": 2.0977416151080215,
+      "pooled_over_exact": 0.06564363525187863,
+      "unresolved_share": 0.8910889226697647,
+      "checks_fire": [
+       "U",
+       "Tmax",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       5,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 532521.1874602254,
+      "implied_budget_ci95": [
+       452245.2991057386,
+       618969.2688113868
+      ],
+      "rel_rmse": 0.7297404932304534,
+      "pooled_over_exact": 0.10669749820716472,
+      "unresolved_share": 0.8910889226680933,
+      "checks_fire": [
+       "U",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       5,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=6": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 355546.9202553722,
+      "implied_budget_ci95": [
+       250543.93347327947,
+       480862.6201697773
+      ],
+      "rel_rmse": 1.8855951852276571,
+      "pooled_over_exact": 0.025188671480645977,
+      "unresolved_share": 0.972153732901488,
+      "checks_fire": [
+       "U",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       6,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 10667426.152542964,
+      "implied_budget_ci95": [
+       434488.04530849005,
+       31037335.888428513
+      ],
+      "rel_rmse": 3.2661025936952695,
+      "pooled_over_exact": 0.779866918137466,
+      "unresolved_share": 0.9721537329014845,
+      "checks_fire": [
+       "U",
+       "Tmax"
+      ],
+      "key": [
+       1,
+       4,
+       6,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=8": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 156440.66787822233,
+      "implied_budget_ci95": [
+       127542.40542260525,
+       193099.26750492828
+      ],
+      "rel_rmse": 1.2507624389876055,
+      "pooled_over_exact": 0.0014036273177592657,
+      "unresolved_share": 0.9987584712498063,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       8,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 488813.40662383765,
+      "implied_budget_ci95": [
+       443042.1927113388,
+       534439.1298357359
+      ],
+      "rel_rmse": 0.6991519195595746,
+      "pooled_over_exact": 0.0012586759142041383,
+      "unresolved_share": 0.9987584712498063,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       8,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=10": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 86766.43668356951,
+      "implied_budget_ci95": [
+       82070.86315123341,
+       91243.58558498046
+      ],
+      "rel_rmse": 0.9314850330712219,
+      "pooled_over_exact": 4.770949136656465e-05,
+      "unresolved_share": 0.9999578030453459,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       10,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 770942.4963366033,
+      "implied_budget_ci95": [
+       747829.417626135,
+       794061.6536908374
+      ],
+      "rel_rmse": 0.878033311632653,
+      "pooled_over_exact": 4.659606340811345e-05,
+      "unresolved_share": 0.9999578030453459,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       10,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=12": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 95766.70824104824,
+      "implied_budget_ci95": [
+       93975.96157891485,
+       97370.66849614047
+      ],
+      "rel_rmse": 0.9786046609384622,
+      "pooled_over_exact": 8.940040694183925e-07,
+      "unresolved_share": 0.9999989686003354,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       12,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 951118.2958639372,
+      "implied_budget_ci95": [
+       945027.6521332975,
+       956741.6140452069
+      ],
+      "rel_rmse": 0.9752529394285041,
+      "pooled_over_exact": 9.251629605560716e-07,
+      "unresolved_share": 0.9999989686003354,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       12,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=15": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 99417.91196549477,
+      "implied_budget_ci95": [
+       99217.04996439244,
+       99618.36219790553
+      ],
+      "rel_rmse": 0.997085312124769,
+      "pooled_over_exact": 2.904129254740271e-09,
+      "unresolved_share": 0.9999999973428089,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       15,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 994331.9694266128,
+      "implied_budget_ci95": [
+       993645.5972660253,
+       994978.8074284523
+      ],
+      "rel_rmse": 0.9971619574706072,
+      "pooled_over_exact": 2.803791833833408e-09,
+      "unresolved_share": 0.9999999973428089,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       15,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "all_exhausted|n=20": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 99989.50448840734,
+      "implied_budget_ci95": [
+       99985.68833177301,
+       99993.00289108038
+      ],
+      "rel_rmse": 0.9999475210650175,
+      "pooled_over_exact": 9.535288283390213e-14,
+      "unresolved_share": 0.9999999999999234,
+      "checks_fire": [
+       "U",
+       "z_bias",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       20,
+       1,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 70538343.65190512,
+      "implied_budget_ci95": [
+       999910.2894938325,
+       174845993.5401375
+      ],
+      "rel_rmse": 8.398710832735292,
+      "pooled_over_exact": 0.004068427811659152,
+      "unresolved_share": 0.9999999999999234,
+      "checks_fire": [
+       "U",
+       "Tmax",
+       "pooled/exact"
+      ],
+      "key": [
+       1,
+       4,
+       20,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=2": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 138117.8961383626,
+      "implied_budget_ci95": [
+       79769.99674094708,
+       207738.32992089697
+      ],
+      "rel_rmse": 1.1752357046072188,
+      "pooled_over_exact": 0.8341170775648695,
+      "unresolved_share": 0.07888378780194603,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 147220.43097366678,
+      "implied_budget_ci95": [
+       115402.60396019615,
+       182875.8067587088
+      ],
+      "rel_rmse": 0.38369314689432077,
+      "pooled_over_exact": 0.9965859645787134,
+      "unresolved_share": 0.07886383338098309,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=3": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 142672.3242579695,
+      "implied_budget_ci95": [
+       75846.47859594211,
+       234855.43073429947
+      ],
+      "rel_rmse": 1.1944552074396493,
+      "pooled_over_exact": 1.2872158926689719,
+      "unresolved_share": 0.0412979186564344,
+      "checks_fire": [
+       "Tmax"
+      ],
+      "key": [
+       1,
+       4,
+       3,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 103409.7618898807,
+      "implied_budget_ci95": [
+       81901.43492819632,
+       127898.3978627542
+      ],
+      "rel_rmse": 0.3215738824747444,
+      "pooled_over_exact": 0.9388360271786298,
+      "unresolved_share": 0.04126382642936625,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       3,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=4": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 102791.81663859438,
+      "implied_budget_ci95": [
+       74805.96821563711,
+       134719.93589918176
+      ],
+      "rel_rmse": 1.0138629919204785,
+      "pooled_over_exact": 1.4236230806235795,
+      "unresolved_share": 0.023661360480475582,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       4,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 77862.64790778309,
+      "implied_budget_ci95": [
+       62119.03594865182,
+       93937.69319647952
+      ],
+      "rel_rmse": 0.27903879283673644,
+      "pooled_over_exact": 0.9521184188101997,
+      "unresolved_share": 0.023612079095237062,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       4,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=5": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 64524.10635434745,
+      "implied_budget_ci95": [
+       39363.69393296087,
+       95839.15140856567
+      ],
+      "rel_rmse": 0.8032689857970832,
+      "pooled_over_exact": 1.0190957161077245,
+      "unresolved_share": 0.01480097961760605,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       5,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 65066.16703478315,
+      "implied_budget_ci95": [
+       53105.76974701284,
+       77861.75501709752
+      ],
+      "rel_rmse": 0.2550807069042721,
+      "pooled_over_exact": 0.978389094627072,
+      "unresolved_share": 0.014723943888788263,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       5,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=6": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 44846.98514192316,
+      "implied_budget_ci95": [
+       29430.887463630326,
+       64879.40292823962
+      ],
+      "rel_rmse": 0.6696789166602393,
+      "pooled_over_exact": 0.9363468058303923,
+      "unresolved_share": 0.010745983944970516,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       6,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 49178.74664012464,
+      "implied_budget_ci95": [
+       37222.514832848865,
+       63142.96618452932
+      ],
+      "rel_rmse": 0.2217628161800906,
+      "pooled_over_exact": 0.9671922630246392,
+      "unresolved_share": 0.010639801605146026,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       6,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=8": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 29742.51822765131,
+      "implied_budget_ci95": [
+       20988.73096444962,
+       39857.3632512053
+      ],
+      "rel_rmse": 0.5453670161244748,
+      "pooled_over_exact": 1.1336204633819231,
+      "unresolved_share": 0.006770919565012039,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       8,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 28004.933202034063,
+      "implied_budget_ci95": [
+       21867.872494280513,
+       34569.454881760175
+      ],
+      "rel_rmse": 0.16734674541811104,
+      "pooled_over_exact": 0.9847544994917815,
+      "unresolved_share": 0.0065655154461214974,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       8,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=10": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 19213.193990774358,
+      "implied_budget_ci95": [
+       12953.778683260714,
+       27114.313769111137
+      ],
+      "rel_rmse": 0.43832857528085434,
+      "pooled_over_exact": 1.0160316320488023,
+      "unresolved_share": 0.005144829155364997,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       10,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 19276.466215395056,
+      "implied_budget_ci95": [
+       15968.400114566424,
+       23217.344061376814
+      ],
+      "rel_rmse": 0.13883971411449628,
+      "pooled_over_exact": 0.9751075631112185,
+      "unresolved_share": 0.004788339930404701,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       10,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=12": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10726.283417751096,
+      "implied_budget_ci95": [
+       7261.382050066461,
+       15191.158572093856
+      ],
+      "rel_rmse": 0.3275100520251416,
+      "pooled_over_exact": 0.9005973966751938,
+      "unresolved_share": 0.004304915992828238,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       12,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 10253.58272860883,
+      "implied_budget_ci95": [
+       8599.287352331385,
+       12102.468909400493
+      ],
+      "rel_rmse": 0.10125997594612016,
+      "pooled_over_exact": 0.975741942772156,
+      "unresolved_share": 0.003749838814280729,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       12,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=15": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 8073.24016728599,
+      "implied_budget_ci95": [
+       5929.67972684595,
+       10736.605937223509
+      ],
+      "rel_rmse": 0.28413447814874543,
+      "pooled_over_exact": 0.9797012954436837,
+      "unresolved_share": 0.0035823189733607203,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       15,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 8747.968480701049,
+      "implied_budget_ci95": [
+       7254.792784199952,
+       10447.88155718793
+      ],
+      "rel_rmse": 0.09353057511157006,
+      "pooled_over_exact": 0.9174299215726011,
+      "unresolved_share": 0.002669410360135847,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       15,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "at_least_2_exhausted|n=20": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 5859.489433752393,
+      "implied_budget_ci95": [
+       4702.130589904856,
+       7160.05182752875
+      ],
+      "rel_rmse": 0.24206382285984815,
+      "pooled_over_exact": 1.1309765105166862,
+      "unresolved_share": 0.0029355390976522123,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       20,
+       2,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 5610.43082343154,
+      "implied_budget_ci95": [
+       4369.594313217257,
+       7046.216242213461
+      ],
+      "rel_rmse": 0.07490280918251026,
+      "pooled_over_exact": 0.9844681946143571,
+      "unresolved_share": 0.0015473480084292354,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       20,
+       2,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=2": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 1768.5524048952047,
+      "implied_budget_ci95": [
+       1457.7009719665596,
+       2105.3977537226806
+      ],
+      "rel_rmse": 0.1329869318728425,
+      "pooled_over_exact": 1.0116979818995875,
+      "unresolved_share": 0.011722106481411683,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 2081.826013185677,
+      "implied_budget_ci95": [
+       1718.9288152590227,
+       2476.8061435916884
+      ],
+      "rel_rmse": 0.04562703160611785,
+      "pooled_over_exact": 0.998390468219392,
+      "unresolved_share": 0.00022936379978730586,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       2,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=3": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 2467.256004912062,
+      "implied_budget_ci95": [
+       2020.452099286571,
+       2957.859133696715
+      ],
+      "rel_rmse": 0.15707501408282804,
+      "pooled_over_exact": 0.9814660093837287,
+      "unresolved_share": 0.013337505570355667,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       3,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 2261.507966915572,
+      "implied_budget_ci95": [
+       1843.535078132476,
+       2750.378230347878
+      ],
+      "rel_rmse": 0.0475553148124957,
+      "pooled_over_exact": 0.9944949067627613,
+      "unresolved_share": 0.0002425411144063671,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       3,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=4": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 8067.787173045051,
+      "implied_budget_ci95": [
+       6425.710266342903,
+       9909.608768486845
+      ],
+      "rel_rmse": 0.28403850395756297,
+      "pooled_over_exact": 0.9754080466799401,
+      "unresolved_share": 0.017193385924828372,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       4,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 8194.387981210008,
+      "implied_budget_ci95": [
+       6762.24810142164,
+       9680.91518102826
+      ],
+      "rel_rmse": 0.09052285888774178,
+      "pooled_over_exact": 0.9938678202017043,
+      "unresolved_share": 0.0003120172500623247,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       4,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=5": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10618.283702956382,
+      "implied_budget_ci95": [
+       8710.025562925453,
+       12386.120174126381
+      ],
+      "rel_rmse": 0.325857080680417,
+      "pooled_over_exact": 0.9803960995295831,
+      "unresolved_share": 0.014509014290419247,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       5,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 9862.058596174193,
+      "implied_budget_ci95": [
+       8043.791790030197,
+       11911.268153143239
+      ],
+      "rel_rmse": 0.09930789795466519,
+      "pooled_over_exact": 1.0124244181522895,
+      "unresolved_share": 0.0002610356139665772,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       5,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=6": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 11339.9786178223,
+      "implied_budget_ci95": [
+       9084.290136532223,
+       13927.3885361792
+      ],
+      "rel_rmse": 0.33674884733020694,
+      "pooled_over_exact": 0.9711351908832233,
+      "unresolved_share": 0.014693407215552116,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       6,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 11216.559283131126,
+      "implied_budget_ci95": [
+       9180.77924739288,
+       13358.070259682618
+      ],
+      "rel_rmse": 0.10590825880511458,
+      "pooled_over_exact": 0.9984381942657287,
+      "unresolved_share": 0.00026403708270726785,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       6,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=8": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10315.008782311268,
+      "implied_budget_ci95": [
+       8227.699435944596,
+       12653.860246692744
+      ],
+      "rel_rmse": 0.3211698737788348,
+      "pooled_over_exact": 0.9743779262376643,
+      "unresolved_share": 0.015399846623703068,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       8,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 11001.913432384958,
+      "implied_budget_ci95": [
+       8648.061890425544,
+       13687.166986795573
+      ],
+      "rel_rmse": 0.10489000635134388,
+      "pooled_over_exact": 0.9909654005844629,
+      "unresolved_share": 0.00027660355574278116,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       8,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=10": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10793.0654197205,
+      "implied_budget_ci95": [
+       8301.57653352069,
+       13579.648985621581
+      ],
+      "rel_rmse": 0.32852801128245523,
+      "pooled_over_exact": 1.022789672004114,
+      "unresolved_share": 0.013667559794229404,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       10,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 12401.533010969602,
+      "implied_budget_ci95": [
+       9946.58995286419,
+       15017.115337698811
+      ],
+      "rel_rmse": 0.11136217046631951,
+      "pooled_over_exact": 1.006639258058412,
+      "unresolved_share": 0.00024544169007621855,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       10,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=12": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10601.95530548141,
+      "implied_budget_ci95": [
+       8813.750188191001,
+       12588.263972516028
+      ],
+      "rel_rmse": 0.3256064389025717,
+      "pooled_over_exact": 1.0375141021624317,
+      "unresolved_share": 0.013886587804643425,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       12,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 12046.34877055423,
+      "implied_budget_ci95": [
+       9730.416472092693,
+       14627.689144380953
+      ],
+      "rel_rmse": 0.10975585984608854,
+      "pooled_over_exact": 1.0058967651267088,
+      "unresolved_share": 0.0002493719782775063,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       12,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=15": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 10272.8923007546,
+      "implied_budget_ci95": [
+       8449.133769699654,
+       12196.100778282584
+      ],
+      "rel_rmse": 0.3205135301473965,
+      "pooled_over_exact": 1.0053993659389593,
+      "unresolved_share": 0.013450729864117791,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       15,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 9005.971126205857,
+      "implied_budget_ci95": [
+       7396.675082760676,
+       10734.421165064412
+      ],
+      "rel_rmse": 0.09489979518526823,
+      "pooled_over_exact": 1.007765897579805,
+      "unresolved_share": 0.0002415474648909217,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       15,
+       3,
+       2
+      ]
+     }
+    }
+   },
+   "loss_exceed_T|n=20": {
+    "max_rel_diff": 0.0,
+    "budget_cells": 2,
+    "same_resolved_verdict": 2,
+    "same_checks_fire": 2,
+    "replayed": {
+     "1000": {
+      "implied_budget": 12450.79769395855,
+      "implied_budget_ci95": [
+       9910.520036894113,
+       15379.055805778828
+      ],
+      "rel_rmse": 0.35285687883274364,
+      "pooled_over_exact": 1.0103263544738497,
+      "unresolved_share": 0.013446701186997562,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       20,
+       3,
+       1
+      ]
+     },
+     "10000": {
+      "implied_budget": 11522.033640661331,
+      "implied_budget_ci95": [
+       9336.877688067225,
+       13939.694944368195
+      ],
+      "rel_rmse": 0.10734073616601171,
+      "pooled_over_exact": 0.9909994516994938,
+      "unresolved_share": 0.0002414718760446441,
+      "checks_fire": [],
+      "key": [
+       1,
+       4,
+       20,
+       3,
+       2
+      ]
+     }
+    }
+   }
+  },
+  "overall": {
+   "budget_cells_compared": 60,
+   "max_rel_diff_any_field": 0.0,
+   "same_resolved_verdict": 60,
+   "same_checks_fire": 60
+  }
+ }
+}
