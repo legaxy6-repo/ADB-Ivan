@@ -11,7 +11,8 @@ What it does
   1. Reads the CPU load for a few seconds and refuses to start above --max-load percent (override: --force).
   2. Creates a clean `git worktree` (detached HEAD) in a temporary folder, so that nothing in your working tree is
      read or written. The comparison is against the files as committed at HEAD (git show), not against your files.
-  3. Runs each step's command there with a stopwatch (the same command that docs/CLASSICAL_EXTENSION.md lists).
+  3. Runs each step's command there with a stopwatch (the same command that docs/CLASSICAL_EXTENSION.md lists), with
+     QJLB_ROOT removed from the environment (no step needs the official package).
   4. Compares each regenerated file with the committed one. JSON: analysis/compare_results.py (every result leaf
      exactly equal; timing leaves ignored; environment fields reported). Markdown: line by line (CRLF read as LF);
      lines that carry wall-clock values are expected to differ and are listed. PNG: SHA-256 (informative).
@@ -48,21 +49,52 @@ OUT_JSON = REPO / RC / "regeneration_check.json"
 # name, fast?, command (run with this interpreter from the worktree root; {tmp} = a fresh temporary folder),
 # files to copy from the committed tree into {tmp} first, outputs [(where, committed path, kind)], micro-timing blocks to keep
 STEPS = [
+    # --- Stage 2 (n-country scaling study); reproduction first: scaling_is.json embeds reproduction.json
     dict(name="reproduction", fast=True, cmd=["analysis/reproduce_scaling.py"],
          outputs=[("wt", f"{RC}/reproduction.json", "json")], micro=[]),
     dict(name="scaling_is", fast=True, cmd=["analysis/benchmark_scaling_is.py", "--workers", "8"],
          outputs=[("wt", f"{RC}/scaling_is.json", "json"), ("wt", f"{RC}/scaling_is.md", "text"),
                   ("wt", f"{RC}/scaling_is_budget.png", "binary")],
          micro=[(f"{RC}/scaling_is.json", "timing", "scaling_is_serial_timing_pass")]),
+    dict(name="scaling_crossover", fast=True, cmd=["analysis/scaling_crossover.py"],
+         outputs=[("wt", f"{RC}/scaling_crossover.json", "json")], micro=[]),
+    dict(name="scaling_exact_facts", fast=True, cmd=["analysis/scaling_exact_facts.py"],
+         outputs=[("wt", f"{RC}/scaling_exact_facts.json", "json")], micro=[]),
+    dict(name="scaling_truncation_check", fast=True, cmd=["analysis/scaling_truncation_check.py"],
+         outputs=[("wt", f"{RC}/scaling_truncation_check.json", "json")], micro=[]),
+    dict(name="scaling_enumeration_check", fast=True, cmd=["analysis/scaling_enumeration_check.py"],
+         outputs=[("wt", f"{RC}/scaling_enumeration_check.json", "json")], micro=[]),
+    dict(name="scaling_answer_free_check", fast=True, cmd=["analysis/scaling_answer_free_check.py"],
+         outputs=[("wt", f"{RC}/scaling_answer_free_check.json", "json")], micro=[]),
+    dict(name="scaling_bootstrap_coverage", fast=True, cmd=["analysis/scaling_bootstrap_coverage.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/scaling_bootstrap_coverage.json", "json")], micro=[]),
+    dict(name="scaling_guarantee_cost", fast=True, cmd=["analysis/scaling_guarantee_cost.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/scaling_guarantee_cost.json", "json")], micro=[]),
+    # --- Stage 1 (two-country path-level extension)
     dict(name="tilt_timing", fast=True, cmd=["analysis/benchmark_tilt.py", "--timing-only", "--out-dir", "{tmp}"],
          copy=[(f"{RC}/tilt_benchmark.json", "tilt_benchmark.json")],
          outputs=[("tmp:tilt_benchmark.json", f"{RC}/tilt_benchmark.json", "json"), ("tmp:tilt_benchmark.md", f"{RC}/tilt_benchmark.md", "text")],
          micro=[("tmp:tilt_benchmark.json", "classical_wall_clock", "tilt_classical_wall_clock_pass")]),
+    dict(name="tilt_exact_extras", fast=True, cmd=["analysis/tilt_exact_extras.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/tilt_exact_extras.json", "json")], micro=[]),
+    dict(name="conditioning_variance", fast=True, cmd=["analysis/conditioning_variance.py"],
+         outputs=[("wt", f"{RC}/conditioning_variance.json", "json")], micro=[]),
+    dict(name="independent_exact_check", fast=True, cmd=["analysis/independent_exact_check.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/independent_exact_check.json", "json")], micro=[]),
+    dict(name="independent_iqae_check", fast=True, cmd=["analysis/independent_iqae_check.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/independent_iqae_check.json", "json")], micro=[]),
+    dict(name="ce_side_check", fast=True, cmd=["analysis/ce_side_check.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/ce_side_check.json", "json")], micro=[]),
+    dict(name="mutation_check", fast=True, cmd=["analysis/mutation_check_tilt.py", "--workers", "8"],
+         outputs=[("wt", f"{RC}/mutation_check.json", "json")], micro=[]),
     dict(name="tilt_quick", fast=True, cmd=["analysis/benchmark_tilt.py", "--quick", "--workers", "8", "--out-dir", "{tmp}"],
          outputs=[], micro=[]),
+    # --- tests (QJLB_ROOT removed from the environment of every step)
     dict(name="tests_reference", fast=True, cmd=["-m", "pytest", "tests/test_reference.py", "-q", "-p", "no:cacheprovider"], outputs=[], micro=[], pytest=True),
     dict(name="tests_scaling_is", fast=True, cmd=["-m", "pytest", "tests/test_scaling_is.py", "-q", "-p", "no:cacheprovider"], outputs=[], micro=[], pytest=True),
     dict(name="tests_tilt", fast=True, cmd=["-m", "pytest", "tests/test_tilt.py", "-q", "-p", "no:cacheprovider"], outputs=[], micro=[], pytest=True),
+    dict(name="tests_all", fast=True, cmd=["-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"], outputs=[], micro=[], pytest=True),
+    # --- slow (about 30 minutes with 14 workers): only with --include-slow or --only tilt_full
     dict(name="tilt_full", fast=False, cmd=["analysis/benchmark_tilt.py", "--workers", "14"],
          outputs=[("wt", f"{RC}/tilt_benchmark.json", "json"), ("wt", f"{RC}/tilt_benchmark.md", "text")], micro=[]),
 ]
@@ -155,6 +187,12 @@ class Worktree:
         git("worktree", "prune")
 
 
+def step_failed(res):
+    """A step fails if it exits non-zero or a compared JSON differs (markdown and PNG differences are informative only)."""
+    return res["exit_code"] != 0 or any(o.get("kind") == "json" and not o.get("identical", False) or o.get("missing_regenerated_file")
+                                        for o in res["outputs"].values())
+
+
 def run_step(step, wt, max_load, force):
     tmp = Path(tempfile.mkdtemp(prefix="adb-regen-tmp-"))
     for rel, name in step.get("copy", []):
@@ -166,6 +204,7 @@ def run_step(step, wt, max_load, force):
                          f"(--max-load {max_load}%): cannot confirm that the machine is idle. Close other work, or use --force "
                          f"and treat the timings as 'measured under load'")
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env.pop("QJLB_ROOT", None)                                      # every step runs without the official package
     t0 = time.perf_counter()
     p = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     dt = time.perf_counter() - t0
@@ -204,6 +243,9 @@ def main():
     ap.add_argument("--worktree", default=None, help="use this existing clean checkout instead of creating a temporary worktree")
     ap.add_argument("--keep-worktree", action="store_true")
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--merge", action="store_true",
+                    help="merge the steps of this run into the existing regeneration_check.json instead of replacing it "
+                         "(e.g. --only tilt_full --merge after the fast steps)")
     args = ap.parse_args()
     if args.list:
         for s in STEPS:
@@ -221,15 +263,13 @@ def main():
     load0 = cpu_load_percent(5)
     print(f"HEAD {head[:7]}; CPU load before starting: {load0}%; steps: {', '.join(s['name'] for s in chosen)}")
     steps, micro_all = {}, {}
-    ok = True
     with Worktree(args.worktree, args.keep_worktree) as wt:
         for s in chosen:
             print(f"--- {s['name']}: python {' '.join(s['cmd'])}", flush=True)
             res, micro = run_step(s, wt, args.max_load, args.force)
+            res["head_commit"] = head
             steps[s["name"]] = res
             micro_all.update(micro)
-            bad = res["exit_code"] != 0 or any(not o.get("identical", True) and o.get("kind") != "text" and o.get("kind") != "binary" for o in res["outputs"].values())
-            ok &= not bad
             print(f"    exit {res['exit_code']}, {res['runtime_seconds']} s, CPU before {res['cpu_load_percent_before']}%")
             for rel, o in res["outputs"].items():
                 if o.get("kind") == "json":
@@ -243,6 +283,12 @@ def main():
                     print(f"    {rel}: {o}")
     skipped = {s["name"]: {"reason": "slow step; add --include-slow", "command": "python " + " ".join(s["cmd"])}
                for s in STEPS if s not in chosen and not s["fast"]}
+    if args.merge and OUT_JSON.is_file():
+        prev = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        steps = {**prev.get("steps", {}), **steps}
+        micro_all = {**prev.get("micro_timings", {}), **micro_all}
+        skipped = {k: v for k, v in {**prev.get("skipped", {}), **skipped}.items() if k not in steps}
+    ok = not any(step_failed(r) for r in steps.values())
     out = {"meta": {"title": "Regeneration check: committed result files rebuilt from a clean worktree", "head_commit": head,
                     "script": "analysis/regeneration_check.py"},
            "machine": {**machine_state(), "cpu_load_percent_before_first_step": load0, "max_load_percent_allowed": args.max_load,
