@@ -109,6 +109,8 @@ def compare(a, b, rtol=0.0):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):                      # the Windows console is cp1252; values may contain non-ASCII text
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("committed")
     ap.add_argument("regenerated")
