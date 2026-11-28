@@ -1,0 +1,622 @@
+{
+ "meta": {
+  "title": "Practical cross-entropy refinement side-check: plain tilt vs one-stage CE refinements at equal sampled paths (classical)",
+  "script": "analysis/ce_side_check.py",
+  "supports": "docs/CLASSICAL_EXTENSION.md section 5.9 (CE bullet) and section 7 item 8",
+  "quick_mode": false,
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "config": {
+   "scenario": "adb-base",
+   "target": "both_exhausted_prob",
+   "R_eval": 4000,
+   "bootstrap_draws": 4000,
+   "tuning_replications_per_config": 150,
+   "independent_replications": 1000,
+   "elite_min_hits": 5
+  },
+  "query_accounting": "one query = one sampled 3-year path; every pilot path is counted in M (paths_drawn == M in every replication)",
+  "quantum": "none: this side-check is classical; the IW-IQAE numbers of the note are ideal (noiseless) measurement-statistics emulation",
+  "labels": {
+   "practical": "uses only the model definition and the paths sampled in the run (pilot + final), with fixed constants",
+   "oracle-assisted": "uses the exact answer or the exact variances: the hyper-parameter scoring, the choice of the two-parameter family, q* and the best two-parameter tilt; a reference point, never a headline result"
+  },
+  "seeds": {
+   "tuning_entropy": 11,
+   "evaluation_entropy": 20261130,
+   "bootstrap_entropy": 20261131,
+   "independent_entropy": 20261132,
+   "scheme": "numpy.random.SeedSequence([ENTROPY, variant_id | config_id | kind, replication]); tuning and evaluation streams use different first entropies",
+   "evaluation_variant_ids": {
+    "plain_tilt": 0,
+    "generic_ce": 1,
+    "two_param_ce": 2
+   },
+   "bootstrap_stream": "SeedSequence([BOOT_ENTROPY, k]), k = order of use"
+  },
+  "elapsed_seconds_wall": 34.87975287437439
+ },
+ "setting": {
+  "scenario": "adb-base",
+  "target": "both_exhausted_prob",
+  "target_index": 4,
+  "years": 3,
+  "budget_M": 58439,
+  "budget_M_source": "results/v2_results.json -> equal_budget_all_scenarios -> adb-base -> both_exhausted_prob -> budget",
+  "a_exact": 3.163304630917883e-05,
+  "a_exact_model_solver": 3.163304630917887e-05,
+  "a_enumeration_over_model_solver": 0.9999999999999987,
+  "n_event_paths_of_10e6": 540225,
+  "tilt_rule": "q ~ p exp(theta loss), theta by bisection so that E_q[loss] = L_max / 3"
+ },
+ "hyperparameters": {
+  "generic_ce": {
+   "n0": 10000,
+   "lam": 0.5,
+   "kappa": 0.25
+  },
+  "two_param_ce": {
+   "sizes": [
+    1000
+   ],
+   "lam": 1.0,
+   "kappa": 1.0
+  },
+  "provenance": "fixed constants from the original tuning (see the comment block HYPERPARAMETERS in analysis/ce_side_check.py); block tuning_check re-runs the original grids on the original tuning seeds",
+  "elite_min_hits": 5
+ },
+ "plain_tilt": {
+  "label": "practical (no pilot, no tuning of theta: the specified single-theta tilt)",
+  "theta": 0.04858830915779322,
+  "mean_annual_loss_under_tilt": 53.33333333338843,
+  "L_max": 160.0,
+  "exact_relvar": 157.52267857476772,
+  "exact_rel_rmse_at_M": 0.05191826324982314,
+  "empirical": {
+   "replications": 4000,
+   "rel_rmse": 0.05169260994551581,
+   "rel_rmse_ci95_bootstrap": [
+    0.05053286408868412,
+    0.05282649865646656
+   ],
+   "rel_bias": -0.0006436007289157723,
+   "rel_bias_se": 0.000817370753702074,
+   "median_abs_rel_err": 0.03521524523724928,
+   "p95_abs_rel_err": 0.10262407675304892,
+   "worst_abs_rel_err": 0.17443935124855603
+  },
+  "p_event_under_tilt": 0.02224056293792636,
+  "max_weight_on_event_W": 0.005922865132791058,
+  "mean_final_event_hits": 1299.10325
+ },
+ "estimators": {
+  "generic_ce": {
+   "label": "practical estimator (final-stage paths only, unbiased given the pilot); ORACLE-ASSISTED hyper-parameters",
+   "config": {
+    "n0": 10000,
+    "lam": 0.5,
+    "kappa": 0.25
+   },
+   "pilot_paths": 10000,
+   "final_paths": 48439,
+   "budget_M": 58439,
+   "paths_drawn_min": 58439,
+   "paths_drawn_max": 58439,
+   "every_pilot_path_counted_in_M": true,
+   "replications": 4000,
+   "rel_rmse": 0.024086329984623612,
+   "rel_rmse_ci95_bootstrap": [
+    0.023551099993033897,
+    0.02461916097206341
+   ],
+   "rel_bias": -1.0671898907472527e-05,
+   "rel_bias_se": 0.0003808858924605333,
+   "median_abs_rel_err": 0.016158768299212367,
+   "p95_abs_rel_err": 0.04813884323359247,
+   "worst_abs_rel_err": 0.09301677917112783,
+   "ratio_rmse_vs_plain_tilt_empirical": 0.46595306389077057,
+   "ratio_rmse_vs_plain_tilt_empirical_ci95_bootstrap": [
+    0.45158053707218193,
+    0.4811353414080165
+   ],
+   "ratio_rmse_vs_plain_tilt_exact": 0.46392788350264513,
+   "mean_pilot_event_hits": 222.19375,
+   "min_pilot_event_hits": 176,
+   "max_pilot_event_hits": 281,
+   "mean_ess_of_pilot_hit_weights": 63.01468757959077,
+   "fallbacks_to_tilt_total": 0,
+   "mean_final_event_hits": 12066.88025,
+   "rao_blackwell_rel_rmse": 0.024596177316119724,
+   "rao_blackwell_rel_rmse_se": 2.0224540319760198e-05,
+   "mean_exact_relvar_final_proposal": 29.304235732198592,
+   "max_exact_relvar_final_proposal": 46.47877933371701
+  },
+  "two_param_ce": {
+   "label": "practical estimator (final-stage paths only, unbiased given the pilot); ORACLE-ASSISTED hyper-parameters",
+   "config": {
+    "sizes": [
+     1000
+    ],
+    "lam": 1.0,
+    "kappa": 1.0
+   },
+   "pilot_paths": 1000,
+   "final_paths": 57439,
+   "budget_M": 58439,
+   "paths_drawn_min": 58439,
+   "paths_drawn_max": 58439,
+   "every_pilot_path_counted_in_M": true,
+   "replications": 4000,
+   "rel_rmse": 0.01874865551243198,
+   "rel_rmse_ci95_bootstrap": [
+    0.018358502354810367,
+    0.019141177885664006
+   ],
+   "rel_bias": -0.00023772962620685381,
+   "rel_bias_se": 0.00029645550003844283,
+   "median_abs_rel_err": 0.01274131536362516,
+   "p95_abs_rel_err": 0.03658727017461612,
+   "worst_abs_rel_err": 0.06343305986694303,
+   "ratio_rmse_vs_plain_tilt_empirical": 0.3626950841173066,
+   "ratio_rmse_vs_plain_tilt_empirical_ci95_bootstrap": [
+    0.35193835639651544,
+    0.3735796403560033
+   ],
+   "ratio_rmse_vs_plain_tilt_exact": 0.3611186957894984,
+   "mean_pilot_event_hits": 22.312,
+   "min_pilot_event_hits": 8,
+   "max_pilot_event_hits": 42,
+   "mean_ess_of_pilot_hit_weights": 6.434521301517632,
+   "fallbacks_to_tilt_total": 0,
+   "mean_final_event_hits": 17032.59275,
+   "rao_blackwell_rel_rmse": 0.018588882906647175,
+   "rao_blackwell_rel_rmse_se": 3.056181883735792e-06,
+   "mean_exact_relvar_final_proposal": 19.847849303099036,
+   "max_exact_relvar_final_proposal": 27.985040160323464,
+   "theta_fit_mean_quake_rain": [
+    0.04726839030211785,
+    0.2218117327515752
+   ],
+   "theta_fit_sd_quake_rain": [
+    0.0007084473787490899,
+    0.004338363899693339
+   ],
+   "rain_theta_over_single_tilt_theta": 4.565125574368762,
+   "quake_theta_over_single_tilt_theta": 0.9728346411193538
+  }
+ },
+ "oracle_context": {
+  "label": "oracle-assisted (exact enumeration of the event law); reference points, not bounds on practical estimators",
+  "ce_optimal_product_q_star": {
+   "exact_relvar": 20.01038648083469,
+   "exact_rel_rmse_at_M": 0.01850445720940879,
+   "p_event_under_q_star": 0.3722854699049731,
+   "max_weight_on_event_W": 0.19991265988654094,
+   "top_states_a_b_r1_r2_and_q_star": [
+    [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     0.3015836612820099
+    ],
+    [
+     [
+      0,
+      0,
+      1,
+      1
+     ],
+     0.1504074643180696
+    ],
+    [
+     [
+      4,
+      4,
+      0,
+      0
+     ],
+     0.1191343025829636
+    ],
+    [
+     [
+      0,
+      4,
+      0,
+      0
+     ],
+     0.07386421448936813
+    ],
+    [
+     [
+      4,
+      0,
+      0,
+      0
+     ],
+     0.07341914324280563
+    ],
+    [
+     [
+      4,
+      4,
+      1,
+      1
+     ],
+     0.05941531543398011
+    ],
+    [
+     [
+      0,
+      4,
+      1,
+      1
+     ],
+     0.03683796780622924
+    ],
+    [
+     [
+      4,
+      0,
+      1,
+      1
+     ],
+     0.03661599942322223
+    ]
+   ]
+  },
+  "best_two_parameter_tilt": {
+   "theta_quake_theta_rain": [
+    0.046414985362405625,
+    0.21892319776469474
+   ],
+   "exact_relvar": 19.683809454164223,
+   "exact_rel_rmse_at_M": 0.01835283618899326
+  }
+ },
+ "tuning_check": {
+  "label": "oracle-assisted scoring (exact variances of the final proposals); tuning seeds only, disjoint from the evaluation seeds",
+  "tuning_entropy": 11,
+  "replications_per_config": 150,
+  "plain_tilt_exact_rel_rmse_at_M": 0.05191826324982314,
+  "score": "pred_rmse = sqrt(mean over replications of exact relvar(final proposal) / n_final)",
+  "generic_ce": {
+   "n_configs": 80,
+   "n_beating_plain_tilt_exact": 71,
+   "pred_rmse_best": 0.02470175483511839,
+   "pred_rmse_median": 0.028711213701853602,
+   "pred_rmse_p90": 0.05330617032591959,
+   "pred_rmse_worst": 0.1091417636365891,
+   "argmin": {
+    "cfg": {
+     "n0": 10000,
+     "lam": 0.5,
+     "kappa": 0.25
+    },
+    "pred_rmse": 0.02470175483511839,
+    "pred_rmse_se": 0.00011500728059394412,
+    "mean_exact_relvar": 29.55634878060531,
+    "p90_exact_relvar": 33.974887856386175,
+    "max_exact_relvar": 42.527669323588114,
+    "n_final": 48439,
+    "mean_pilot_event_hits_per_stage": [
+     222.42666666666668
+    ]
+   },
+   "top5": [
+    {
+     "cfg": {
+      "n0": 10000,
+      "lam": 0.5,
+      "kappa": 0.25
+     },
+     "pred_rmse": 0.02470175483511839,
+     "pred_rmse_se": 0.00011500728059394412,
+     "mean_exact_relvar": 29.55634878060531,
+     "p90_exact_relvar": 33.974887856386175,
+     "max_exact_relvar": 42.527669323588114,
+     "n_final": 48439,
+     "mean_pilot_event_hits_per_stage": [
+      222.42666666666668
+     ]
+    },
+    {
+     "cfg": {
+      "n0": 15000,
+      "lam": 0.5,
+      "kappa": 0.25
+     },
+     "pred_rmse": 0.024892603100659997,
+     "pred_rmse_se": 7.360845103782598e-05,
+     "mean_exact_relvar": 26.916615333987217,
+     "p90_exact_relvar": 29.441256599337255,
+     "max_exact_relvar": 34.92641609628328,
+     "n_final": 43439,
+     "mean_pilot_event_hits_per_stage": [
+      333.16
+     ]
+    },
+    {
+     "cfg": {
+      "n0": 15000,
+      "lam": 0.7,
+      "kappa": 0.25
+     },
+     "pred_rmse": 0.024901866222200808,
+     "pred_rmse_se": 0.00012709656526368746,
+     "mean_exact_relvar": 26.936651669232525,
+     "p90_exact_relvar": 31.27075792513701,
+     "max_exact_relvar": 40.34337516959101,
+     "n_final": 43439,
+     "mean_pilot_event_hits_per_stage": [
+      335.24
+     ]
+    },
+    {
+     "cfg": {
+      "n0": 10000,
+      "lam": 0.5,
+      "kappa": 0.5
+     },
+     "pred_rmse": 0.024902120882600593,
+     "pred_rmse_se": 0.00013032960275913917,
+     "mean_exact_relvar": 30.0377807328136,
+     "p90_exact_relvar": 36.33290676273869,
+     "max_exact_relvar": 41.297324265908166,
+     "n_final": 48439,
+     "mean_pilot_event_hits_per_stage": [
+      220.06666666666666
+     ]
+    },
+    {
+     "cfg": {
+      "n0": 15000,
+      "lam": 0.5,
+      "kappa": 0.5
+     },
+     "pred_rmse": 0.025003210780036086,
+     "pred_rmse_se": 0.00010091467819122115,
+     "mean_exact_relvar": 27.156349101516735,
+     "p90_exact_relvar": 30.557170724654654,
+     "max_exact_relvar": 36.16019554848494,
+     "n_final": 43439,
+     "mean_pilot_event_hits_per_stage": [
+      336.34
+     ]
+    }
+   ],
+   "fixed_constants": {
+    "n0": 10000,
+    "lam": 0.5,
+    "kappa": 0.25
+   },
+   "fixed_constants_in_grid": true,
+   "fixed_constants_pred_rmse": 0.02470175483511839,
+   "fixed_constants_rank_by_pred_rmse": 1,
+   "fixed_constants_are_argmin": true
+  },
+  "two_param_ce": {
+   "n_configs": 24,
+   "n_beating_plain_tilt_exact": 24,
+   "pred_rmse_best": 0.018596380791442105,
+   "pred_rmse_median": 0.019103187421908897,
+   "pred_rmse_p90": 0.019477505035284462,
+   "pred_rmse_worst": 0.019605810051148337,
+   "argmin": {
+    "cfg": {
+     "sizes": [
+      1000
+     ],
+     "lam": 1.0,
+     "kappa": 1.0
+    },
+    "pred_rmse": 0.018596380791442105,
+    "pred_rmse_se": 1.1817096479709855e-05,
+    "mean_exact_relvar": 19.863863917977262,
+    "p90_exact_relvar": 20.0775309229261,
+    "max_exact_relvar": 22.4000982604127,
+    "n_final": 57439,
+    "mean_pilot_event_hits_per_stage": [
+     22.526666666666667
+    ]
+   },
+   "top5": [
+    {
+     "cfg": {
+      "sizes": [
+       1000
+      ],
+      "lam": 1.0,
+      "kappa": 1.0
+     },
+     "pred_rmse": 0.018596380791442105,
+     "pred_rmse_se": 1.1817096479709855e-05,
+     "mean_exact_relvar": 19.863863917977262,
+     "p90_exact_relvar": 20.0775309229261,
+     "max_exact_relvar": 22.4000982604127,
+     "n_final": 57439,
+     "mean_pilot_event_hits_per_stage": [
+      22.526666666666667
+     ]
+    },
+    {
+     "cfg": {
+      "sizes": [
+       2000
+      ],
+      "lam": 1.0,
+      "kappa": 1.0
+     },
+     "pred_rmse": 0.018716569740629446,
+     "pred_rmse_se": 3.040926494771121e-06,
+     "mean_exact_relvar": 19.77114512240108,
+     "p90_exact_relvar": 19.85559300582557,
+     "max_exact_relvar": 20.199351800091293,
+     "n_final": 56439,
+     "mean_pilot_event_hits_per_stage": [
+      44.45333333333333
+     ]
+    },
+    {
+     "cfg": {
+      "sizes": [
+       1000
+      ],
+      "lam": 0.7,
+      "kappa": 1.0
+     },
+     "pred_rmse": 0.018797382819980737,
+     "pred_rmse_se": 1.3675209812581043e-05,
+     "mean_exact_relvar": 20.295588212998418,
+     "p90_exact_relvar": 20.575788915897757,
+     "max_exact_relvar": 22.43019857726929,
+     "n_final": 57439,
+     "mean_pilot_event_hits_per_stage": [
+      21.9
+     ]
+    },
+    {
+     "cfg": {
+      "sizes": [
+       1500,
+       1500
+      ],
+      "lam": 1.0,
+      "kappa": 1.0
+     },
+     "pred_rmse": 0.018870384175167346,
+     "pred_rmse_se": 7.636279507150817e-07,
+     "mean_exact_relvar": 19.741351064637524,
+     "p90_exact_relvar": 19.76669454926261,
+     "max_exact_relvar": 19.817286940579375,
+     "n_final": 55439,
+     "mean_pilot_event_hits_per_stage": [
+      33.88,
+      440.62
+     ]
+    },
+    {
+     "cfg": {
+      "sizes": [
+       3000
+      ],
+      "lam": 1.0,
+      "kappa": 1.0
+     },
+     "pred_rmse": 0.018875846814640024,
+     "pred_rmse_se": 1.7137730064482337e-06,
+     "mean_exact_relvar": 19.752782256650303,
+     "p90_exact_relvar": 19.808578772439663,
+     "max_exact_relvar": 19.912815705029292,
+     "n_final": 55439,
+     "mean_pilot_event_hits_per_stage": [
+      65.88
+     ]
+    }
+   ],
+   "fixed_constants": {
+    "sizes": [
+     1000
+    ],
+    "lam": 1.0,
+    "kappa": 1.0
+   },
+   "fixed_constants_in_grid": true,
+   "fixed_constants_pred_rmse": 0.018596380791442105,
+   "fixed_constants_rank_by_pred_rmse": 1,
+   "fixed_constants_are_argmin": true
+  }
+ },
+ "multilevel_fragility": {
+  "label": "oracle-assisted scoring on the tuning seeds (as the tuning block); generic multi-level CE (100-state update, intermediate event {term loss >= gamma_t}, elite fraction rho)",
+  "grid": "pilot sizes {2x2000, 2x3000, 2x4000, 2x5000, 3x2000, 3x3000} x rho {0.05, 0.1, 0.2} x lam {0.5, 0.7} x kappa {0.5, 1} x anchor {prev, tilt}",
+  "overall": {
+   "n_configs": 144,
+   "n_beating_plain_tilt_exact": 37,
+   "pred_rmse_best": 0.02356144746346421,
+   "pred_rmse_median": 0.05991953499777493,
+   "pred_rmse_p90": 0.08241186278062985,
+   "pred_rmse_worst": 0.21633979088021205,
+   "argmin": {
+    "cfg": {
+     "sizes": [
+      5000,
+      5000
+     ],
+     "lam": 0.5,
+     "kappa": 0.5,
+     "rho": 0.05,
+     "anchor": "tilt"
+    },
+    "pred_rmse": 0.02356144746346421,
+    "pred_rmse_se": 9.43240736220064e-05,
+    "mean_exact_relvar": 26.89051396861784,
+    "p90_exact_relvar": 30.720725649686955,
+    "max_exact_relvar": 35.14743361186674,
+    "n_final": 48439,
+    "mean_pilot_event_hits_per_stage": [
+     111.20666666666666,
+     414.0733333333333
+    ]
+   }
+  },
+  "by_elite_fraction": {
+   "rho=0.05": {
+    "n_configs": 48,
+    "pred_rmse_min": 0.02356144746346421,
+    "pred_rmse_median": 0.03300360029787125,
+    "pred_rmse_max": 0.21633979088021205,
+    "n_beating_plain_tilt_exact": 37
+   },
+   "rho=0.1": {
+    "n_configs": 48,
+    "pred_rmse_min": 0.05425168047848803,
+    "pred_rmse_median": 0.06355676201178083,
+    "pred_rmse_max": 0.1548426175165334,
+    "n_beating_plain_tilt_exact": 0
+   },
+   "rho=0.2": {
+    "n_configs": 48,
+    "pred_rmse_min": 0.05594897084707906,
+    "pred_rmse_median": 0.06471133127162607,
+    "pred_rmse_max": 0.15189906236129935,
+    "n_beating_plain_tilt_exact": 0
+   }
+  },
+  "tilt_event_probability": 0.02224056293792636
+ },
+ "independent_reimplementation": {
+  "label": "independent implementation: own tilt, own sampler, scipy BFGS dual fit, own brute-force enumeration; shares only jointloss.model",
+  "replications": 1000,
+  "a_enumeration": 3.163304630917882e-05,
+  "a_model_exact_targets": 3.163304630917887e-05,
+  "plain_tilt_exact_relvar_by_brute_force_enumeration": 157.52267857477324,
+  "plain_tilt_exact_rel_rmse_at_M": 0.05191826324982405,
+  "main_over_independent_exact_relvar": 0.999999999999965,
+  "plain_tilt": {
+   "rel_rmse": 0.05266532242110784,
+   "rel_bias": -0.0018013001723383053,
+   "rel_bias_se": 0.0016652821586975745,
+   "median_abs_rel_err": 0.03716342267711037,
+   "p95_abs_rel_err": 0.10259852887711209,
+   "worst_abs_rel_err": 0.16259288516637138
+  },
+  "two_param_ce_pilot_1000": {
+   "rel_rmse": 0.018370028302508935,
+   "rel_bias": -0.00045682111431587924,
+   "rel_bias_se": 0.0005810222380818484,
+   "median_abs_rel_err": 0.011840144218067783,
+   "p95_abs_rel_err": 0.0371664597924276,
+   "worst_abs_rel_err": 0.06063654711040045,
+   "mean_pilot_event_hits": 21.909,
+   "min_pilot_event_hits": 9,
+   "theta_fit_mean_quake_rain": [
+    0.0472585991680154,
+    0.22194166494879033
+   ]
+  }
+ }
+}

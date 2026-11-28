@@ -1,0 +1,2038 @@
+{
+ "meta": {
+  "title": "Crossover precisions eps* of the Stage 2 scaling study (ideal IQAE overtakes importance sampling below eps*)",
+  "script": "analysis/scaling_crossover.py",
+  "source": "results/classical_extension/scaling_is.json",
+  "formula": "eps* = 0.1 * N_IS(10%) / B_IQAE(10%) = relvar / (0.1 B), in percent relative RMSE",
+  "iqae_budget": "interpolated (ii) at 10% relative RMSE, ideal emulation, oracle-assisted calibration, query counts",
+  "alphas": [
+   "0.05",
+   "1e-06"
+  ],
+  "ns": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12,
+   15,
+   20
+  ],
+  "genuine_rule": "samplers marked double-dagger (analysis/benchmark_scaling_is.py::design_is_dp) and conditional MC are excluded",
+  "python": "3.11.9"
+ },
+ "ranges": {
+  "all_exhausted": {
+   "all_n_both_alpha": {
+    "min_percent": 0.0024363806096014185,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.011913931331549962,
+    "max_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 20
+   },
+   "n_equals_2": {
+    "min_percent": 0.011361052572912082,
+    "min_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "max_percent": 0.011913931331549962,
+    "max_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 2
+   },
+   "n_at_least_5": {
+    "min_percent": 0.0024363806096014185,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.006926687029356727,
+    "max_at": {
+     "n": 5,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 14
+   },
+   "all_n_alpha_0.05": {
+    "min_percent": 0.0029000170960461606,
+    "min_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "max_percent": 0.011777658026177383,
+    "max_at": {
+     "n": 3,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 10
+   },
+   "all_n_alpha_1e-06": {
+    "min_percent": 0.0024363806096014185,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.011913931331549962,
+    "max_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 10
+   },
+   "n_at_least_5_alpha_0.05": {
+    "min_percent": 0.0029000170960461606,
+    "min_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "max_percent": 0.006723555415984246,
+    "max_at": {
+     "n": 5,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 7
+   },
+   "n_at_least_5_alpha_1e-06": {
+    "min_percent": 0.0024363806096014185,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.006926687029356727,
+    "max_at": {
+     "n": 5,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 7
+   }
+  },
+  "at_least_2_exhausted": {
+   "all_n_both_alpha": {
+    "min_percent": 0.011572372871103907,
+    "min_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.2562340027679061,
+    "max_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 20
+   },
+   "n_equals_2": {
+    "min_percent": 0.011572372871103907,
+    "min_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.015440494034412637,
+    "max_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 2
+   },
+   "n_at_least_5": {
+    "min_percent": 0.0456636695043447,
+    "min_at": {
+     "n": 5,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.2562340027679061,
+    "max_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 14
+   },
+   "all_n_alpha_0.05": {
+    "min_percent": 0.015440494034412637,
+    "min_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "max_percent": 0.2562340027679061,
+    "max_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 10
+   },
+   "all_n_alpha_1e-06": {
+    "min_percent": 0.011572372871103907,
+    "min_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.17238749733839664,
+    "max_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 10
+   },
+   "n_at_least_5_alpha_0.05": {
+    "min_percent": 0.04738848030904758,
+    "min_at": {
+     "n": 5,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "max_percent": 0.2562340027679061,
+    "max_at": {
+     "n": 20,
+     "alpha": "0.05",
+     "sampler": "BB"
+    },
+    "cells": 7
+   },
+   "n_at_least_5_alpha_1e-06": {
+    "min_percent": 0.0456636695043447,
+    "min_at": {
+     "n": 5,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "max_percent": 0.17238749733839664,
+    "max_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "BB"
+    },
+    "cells": 7
+   }
+  },
+  "loss_exceed_T": {
+   "all_n_both_alpha": {
+    "min_percent": 0.2518955280579784,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "max_percent": 3.418851099051871,
+    "max_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "cells": 20
+   },
+   "n_equals_2": {
+    "min_percent": 3.2534185924875336,
+    "min_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "max_percent": 3.418851099051871,
+    "max_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "cells": 2
+   },
+   "n_at_least_5": {
+    "min_percent": 0.2518955280579784,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "max_percent": 0.6563055397790979,
+    "max_at": {
+     "n": 5,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "cells": 14
+   },
+   "all_n_alpha_0.05": {
+    "min_percent": 0.36427052708793295,
+    "min_at": {
+     "n": 15,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "max_percent": 3.418851099051871,
+    "max_at": {
+     "n": 2,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "cells": 10
+   },
+   "all_n_alpha_1e-06": {
+    "min_percent": 0.2518955280579784,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "max_percent": 3.2534185924875336,
+    "max_at": {
+     "n": 2,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "cells": 10
+   },
+   "n_at_least_5_alpha_0.05": {
+    "min_percent": 0.36427052708793295,
+    "min_at": {
+     "n": 15,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "max_percent": 0.6563055397790979,
+    "max_at": {
+     "n": 5,
+     "alpha": "0.05",
+     "sampler": "GL"
+    },
+    "cells": 7
+   },
+   "n_at_least_5_alpha_1e-06": {
+    "min_percent": 0.2518955280579784,
+    "min_at": {
+     "n": 20,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "max_percent": 0.43053328551827974,
+    "max_at": {
+     "n": 5,
+     "alpha": "1e-06",
+     "sampler": "GL"
+    },
+    "cells": 7
+   }
+  }
+ },
+ "cells": {
+  "all_exhausted": {
+   "2": {
+    "0.05": {
+     "iqae_budget_10pct": 38005.23540284357,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 43.17794774576053,
+       "eps_star_percent": 0.011361052572912082,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 2.7187254471078943,
+       "eps_star_percent": 0.0007153555078110311,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 18.520339976138217,
+       "eps_star_percent": 0.004873102292310105,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 146028.7425306835,
+       "eps_star_percent": 38.42332272983568,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.011361052572912082
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 36241.56170131562,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 43.17794774576053,
+       "eps_star_percent": 0.011913931331549962,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 2.7187254471078943,
+       "eps_star_percent": 0.0007501678513509533,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 18.520339976138217,
+       "eps_star_percent": 0.005110248870833263,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 146028.7425306835,
+       "eps_star_percent": 40.29317051350534,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.011913931331549962
+    }
+   },
+   "3": {
+    "0.05": {
+     "iqae_budget_10pct": 71983.75815220921,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 84.78000869557783,
+       "eps_star_percent": 0.011777658026177383,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.337936925467066,
+       "eps_star_percent": 0.0004637069543394802,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 109.73632918881113,
+       "eps_star_percent": 0.015244595726271246,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 796904.9339695509,
+       "eps_star_percent": 110.70621407186054,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.011777658026177383
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 78497.31196950261,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 84.78000869557783,
+       "eps_star_percent": 0.010800370938627318,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.337936925467066,
+       "eps_star_percent": 0.000425229455852438,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 109.73632918881113,
+       "eps_star_percent": 0.013979628911553731,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 796904.9339695509,
+       "eps_star_percent": 101.52002839016457,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.010800370938627318
+    }
+   },
+   "4": {
+    "0.05": {
+     "iqae_budget_10pct": 144962.49960860584,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 132.390220577307,
+       "eps_star_percent": 0.009132721975321646,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7412396594445942,
+       "eps_star_percent": 0.00025808327460866246,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 131.7261952592076,
+       "eps_star_percent": 0.00908691527911454,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 1691255.3630399602,
+       "eps_star_percent": 116.6684740954589,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.009132721975321646
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 172788.4255812819,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 132.390220577307,
+       "eps_star_percent": 0.007661984310113929,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7412396594445942,
+       "eps_star_percent": 0.00021652142768582998,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 131.7261952592076,
+       "eps_star_percent": 0.0076235543449200485,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 1691255.3630399602,
+       "eps_star_percent": 97.88013041674323,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.007661984310113929
+    }
+   },
+   "5": {
+    "0.05": {
+     "iqae_budget_10pct": 275236.7171599829,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 185.0569320338727,
+       "eps_star_percent": 0.006723555415984246,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.9511956858839117,
+       "eps_star_percent": 0.00014355627136721215,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 108.02230126536404,
+       "eps_star_percent": 0.003924705336554914,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 4889641.797686844,
+       "eps_star_percent": 177.6522350702473,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.006723555415984246
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 267165.1415020822,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 185.0569320338727,
+       "eps_star_percent": 0.006926687029356727,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.9511956858839117,
+       "eps_star_percent": 0.00014789338398224822,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 108.02230126536404,
+       "eps_star_percent": 0.004043278275677374,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 4889641.797686844,
+       "eps_star_percent": 183.01945269490693,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.006926687029356727
+    }
+   },
+   "6": {
+    "0.05": {
+     "iqae_budget_10pct": 391641.7786501833,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 259.722693291945,
+       "eps_star_percent": 0.0066316391010962815,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.901246515290423,
+       "eps_star_percent": 9.961262377921736e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 81.3201709056678,
+       "eps_star_percent": 0.002076391624661256,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 14158920.459379096,
+       "eps_star_percent": 361.52732500037814,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0066316391010962815
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 484958.69967253477,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 259.722693291945,
+       "eps_star_percent": 0.005355563132846593,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.901246515290423,
+       "eps_star_percent": 8.044492279290412e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 81.3201709056678,
+       "eps_star_percent": 0.0016768473472190256,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 14158920.459379096,
+       "eps_star_percent": 291.96136637903015,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.005355563132846593
+    }
+   },
+   "8": {
+    "0.05": {
+     "iqae_budget_10pct": 871627.9542698703,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 441.32476926303116,
+       "eps_star_percent": 0.005063224132510897,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7252670881479757,
+       "eps_star_percent": 4.273918785989936e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 88.30361928789719,
+       "eps_star_percent": 0.0010130884267229104,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 83191665.2623636,
+       "eps_star_percent": 954.4400779579184,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.005063224132510897
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 999475.1282765758,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 441.32476926303116,
+       "eps_star_percent": 0.004415565297998164,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7252670881479757,
+       "eps_star_percent": 3.727223402318738e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 88.30361928789719,
+       "eps_star_percent": 0.0008834999170030545,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 83191665.2623636,
+       "eps_star_percent": 832.3535314561897,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.004415565297998164
+    }
+   },
+   "10": {
+    "0.05": {
+     "iqae_budget_10pct": 1692525.2951899453,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 604.4196731957655,
+       "eps_star_percent": 0.003571111610050909,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.6530449264798417,
+       "eps_star_percent": 2.1583399296078915e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 168.83251121495005,
+       "eps_star_percent": 0.0009975183927517174,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 239178755.19814733,
+       "eps_star_percent": 1413.1473005329901,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.003571111610050909
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 1879344.7169290332,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 604.4196731957655,
+       "eps_star_percent": 0.0032161192555638495,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.6530449264798417,
+       "eps_star_percent": 1.9437865196168724e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 168.83251121495005,
+       "eps_star_percent": 0.0008983583995746822,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 239178755.19814733,
+       "eps_star_percent": 1272.6710168902935,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0032161192555638495
+    }
+   },
+   "12": {
+    "0.05": {
+     "iqae_budget_10pct": 2390981.8151819985,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 798.8732738984769,
+       "eps_star_percent": 0.0033411934328645984,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.650826919505289,
+       "eps_star_percent": 1.526915385271298e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 197.39654866489636,
+       "eps_star_percent": 0.0008255878292820508,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 566757285.1639494,
+       "eps_star_percent": 2370.3956323097696,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0033411934328645984
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 2850343.584177524,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 798.8732738984769,
+       "eps_star_percent": 0.0028027262338936394,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.650826919505289,
+       "eps_star_percent": 1.280837489126332e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 197.39654866489636,
+       "eps_star_percent": 0.0006925359797347231,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 566757285.1639494,
+       "eps_star_percent": 1988.3823420799608,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0028027262338936394
+    }
+   },
+   "15": {
+    "0.05": {
+     "iqae_budget_10pct": 2935185.27188931,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 1235.338577770948,
+       "eps_star_percent": 0.004208724367766365,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.8195791634388456,
+       "eps_star_percent": 1.3013076891668485e-05,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 167.41452433055517,
+       "eps_star_percent": 0.0005703712332366481,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 2055774148.8778002,
+       "eps_star_percent": 7003.899101587365,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.004208724367766365
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 4460645.010755738,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 1235.338577770948,
+       "eps_star_percent": 0.0027694169224231823,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.8195791634388456,
+       "eps_star_percent": 8.56284047313534e-06,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 167.41452433055517,
+       "eps_star_percent": 0.000375314610167087,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 2055774148.8778002,
+       "eps_star_percent": 4608.692563341874,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0027694169224231823
+    }
+   },
+   "20": {
+    "0.05": {
+     "iqae_budget_10pct": 8889424.951971866,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 2577.948433473773,
+       "eps_star_percent": 0.0029000170960461606,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7759454162164854,
+       "eps_star_percent": 4.247682427848046e-06,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 111.09267281259842,
+       "eps_star_percent": 0.00012497172023253952,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 17507079281.862404,
+       "eps_star_percent": 19694.276487455983,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0029000170960461606
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 10581057.915641163,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 2577.948433473773,
+       "eps_star_percent": 0.0024363806096014185,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 3.7759454162164854,
+       "eps_star_percent": 3.5685896876481475e-06,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 111.09267281259842,
+       "eps_star_percent": 0.00010499202792225407,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 17507079281.862404,
+       "eps_star_percent": 16545.679478781643,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0024363806096014185
+    }
+   }
+  },
+  "at_least_2_exhausted": {
+   "2": {
+    "0.05": {
+     "iqae_budget_10pct": 27964.097294769203,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 43.17794774576184,
+       "eps_star_percent": 0.015440494034412637,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 2.7187254471078943,
+       "eps_star_percent": 0.0009722199928178775,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 18.520339976138217,
+       "eps_star_percent": 0.006622899277210898,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 146028.7425306835,
+       "eps_star_percent": 52.22008098148005,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.015440494034412637
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 37311.23100395143,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 43.17794774576184,
+       "eps_star_percent": 0.011572372871103907,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 2.7187254471078943,
+       "eps_star_percent": 0.0007286614174750678,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "GLP": {
+       "exact_budget_10pct": 18.520339976138217,
+       "eps_star_percent": 0.004963744019642995,
+       "excluded_as": "double-dagger (design contains the DP)"
+      },
+      "CMC": {
+       "exact_budget_10pct": 146028.7425306835,
+       "eps_star_percent": 39.138012496885565,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.011572372871103907
+    }
+   },
+   "3": {
+    "0.05": {
+     "iqae_budget_10pct": 14965.37056340148,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 51.95441503150463,
+       "eps_star_percent": 0.03471642403467216,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 107.57971545334367,
+       "eps_star_percent": 0.07188576787830095,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 128.63909045770285,
+       "eps_star_percent": 0.08595783840615068,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 109102.61715067216,
+       "eps_star_percent": 72.90338497697327,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.03471642403467216
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 18519.545506018832,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 51.95441503150463,
+       "eps_star_percent": 0.028053828326737015,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 107.57971545334367,
+       "eps_star_percent": 0.05808982483850934,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 128.63909045770285,
+       "eps_star_percent": 0.06946125671166999,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 109102.61715067216,
+       "eps_star_percent": 58.912146151326404,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.028053828326737015
+    }
+   },
+   "4": {
+    "0.05": {
+     "iqae_budget_10pct": 12702.087137543678,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 58.77598180482785,
+       "eps_star_percent": 0.04627269610763662,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 132.8414112464286,
+       "eps_star_percent": 0.1045823491903059,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 150.1306767976574,
+       "eps_star_percent": 0.11819370720101167,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 82387.6387765144,
+       "eps_star_percent": 64.861497078697,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.04627269610763662
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 15253.110721753841,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 58.77598180482785,
+       "eps_star_percent": 0.03853376722756107,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 132.8414112464286,
+       "eps_star_percent": 0.08709135708099952,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 150.1306767976574,
+       "eps_star_percent": 0.09842626827820929,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 82387.6387765144,
+       "eps_star_percent": 54.013663363115796,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.03853376722756107
+    }
+   },
+   "5": {
+    "0.05": {
+     "iqae_budget_10pct": 13288.754509340079,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 62.97338813976295,
+       "eps_star_percent": 0.04738848030904758,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 146.0104968272163,
+       "eps_star_percent": 0.10987523076341878,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 162.1484712243392,
+       "eps_star_percent": 0.12201931423322795,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 61843.65001055293,
+       "eps_star_percent": 46.538334324022436,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.04738848030904758
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 13790.698124637423,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 62.97338813976295,
+       "eps_star_percent": 0.0456636695043447,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 146.0104968272163,
+       "eps_star_percent": 0.10587607350085124,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 162.1484712243392,
+       "eps_star_percent": 0.11757814561588942,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 61843.65001055293,
+       "eps_star_percent": 44.844466503162536,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0456636695043447
+    }
+   },
+   "6": {
+    "0.05": {
+     "iqae_budget_10pct": 9369.499608165353,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 65.92440255576139,
+       "eps_star_percent": 0.07036064391134554,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 158.02568744412332,
+       "eps_star_percent": 0.16865968733955305,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 174.9397730835565,
+       "eps_star_percent": 0.1867119701153513,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 47601.835101074954,
+       "eps_star_percent": 50.80509855573375,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.07036064391134554
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 11808.140010684214,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 65.92440255576139,
+       "eps_star_percent": 0.0558296247301538,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 158.02568744412332,
+       "eps_star_percent": 0.13382775551538081,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 174.9397730835565,
+       "eps_star_percent": 0.1481518451892236,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 47601.835101074954,
+       "eps_star_percent": 40.31272923424348,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0558296247301538
+    }
+   },
+   "8": {
+    "0.05": {
+     "iqae_budget_10pct": 7547.990357960631,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 67.9056979070446,
+       "eps_star_percent": 0.08996526848424835,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 167.4299785751758,
+       "eps_star_percent": 0.2218206047369849,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 191.2298129824209,
+       "eps_star_percent": 0.2533519571613347,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 28421.05089294668,
+       "eps_star_percent": 37.65379862067773,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.08996526848424835
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 8692.992853501124,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 67.9056979070446,
+       "eps_star_percent": 0.07811544200188249,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 167.4299785751758,
+       "eps_star_percent": 0.19260337768222477,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 191.2298129824209,
+       "eps_star_percent": 0.21998156009688039,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 28421.05089294668,
+       "eps_star_percent": 32.694207129711415,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.07811544200188249
+    }
+   },
+   "10": {
+    "0.05": {
+     "iqae_budget_10pct": 7992.653974843684,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 67.36359603529685,
+       "eps_star_percent": 0.08428188715202613,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 172.06238959434407,
+       "eps_star_percent": 0.21527566454884492,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 206.55680245010265,
+       "eps_star_percent": 0.25843331026243055,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 17978.135185508207,
+       "eps_star_percent": 22.493323546963403,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.08428188715202613
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 6754.85026443055,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 67.36359603529685,
+       "eps_star_percent": 0.0997262609802288,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 172.06238959434407,
+       "eps_star_percent": 0.2547242098028199,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 206.55680245010265,
+       "eps_star_percent": 0.3057903496955101,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 17978.135185508207,
+       "eps_star_percent": 26.61514982823059,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.0997262609802288
+    }
+   },
+   "12": {
+    "0.05": {
+     "iqae_budget_10pct": 5079.486716398576,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 66.12700238767782,
+       "eps_star_percent": 0.1301844183865939,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 173.78797115065666,
+       "eps_star_percent": 0.34213687495155937,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 218.0915944297233,
+       "eps_star_percent": 0.42935754458346753,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 12253.809604027905,
+       "eps_star_percent": 24.12410995084956,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.1301844183865939
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 5539.422752520505,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 66.12700238767782,
+       "eps_star_percent": 0.11937525865414267,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 173.78797115065666,
+       "eps_star_percent": 0.31372938826808444,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 218.0915944297233,
+       "eps_star_percent": 0.39370816089183475,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 12253.809604027905,
+       "eps_star_percent": 22.121094835111244,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.11937525865414267
+    }
+   },
+   "15": {
+    "0.05": {
+     "iqae_budget_10pct": 3727.373963957069,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 64.83453882913985,
+       "eps_star_percent": 0.173941599249435,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 172.2184529143863,
+       "eps_star_percent": 0.46203695840477216,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 227.02642083027146,
+       "eps_star_percent": 0.6090787321732934,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 7920.110553221417,
+       "eps_star_percent": 21.248499962191183,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.173941599249435
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 4627.126536761859,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 64.83453882913985,
+       "eps_star_percent": 0.14011836139348838,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 172.2184529143863,
+       "eps_star_percent": 0.3721930912114361,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 227.02642083027146,
+       "eps_star_percent": 0.49064234363719905,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 7920.110553221417,
+       "eps_star_percent": 17.11669324427865,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.14011836139348838
+    }
+   },
+   "20": {
+    "0.05": {
+     "iqae_budget_10pct": 2602.4843471181866,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 66.68449814029137,
+       "eps_star_percent": 0.2562340027679061,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 164.52857956931345,
+       "eps_star_percent": 0.6321981523212663,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 225.9370931715897,
+       "eps_star_percent": 0.8681592779675198,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 5296.990986692514,
+       "eps_star_percent": 20.353594028559822,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.2562340027679061
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3868.2908662099608,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 66.68449814029137,
+       "eps_star_percent": 0.17238749733839664,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 164.52857956931345,
+       "eps_star_percent": 0.4253262881715868,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 225.9370931715897,
+       "eps_star_percent": 0.5840747270200918,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 5296.990986692514,
+       "eps_star_percent": 13.693362701761751,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "BB",
+     "eps_star_percent_best_genuine": 0.17238749733839664
+    }
+   }
+  },
+  "loss_exceed_T": {
+   "2": {
+    "0.05": {
+     "iqae_budget_10pct": 1532.843150894134,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 6308.044131336552,
+       "eps_star_percent": 41.15257407554687,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 524.0562491108542,
+       "eps_star_percent": 3.418851099051871,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 563.8679318041193,
+       "eps_star_percent": 3.678575537720251,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 2024.040894703845,
+       "eps_star_percent": 13.204487970756743,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 3.418851099051871
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 1610.786421153897,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 6308.044131336552,
+       "eps_star_percent": 39.16126960405927,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 524.0562491108542,
+       "eps_star_percent": 3.2534185924875336,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 563.8679318041193,
+       "eps_star_percent": 3.500575398445369,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 2024.040894703845,
+       "eps_star_percent": 12.565544805461611,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 3.2534185924875336
+    }
+   },
+   "3": {
+    "0.05": {
+     "iqae_budget_10pct": 2076.019661772497,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 13730.782723359169,
+       "eps_star_percent": 66.13994547448499,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 215.40039037273564,
+       "eps_star_percent": 1.0375643079836139,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 250.23802685691834,
+       "eps_star_percent": 1.2053740697391382,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 2468.107488584091,
+       "eps_star_percent": 11.888651798590534,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 1.0375643079836139
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 1926.632694130288,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 13730.782723359169,
+       "eps_star_percent": 71.26829501643779,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 215.40039037273564,
+       "eps_star_percent": 1.1180148194774133,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 250.23802685691834,
+       "eps_star_percent": 1.2988361903091221,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 2468.107488584091,
+       "eps_star_percent": 12.810472365093093,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 1.1180148194774133
+    }
+   },
+   "4": {
+    "0.05": {
+     "iqae_budget_10pct": 2050.4888132904352,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 14213.126413007512,
+       "eps_star_percent": 69.31579592575099,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 255.75888865141127,
+       "eps_star_percent": 1.2473069201533122,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 437.5602179709418,
+       "eps_star_percent": 2.1339312613404875,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 8389.28591819685,
+       "eps_star_percent": 40.91359028062435,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 1.2473069201533122
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3219.4875308697556,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 14213.126413007512,
+       "eps_star_percent": 44.147170245967025,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 255.75888865141127,
+       "eps_star_percent": 0.7944086945487163,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 437.5602179709418,
+       "eps_star_percent": 1.359098967694195,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 8389.28591819685,
+       "eps_star_percent": 26.05783012904062,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.7944086945487163
+    }
+   },
+   "5": {
+    "0.05": {
+     "iqae_budget_10pct": 2042.1934224150611,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 13460.024746711688,
+       "eps_star_percent": 65.90964694614532,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 134.030285643144,
+       "eps_star_percent": 0.6563055397790979,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 343.9730325465872,
+       "eps_star_percent": 1.6843313114769067,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 9385.997291290687,
+       "eps_star_percent": 45.9603737249872,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.6563055397790979
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3113.122496017867,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 13460.024746711688,
+       "eps_star_percent": 43.23641220006281,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 134.030285643144,
+       "eps_star_percent": 0.43053328551827974,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 343.9730325465872,
+       "eps_star_percent": 1.1049132598751845,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 9385.997291290687,
+       "eps_star_percent": 30.14978467213138,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.43053328551827974
+    }
+   },
+   "6": {
+    "0.05": {
+     "iqae_budget_10pct": 2085.513888146655,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 3363.9137111184077,
+       "eps_star_percent": 16.129903187112482,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 108.42840773632963,
+       "eps_star_percent": 0.5199121825685241,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 379.3536234655946,
+       "eps_star_percent": 1.8189935134055466,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 10841.45946998466,
+       "eps_star_percent": 51.9845949317518,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.5199121825685241
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3250.324535957394,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 3363.9137111184077,
+       "eps_star_percent": 10.34947025721404,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 108.42840773632963,
+       "eps_star_percent": 0.33359255833323026,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 379.3536234655946,
+       "eps_star_percent": 1.1671253724633215,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 10841.45946998466,
+       "eps_star_percent": 33.3550060926186,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.33359255833323026
+    }
+   },
+   "8": {
+    "0.05": {
+     "iqae_budget_10pct": 2148.196770897464,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 597.8275457625645,
+       "eps_star_percent": 2.782927308436493,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 96.32790708143948,
+       "eps_star_percent": 0.44841286602063013,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 399.3150105608563,
+       "eps_star_percent": 1.8588381472802995,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11253.503364629667,
+       "eps_star_percent": 52.38581268292396,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.44841286602063013
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3202.9015358072343,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 597.8275457625645,
+       "eps_star_percent": 1.866518652162976,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 96.32790708143948,
+       "eps_star_percent": 0.30075200877869557,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 399.3150105608563,
+       "eps_star_percent": 1.2467289615264932,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11253.503364629667,
+       "eps_star_percent": 35.135339749972744,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.30075200877869557
+    }
+   },
+   "10": {
+    "0.05": {
+     "iqae_budget_10pct": 2081.4782867329745,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 156.6767238099419,
+       "eps_star_percent": 0.752718511687465,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 82.82716128236723,
+       "eps_star_percent": 0.39792469520482115,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 372.2665482770739,
+       "eps_star_percent": 1.788471927138727,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11272.701493127997,
+       "eps_star_percent": 54.15718994033462,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.39792469520482115
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3255.9081527169947,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 156.6767238099419,
+       "eps_star_percent": 0.481207443395472,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 82.82716128236723,
+       "eps_star_percent": 0.25439034947361616,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 372.2665482770739,
+       "eps_star_percent": 1.1433570322505087,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11272.701493127997,
+       "eps_star_percent": 34.622295729445376,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.25439034947361616
+    }
+   },
+   "12": {
+    "0.05": {
+     "iqae_budget_10pct": 2072.8359932673025,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 109.91815693236416,
+       "eps_star_percent": 0.5302790828091805,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 84.06067859690464,
+       "eps_star_percent": 0.40553463404697165,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 376.8366017662981,
+       "eps_star_percent": 1.8179759662138553,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11296.267805201052,
+       "eps_star_percent": 54.4966791482395,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.40553463404697165
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3223.3679867569176,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 109.91815693236416,
+       "eps_star_percent": 0.34100405967906444,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 84.06067859690464,
+       "eps_star_percent": 0.26078523749774984,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 376.8366017662981,
+       "eps_star_percent": 1.1690771991113538,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11296.267805201052,
+       "eps_star_percent": 35.044921497053174,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.26078523749774984
+    }
+   },
+   "15": {
+    "0.05": {
+     "iqae_budget_10pct": 2226.1804556716897,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 95.09033664025763,
+       "eps_star_percent": 0.4271456808364023,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 81.09319279803812,
+       "eps_star_percent": 0.36427052708793295,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 369.500878135193,
+       "eps_star_percent": 1.6597975118944528,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11297.367165577814,
+       "eps_star_percent": 50.74776007845752,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.36427052708793295
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3130.93946468934,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 95.09033664025763,
+       "eps_star_percent": 0.30371183382075617,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 81.09319279803812,
+       "eps_star_percent": 0.25900594282516537,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 369.500878135193,
+       "eps_star_percent": 1.180159764512904,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11297.367165577814,
+       "eps_star_percent": 36.082994554794965,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.25900594282516537
+    }
+   },
+   "20": {
+    "0.05": {
+     "iqae_budget_10pct": 2063.876427522594,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 93.74169384054122,
+       "eps_star_percent": 0.45420206651163464,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 81.08804910606345,
+       "eps_star_percent": 0.39289197756572447,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 369.5578233165649,
+       "eps_star_percent": 1.7906005339678663,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11302.636102888122,
+       "eps_star_percent": 54.76411258040006,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.39289197756572447
+    },
+    "1e-06": {
+     "iqae_budget_10pct": 3219.1142784956287,
+     "samplers": {
+      "BB": {
+       "exact_budget_10pct": 93.74169384054122,
+       "eps_star_percent": 0.29120337375642663,
+       "excluded_as": null
+      },
+      "GL": {
+       "exact_budget_10pct": 81.08804910606345,
+       "eps_star_percent": 0.2518955280579784,
+       "excluded_as": null
+      },
+      "GLP": {
+       "exact_budget_10pct": 369.5578233165649,
+       "eps_star_percent": 1.1480108854329596,
+       "excluded_as": null
+      },
+      "CMC": {
+       "exact_budget_10pct": 11302.636102888122,
+       "eps_star_percent": 35.111012300470804,
+       "excluded_as": "section sign (conditional MC, design is the DP)"
+      }
+     },
+     "best_genuine_sampler": "GL",
+     "eps_star_percent_best_genuine": 0.2518955280579784
+    }
+   }
+  }
+ }
+}
