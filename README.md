@@ -57,6 +57,10 @@ tracks: ADB bonds and World Bank event-loss tables.
 | `docs/V2_NOTES.md` | Methods, results and resource estimate in detail |
 | `docs/SCALING.md` | Scaling to larger portfolios |
 | `submission/` | Technical proposal PDF and presentation deck (with their source) |
+| `jointloss/tilt.py`, `jointloss/scaling_is.py` | Classical-extension engines: rate-tilted importance sampler and n-country importance-sampling references (tests: `tests/test_tilt.py`, `tests/test_scaling_is.py`) |
+| `docs/CLASSICAL_EXTENSION.md`, `docs/SCALING_IS.md` | Method, evidence and limits of the classical extension and the n-country importance-sampling study |
+| `docs/CLAIMS_REVIEW.md`, `docs/claims_review_rows.json` | Claim-by-claim review of the proposal against the code and results |
+| `analysis/` | Independent checks and reproduction scripts (e.g. `regeneration_check.py`, `independent_exact_check.py`, `independent_iqae_check.py`, `reproduce_scaling.py`); outputs in `results/classical_extension/` |
 
 ## Setup and execution
 

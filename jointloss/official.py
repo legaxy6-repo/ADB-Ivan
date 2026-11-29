@@ -123,13 +123,18 @@ def build_circuit(oracle, j):
 
     nq = oracle["qubits"]
     qc = QuantumCircuit(nq, name=f"A_target{j}")
+    # The loader gates depend only on the amplitudes, not on the target, so each is built once per
+    # oracle and shared by the five circuits (gate objects are immutable once appended).
+    if "_loaders" not in oracle:
+        oracle["_loaders"] = [StatePreparation(a) for a in oracle["amp"]]
+    loaders = oracle["_loaders"]
     if len(oracle["amp"]) == 2:                      # ADB: quake (6q) x rain (2q)
-        qc.append(StatePreparation(oracle["amp"][0]), list(range(6)))
-        qc.append(StatePreparation(oracle["amp"][1]), [6, 7])
+        qc.append(loaders[0], list(range(6)))
+        qc.append(loaders[1], [6, 7])
     else:                                            # World Bank: row index register
-        qc.append(StatePreparation(oracle["amp"][0]), list(range(nq - 1)))
+        qc.append(loaders[0], list(range(nq - 1)))
     angles = 2 * np.arcsin(np.sqrt(oracle["f"][:, j]))
-    qc.append(UCRYGate([float(t) for t in angles]), [nq - 1] + list(range(nq - 1)))
+    qc.append(UCRYGate(angles.tolist()), [nq - 1] + list(range(nq - 1)))
     return qc
 
 
