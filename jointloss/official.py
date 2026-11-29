@@ -123,13 +123,18 @@ def build_circuit(oracle, j):
 
     nq = oracle["qubits"]
     qc = QuantumCircuit(nq, name=f"A_target{j}")
+    # The loader gates depend only on the amplitudes, not on the target, so each is built once per
+    # oracle and shared by the five circuits (gate objects are immutable once appended).
+    if "_loaders" not in oracle:
+        oracle["_loaders"] = [StatePreparation(a) for a in oracle["amp"]]
+    loaders = oracle["_loaders"]
     if len(oracle["amp"]) == 2:                      # ADB: quake (6q) x rain (2q)
-        qc.append(StatePreparation(oracle["amp"][0]), list(range(6)))
-        qc.append(StatePreparation(oracle["amp"][1]), [6, 7])
+        qc.append(loaders[0], list(range(6)))
+        qc.append(loaders[1], [6, 7])
     else:                                            # World Bank: row index register
-        qc.append(StatePreparation(oracle["amp"][0]), list(range(nq - 1)))
+        qc.append(loaders[0], list(range(nq - 1)))
     angles = 2 * np.arcsin(np.sqrt(oracle["f"][:, j]))
-    qc.append(UCRYGate([float(t) for t in angles]), [nq - 1] + list(range(nq - 1)))
+    qc.append(UCRYGate(angles.tolist()), [nq - 1] + list(range(nq - 1)))
     return qc
 
 
@@ -151,6 +156,27 @@ def simulate_good_probability(oracle, j, qc=None):
     amp = oracle["amp"][0]
     psi_good = amp * np.sqrt(oracle["f"][:, j])          # amplitudes on |i>|1>
     return float(np.dot(psi_good, psi_good))
+
+
+def simulate_all_good(oracle, circuits):
+    """sin^2(theta) for all five targets. ADB: the loader prefix is simulated gate by gate once and
+    each target's UCRY gate is then applied to it (identical to simulating every circuit in full)."""
+    if len(oracle["amp"]) != 2:
+        return [simulate_good_probability(oracle, j, circuits[j]) for j in range(5)]
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+
+    nq = oracle["qubits"]
+    prefix = QuantumCircuit(nq)
+    prefix.append(oracle["_loaders"][0], list(range(6)))
+    prefix.append(oracle["_loaders"][1], [6, 7])
+    base = Statevector(prefix)
+    out = []
+    for j in range(5):
+        ucry = circuits[j].data[-1]                        # the target's UCRY instruction
+        state = base.evolve(ucry.operation, [nq - 1] + list(range(nq - 1)))
+        out.append(float(state.probabilities([nq - 1])[1]))
+    return out
 
 
 def grover_p1(a):
@@ -176,7 +202,7 @@ def solve(model, samples, seed):
     oracle = adb_oracles(model) if track == "adb_drb" else wb_oracles(model)
     circuits = [build_circuit(oracle, j) for j in range(5)]
     hashes = [circuit_sha256(qc) for qc in circuits]
-    goods = [simulate_good_probability(oracle, j, circuits[j]) for j in range(5)]
+    goods = simulate_all_good(oracle, circuits)
     preparation = time.perf_counter() - t0
 
     rng = np.random.default_rng(seed)
