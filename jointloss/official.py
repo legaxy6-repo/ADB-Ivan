@@ -158,6 +158,27 @@ def simulate_good_probability(oracle, j, qc=None):
     return float(np.dot(psi_good, psi_good))
 
 
+def simulate_all_good(oracle, circuits):
+    """sin^2(theta) for all five targets. ADB: the loader prefix is simulated gate by gate once and
+    each target's UCRY gate is then applied to it (identical to simulating every circuit in full)."""
+    if len(oracle["amp"]) != 2:
+        return [simulate_good_probability(oracle, j, circuits[j]) for j in range(5)]
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+
+    nq = oracle["qubits"]
+    prefix = QuantumCircuit(nq)
+    prefix.append(oracle["_loaders"][0], list(range(6)))
+    prefix.append(oracle["_loaders"][1], [6, 7])
+    base = Statevector(prefix)
+    out = []
+    for j in range(5):
+        ucry = circuits[j].data[-1]                        # the target's UCRY instruction
+        state = base.evolve(ucry.operation, [nq - 1] + list(range(nq - 1)))
+        out.append(float(state.probabilities([nq - 1])[1]))
+    return out
+
+
 def grover_p1(a):
     theta = math.asin(math.sqrt(min(max(a, 0.0), 1.0)))
     return lambda k: math.sin((2 * k + 1) * theta) ** 2
@@ -181,7 +202,7 @@ def solve(model, samples, seed):
     oracle = adb_oracles(model) if track == "adb_drb" else wb_oracles(model)
     circuits = [build_circuit(oracle, j) for j in range(5)]
     hashes = [circuit_sha256(qc) for qc in circuits]
-    goods = [simulate_good_probability(oracle, j, circuits[j]) for j in range(5)]
+    goods = simulate_all_good(oracle, circuits)
     preparation = time.perf_counter() - t0
 
     rng = np.random.default_rng(seed)
